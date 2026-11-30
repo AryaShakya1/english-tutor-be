@@ -1,0 +1,19 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: english_tutor
+      POSTGRES_PASSWORD: english_tutor
+      POSTGRES_DB: english_tutor
+    ports:
+      - "5434:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/init-test-db.sql:/docker-entrypoint-initdb.d/init-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U english_tutor"]
+      interval: 5s
+      retries: 10
+
+volumes:
+  pgdata:

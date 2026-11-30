@@ -1,0 +1,33 @@
+{
+  "gameId": "6f1c2b0e-8a41-4c53-9d1e-2b7a5f3c9e10",
+  "mode": "daily",
+  "day": 20597,
+  "clue": {
+    "pos": "noun",
+    "meaning": "the quality of deserving praise"
+  },
+  "rows": [
+    {
+      "guess": "lunch",
+      "marks": [
+        "miss",
+        "miss",
+        "miss",
+        "miss",
+        "miss"
+      ]
+    }
+  ],
+  "hint": [
+    "m",
+    null,
+    null,
+    null,
+    null
+  ],
+  "bought": [],
+  "canBuyHint": true,
+  "done": false,
+  "won": false,
+  "entry": null
+}

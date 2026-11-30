@@ -1,0 +1,77 @@
+{
+  "gameId": "6f1c2b0e-8a41-4c53-9d1e-2b7a5f3c9e10",
+  "mode": "daily",
+  "day": 20597,
+  "clue": {
+    "pos": "noun",
+    "meaning": "the quality of deserving praise"
+  },
+  "rows": [
+    {
+      "guess": "merit",
+      "marks": [
+        "hit",
+        "hit",
+        "hit",
+        "hit",
+        "hit"
+      ]
+    }
+  ],
+  "hint": [
+    null,
+    null,
+    null,
+    null,
+    null
+  ],
+  "bought": [],
+  "canBuyHint": false,
+  "done": true,
+  "won": true,
+  "entry": {
+    "word": "merit",
+    "syllables": "mer·it",
+    "ipa": "/ˈmerɪt/",
+    "pos": "noun",
+    "meaning": "the quality of deserving praise",
+    "example": "She won on merit.",
+    "synonyms": [
+      "worth",
+      "value"
+    ]
+  },
+  "result": {
+    "stats": {
+      "streak": 1,
+      "best": 1,
+      "lastWinDay": 20597,
+      "played": 1,
+      "wins": 1,
+      "learned": [
+        "merit"
+      ],
+      "xp": 170,
+      "badges": [
+        "first-word"
+      ]
+    },
+    "level": {
+      "level": 1,
+      "name": "New learner",
+      "min": 0,
+      "next": 200,
+      "progress": 0.85
+    },
+    "gained": 170,
+    "hintCost": 0,
+    "unlocked": [
+      {
+        "id": "first-word",
+        "name": "First word",
+        "desc": "Learn your first word"
+      }
+    ],
+    "levelUp": false
+  }
+}

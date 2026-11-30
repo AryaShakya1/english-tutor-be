@@ -1,0 +1,37 @@
+{
+  "today": 20597,
+  "nextDailyAt": "2026-11-24T18:15:00Z",
+  "total": 51,
+  "stats": {
+    "streak": 1,
+    "best": 1,
+    "lastWinDay": 20597,
+    "played": 1,
+    "wins": 1,
+    "learned": [
+      "merit"
+    ],
+    "xp": 170,
+    "badges": [
+      "first-word"
+    ]
+  },
+  "level": {
+    "level": 1,
+    "name": "New learner",
+    "min": 0,
+    "next": 200,
+    "progress": 0.85
+  },
+  "badgeCatalog": [
+    {
+      "id": "first-word",
+      "name": "First word",
+      "desc": "Learn your first word"
+    }
+  ],
+  "lastMode": "daily",
+  "introSeen": true,
+  "hasSavedPractice": false,
+  "resumeMode": "daily"
+}

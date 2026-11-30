@@ -1,0 +1,614 @@
+[
+  {
+    "word": "adapt",
+    "syllables": "a·dapt",
+    "ipa": "/əˈdæpt/",
+    "pos": "verb",
+    "meaning": "to change your behaviour to suit a new situation",
+    "example": "I adapted quickly when I moved to Kathmandu for college, so I'm confident I can adapt to life in the US.",
+    "synonyms": [
+      "adjust",
+      "modify"
+    ]
+  },
+  {
+    "word": "adept",
+    "syllables": "a·dept",
+    "ipa": "/əˈdept/",
+    "pos": "adjective",
+    "meaning": "very skilled at something",
+    "example": "I became adept at data analysis during my final-year project.",
+    "synonyms": [
+      "skilled",
+      "expert"
+    ]
+  },
+  {
+    "word": "ample",
+    "syllables": "am·ple",
+    "ipa": "/ˈæmpl/",
+    "pos": "adjective",
+    "meaning": "more than enough",
+    "example": "My family has ample savings to cover my tuition and living costs.",
+    "synonyms": [
+      "plenty",
+      "sufficient"
+    ]
+  },
+  {
+    "word": "arise",
+    "syllables": "a·rise",
+    "ipa": "/əˈraɪz/",
+    "pos": "verb",
+    "meaning": "to happen or start to exist, often a problem or chance",
+    "example": "If any problems arise, I know my university has a student support office.",
+    "synonyms": [
+      "occur",
+      "emerge"
+    ]
+  },
+  {
+    "word": "aware",
+    "syllables": "a·ware",
+    "ipa": "/əˈweə(r)/",
+    "pos": "adjective",
+    "meaning": "knowing that something exists or is happening",
+    "example": "I'm aware that the course is demanding, and I've prepared for it.",
+    "synonyms": [
+      "conscious",
+      "informed"
+    ]
+  },
+  {
+    "word": "basis",
+    "syllables": "ba·sis",
+    "ipa": "/ˈbeɪsɪs/",
+    "pos": "noun",
+    "meaning": "the main reason or facts that something is built on",
+    "example": "My work experience is the basis for choosing this master's program.",
+    "synonyms": [
+      "foundation",
+      "grounds"
+    ]
+  },
+  {
+    "word": "brief",
+    "syllables": "brief",
+    "ipa": "/briːf/",
+    "pos": "adjective",
+    "meaning": "short, using few words or lasting a short time",
+    "example": "Let me give you a brief summary of my academic background.",
+    "synonyms": [
+      "short",
+      "concise"
+    ]
+  },
+  {
+    "word": "civic",
+    "syllables": "civ·ic",
+    "ipa": "/ˈsɪvɪk/",
+    "pos": "adjective",
+    "meaning": "connected with a town or city and the people who live there",
+    "example": "Volunteering taught me the value of civic responsibility.",
+    "synonyms": [
+      "public",
+      "community"
+    ]
+  },
+  {
+    "word": "clash",
+    "syllables": "clash",
+    "ipa": "/klæʃ/",
+    "pos": "verb",
+    "meaning": "to disagree strongly, or to happen at the same time as something else",
+    "example": "My exam dates clashed with the festival, so I learned to plan ahead.",
+    "synonyms": [
+      "conflict",
+      "coincide"
+    ]
+  },
+  {
+    "word": "defer",
+    "syllables": "de·fer",
+    "ipa": "/dɪˈfɜː(r)/",
+    "pos": "verb",
+    "meaning": "to delay something until a later time",
+    "example": "I deferred my admission by one semester to finish my internship.",
+    "synonyms": [
+      "postpone",
+      "delay"
+    ]
+  },
+  {
+    "word": "deter",
+    "syllables": "de·ter",
+    "ipa": "/dɪˈtɜː(r)/",
+    "pos": "verb",
+    "meaning": "to make someone decide not to do something",
+    "example": "The high cost did not deter me, because I received a scholarship.",
+    "synonyms": [
+      "discourage",
+      "prevent"
+    ]
+  },
+  {
+    "word": "eager",
+    "syllables": "ea·ger",
+    "ipa": "/ˈiːɡə(r)/",
+    "pos": "adjective",
+    "meaning": "wanting to do something very much",
+    "example": "I'm eager to learn from professors who are leaders in this field.",
+    "synonyms": [
+      "keen",
+      "enthusiastic"
+    ]
+  },
+  {
+    "word": "elite",
+    "syllables": "e·lite",
+    "ipa": "/eɪˈliːt/",
+    "pos": "adjective",
+    "meaning": "among the best of a group",
+    "example": "The program is known for training elite engineers.",
+    "synonyms": [
+      "top",
+      "leading"
+    ]
+  },
+  {
+    "word": "erode",
+    "syllables": "e·rode",
+    "ipa": "/ɪˈrəʊd/",
+    "pos": "verb",
+    "meaning": "to slowly damage or reduce something",
+    "example": "Social media can erode people's attention span.",
+    "synonyms": [
+      "wear away",
+      "weaken"
+    ]
+  },
+  {
+    "word": "evoke",
+    "syllables": "e·voke",
+    "ipa": "/ɪˈvəʊk/",
+    "pos": "verb",
+    "meaning": "to bring a feeling or memory into your mind",
+    "example": "That song evokes memories of my school days.",
+    "synonyms": [
+      "recall",
+      "bring to mind"
+    ]
+  },
+  {
+    "word": "exert",
+    "syllables": "ex·ert",
+    "ipa": "/ɪɡˈzɜːt/",
+    "pos": "verb",
+    "meaning": "to use power, effort or influence",
+    "example": "Good teachers exert a strong influence on their students.",
+    "synonyms": [
+      "apply",
+      "use"
+    ]
+  },
+  {
+    "word": "focal",
+    "syllables": "fo·cal",
+    "ipa": "/ˈfəʊkl/",
+    "pos": "adjective",
+    "meaning": "central and most important",
+    "example": "Renewable energy is the focal point of my research.",
+    "synonyms": [
+      "central",
+      "main"
+    ]
+  },
+  {
+    "word": "forge",
+    "syllables": "forge",
+    "ipa": "/fɔːdʒ/",
+    "pos": "verb",
+    "meaning": "to build a strong relationship or plan with effort",
+    "example": "I hope to forge links between Nepali and American companies after I return.",
+    "synonyms": [
+      "build",
+      "establish"
+    ]
+  },
+  {
+    "word": "frank",
+    "syllables": "frank",
+    "ipa": "/fræŋk/",
+    "pos": "adjective",
+    "meaning": "honest and direct, even if it's uncomfortable",
+    "example": "To be frank, I chose this city partly because the cost of living is lower.",
+    "synonyms": [
+      "honest",
+      "direct"
+    ]
+  },
+  {
+    "word": "grant",
+    "syllables": "grant",
+    "ipa": "/ɡrɑːnt/",
+    "pos": "noun",
+    "meaning": "money given by an organisation for a purpose such as study",
+    "example": "I received a research grant that covers half of my tuition.",
+    "synonyms": [
+      "scholarship",
+      "award"
+    ]
+  },
+  {
+    "word": "grasp",
+    "syllables": "grasp",
+    "ipa": "/ɡrɑːsp/",
+    "pos": "verb",
+    "meaning": "to understand something, especially something difficult",
+    "example": "It took me a while to grasp the basics of machine learning.",
+    "synonyms": [
+      "understand",
+      "comprehend"
+    ]
+  },
+  {
+    "word": "hence",
+    "syllables": "hence",
+    "ipa": "/hens/",
+    "pos": "adverb",
+    "meaning": "for this reason; that is why",
+    "example": "Nepal needs more civil engineers, hence my decision to study this field.",
+    "synonyms": [
+      "therefore",
+      "thus"
+    ]
+  },
+  {
+    "word": "ideal",
+    "syllables": "i·deal",
+    "ipa": "/aɪˈdiːəl/",
+    "pos": "adjective",
+    "meaning": "the best possible for a purpose",
+    "example": "This university is ideal for me because of its strong co-op program.",
+    "synonyms": [
+      "perfect",
+      "best"
+    ]
+  },
+  {
+    "word": "imply",
+    "syllables": "im·ply",
+    "ipa": "/ɪmˈplaɪ/",
+    "pos": "verb",
+    "meaning": "to suggest something without saying it directly",
+    "example": "I didn't mean to imply that Nepali universities are weak.",
+    "synonyms": [
+      "suggest",
+      "hint"
+    ]
+  },
+  {
+    "word": "incur",
+    "syllables": "in·cur",
+    "ipa": "/ɪnˈkɜː(r)/",
+    "pos": "verb",
+    "meaning": "to have to pay a cost or face something bad because of your actions",
+    "example": "My father's business income will cover any costs I incur.",
+    "synonyms": [
+      "face",
+      "bear"
+    ]
+  },
+  {
+    "word": "infer",
+    "syllables": "in·fer",
+    "ipa": "/ɪnˈfɜː(r)/",
+    "pos": "verb",
+    "meaning": "to reach an opinion from the facts you have",
+    "example": "From the data, we can infer that tourism will keep growing.",
+    "synonyms": [
+      "deduce",
+      "conclude"
+    ]
+  },
+  {
+    "word": "lapse",
+    "syllables": "lapse",
+    "ipa": "/læps/",
+    "pos": "noun",
+    "meaning": "a short failure or a gap in time",
+    "example": "There was a two-year lapse in my studies because I worked to support my family.",
+    "synonyms": [
+      "gap",
+      "break"
+    ]
+  },
+  {
+    "word": "lofty",
+    "syllables": "lof·ty",
+    "ipa": "/ˈlɒfti/",
+    "pos": "adjective",
+    "meaning": "very high, used for goals or ideals",
+    "example": "Starting my own clinic may sound like a lofty goal, but I have a clear plan.",
+    "synonyms": [
+      "ambitious",
+      "high"
+    ]
+  },
+  {
+    "word": "lucid",
+    "syllables": "lu·cid",
+    "ipa": "/ˈluːsɪd/",
+    "pos": "adjective",
+    "meaning": "clear and easy to understand",
+    "example": "She gave a lucid explanation of a very complex topic.",
+    "synonyms": [
+      "clear",
+      "coherent"
+    ]
+  },
+  {
+    "word": "major",
+    "syllables": "ma·jor",
+    "ipa": "/ˈmeɪdʒə(r)/",
+    "pos": "noun",
+    "meaning": "the main subject a student studies at university",
+    "example": "My major will be computer science, with a minor in economics.",
+    "synonyms": [
+      "specialization",
+      "field of study"
+    ]
+  },
+  {
+    "word": "merit",
+    "syllables": "mer·it",
+    "ipa": "/ˈmerɪt/",
+    "pos": "noun",
+    "meaning": "a good quality that deserves praise or reward",
+    "example": "I was awarded the scholarship on merit, not on need.",
+    "synonyms": [
+      "worth",
+      "excellence"
+    ]
+  },
+  {
+    "word": "niche",
+    "syllables": "niche",
+    "ipa": "/niːʃ/",
+    "pos": "noun",
+    "meaning": "a specific area that suits a particular person or product",
+    "example": "Agricultural technology is a growing niche in Nepal.",
+    "synonyms": [
+      "specialty",
+      "segment"
+    ]
+  },
+  {
+    "word": "novel",
+    "syllables": "nov·el",
+    "ipa": "/ˈnɒvl/",
+    "pos": "adjective",
+    "meaning": "new and different from anything before",
+    "example": "Our team proposed a novel way to recycle plastic waste.",
+    "synonyms": [
+      "new",
+      "original"
+    ]
+  },
+  {
+    "word": "pivot",
+    "syllables": "piv·ot",
+    "ipa": "/ˈpɪvət/",
+    "pos": "verb",
+    "meaning": "to change direction or strategy",
+    "example": "After my internship, I pivoted from finance to data science.",
+    "synonyms": [
+      "shift",
+      "switch"
+    ]
+  },
+  {
+    "word": "prior",
+    "syllables": "pri·or",
+    "ipa": "/ˈpraɪə(r)/",
+    "pos": "adjective",
+    "meaning": "happening or existing before something else",
+    "example": "I have no prior visa refusals.",
+    "synonyms": [
+      "previous",
+      "earlier"
+    ]
+  },
+  {
+    "word": "prone",
+    "syllables": "prone",
+    "ipa": "/prəʊn/",
+    "pos": "adjective",
+    "meaning": "likely to suffer from or do something",
+    "example": "Nepal is prone to earthquakes, which is why I want to study structural engineering.",
+    "synonyms": [
+      "likely",
+      "vulnerable"
+    ]
+  },
+  {
+    "word": "quota",
+    "syllables": "quo·ta",
+    "ipa": "/ˈkwəʊtə/",
+    "pos": "noun",
+    "meaning": "a fixed number or amount that is allowed",
+    "example": "The university has a quota for international students each year.",
+    "synonyms": [
+      "limit",
+      "allocation"
+    ]
+  },
+  {
+    "word": "rigid",
+    "syllables": "rig·id",
+    "ipa": "/ˈrɪdʒɪd/",
+    "pos": "adjective",
+    "meaning": "strict and difficult to change",
+    "example": "Our school had a rigid timetable, so I learned good discipline.",
+    "synonyms": [
+      "strict",
+      "inflexible"
+    ]
+  },
+  {
+    "word": "rival",
+    "syllables": "ri·val",
+    "ipa": "/ˈraɪvl/",
+    "pos": "noun",
+    "meaning": "a person or group competing with another",
+    "example": "The two universities are rivals in engineering research.",
+    "synonyms": [
+      "competitor",
+      "opponent"
+    ]
+  },
+  {
+    "word": "savvy",
+    "syllables": "sav·vy",
+    "ipa": "/ˈsævi/",
+    "pos": "adjective",
+    "meaning": "having practical knowledge and good judgement",
+    "example": "Young people today are very tech-savvy.",
+    "synonyms": [
+      "shrewd",
+      "knowledgeable"
+    ]
+  },
+  {
+    "word": "scope",
+    "syllables": "scope",
+    "ipa": "/skəʊp/",
+    "pos": "noun",
+    "meaning": "the range of things that a subject or activity deals with",
+    "example": "There is huge scope for IT jobs in Nepal right now.",
+    "synonyms": [
+      "range",
+      "opportunity"
+    ]
+  },
+  {
+    "word": "stark",
+    "syllables": "stark",
+    "ipa": "/stɑːk/",
+    "pos": "adjective",
+    "meaning": "very clear and obvious, often unpleasant",
+    "example": "There is a stark difference between city and village schools.",
+    "synonyms": [
+      "sharp",
+      "striking"
+    ]
+  },
+  {
+    "word": "swift",
+    "syllables": "swift",
+    "ipa": "/swɪft/",
+    "pos": "adjective",
+    "meaning": "happening quickly",
+    "example": "The admissions office sent a swift reply to my email.",
+    "synonyms": [
+      "quick",
+      "rapid"
+    ]
+  },
+  {
+    "word": "trait",
+    "syllables": "trait",
+    "ipa": "/treɪt/",
+    "pos": "noun",
+    "meaning": "a quality that is part of someone's character",
+    "example": "Patience is the trait I admire most in my teacher.",
+    "synonyms": [
+      "quality",
+      "characteristic"
+    ]
+  },
+  {
+    "word": "trend",
+    "syllables": "trend",
+    "ipa": "/trend/",
+    "pos": "noun",
+    "meaning": "a general direction in which something is changing",
+    "example": "There is a growing trend of students studying abroad.",
+    "synonyms": [
+      "pattern",
+      "tendency"
+    ]
+  },
+  {
+    "word": "tutor",
+    "syllables": "tu·tor",
+    "ipa": "/ˈtjuːtə(r)/",
+    "pos": "noun",
+    "meaning": "a teacher who works with one student or a small group",
+    "example": "I worked as a math tutor to pay for my IELTS classes.",
+    "synonyms": [
+      "teacher",
+      "coach"
+    ]
+  },
+  {
+    "word": "urban",
+    "syllables": "ur·ban",
+    "ipa": "/ˈɜːbən/",
+    "pos": "adjective",
+    "meaning": "relating to a town or city",
+    "example": "I want to study urban planning to help reduce traffic in Kathmandu.",
+    "synonyms": [
+      "city",
+      "metropolitan"
+    ]
+  },
+  {
+    "word": "vague",
+    "syllables": "vague",
+    "ipa": "/veɪɡ/",
+    "pos": "adjective",
+    "meaning": "not clear or detailed",
+    "example": "Visa officers notice vague answers, so I explain my plans with specifics.",
+    "synonyms": [
+      "unclear",
+      "imprecise"
+    ]
+  },
+  {
+    "word": "valid",
+    "syllables": "val·id",
+    "ipa": "/ˈvælɪd/",
+    "pos": "adjective",
+    "meaning": "legally or officially acceptable; based on good reasons",
+    "example": "My passport is valid for another six years.",
+    "synonyms": [
+      "legitimate",
+      "acceptable"
+    ]
+  },
+  {
+    "word": "vivid",
+    "syllables": "viv·id",
+    "ipa": "/ˈvɪvɪd/",
+    "pos": "adjective",
+    "meaning": "very clear and detailed in your mind",
+    "example": "I have vivid memories of my first science fair.",
+    "synonyms": [
+      "clear",
+      "striking"
+    ]
+  },
+  {
+    "word": "yield",
+    "syllables": "yield",
+    "ipa": "/jiːld/",
+    "pos": "verb",
+    "meaning": "to produce a result, crop or profit",
+    "example": "Better irrigation could make farms in the Terai yield much more rice.",
+    "synonyms": [
+      "produce",
+      "generate"
+    ]
+  }
+]
