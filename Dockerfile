@@ -6,4 +6,6 @@ RUN uv sync --no-dev --no-install-project
 COPY . .
 ENV PATH="/srv/.venv/bin:$PATH"
 EXPOSE 8000
-CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+# --no-proxy-headers: the app reads X-Forwarded-For itself (TRUSTED_PROXY_HOPS). uvicorn would otherwise replace the
+# socket address with the caller's header whenever the peer is 127.0.0.1, which makes the per-address limits dodgeable.
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-proxy-headers"]

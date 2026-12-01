@@ -11,6 +11,23 @@ class Settings(BaseSettings):
     elevenlabs_voice_id: str = ""
     elevenlabs_model_id: str = ""
 
+    # Auth. jwt_secret signs access tokens; the app refuses to start without it (see create_app).
+    jwt_secret: str = ""
+    # Empty on purpose until the Google OAuth client exists; Google sign-in then answers 503.
+    google_client_id: str = ""
+    access_token_ttl_seconds: int = 900
+    refresh_token_ttl_days: int = 30
+    # Cookies carry `Secure` unless this is false (plain-http local development).
+    cookie_secure: bool = True
+    # How many proxies in front of this app append the visitor's address to X-Forwarded-For: a load balancer or the
+    # hosting platform's edge proxy counts; the Next.js server does NOT (its /api rewrite passes the header through
+    # untouched, so with only Next in front the header is whatever the caller sent). 0 trusts nothing and uses the
+    # socket address, so every visitor behind one frontend shares one rate-limit bucket: fine for local development,
+    # too tight for production. Too high a number lets callers dodge the per-address limits with their own header.
+    # Run uvicorn with --no-proxy-headers (the Dockerfile does): by default it rewrites the socket address from the
+    # header whenever the peer is 127.0.0.1, which would make even 0 caller-controlled on a single host.
+    trusted_proxy_hops: int = 0
+
 
 @lru_cache
 def get_settings() -> Settings:

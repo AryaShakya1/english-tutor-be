@@ -1,9 +1,19 @@
 from typing import Literal
 
-Code = Literal["bad-request", "not-a-word", "unknown-puzzle"]
+Code = Literal[
+    "bad-request", "not-a-word", "unknown-puzzle", "unauthorized", "forbidden", "email-taken", "rate-limited"
+]
 
 # HTTP status for each error code; the API layer maps with this.
-STATUS: dict[str, int] = {"bad-request": 400, "unknown-puzzle": 404, "not-a-word": 422}
+STATUS: dict[str, int] = {
+    "bad-request": 400,
+    "unauthorized": 401,
+    "forbidden": 403,
+    "unknown-puzzle": 404,
+    "email-taken": 409,
+    "not-a-word": 422,
+    "rate-limited": 429,
+}
 
 
 class GameError(Exception):

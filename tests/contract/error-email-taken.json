@@ -1,0 +1,4 @@
+{
+  "error": "email-taken",
+  "message": "That email already has an account. Log in instead."
+}

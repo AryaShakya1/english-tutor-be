@@ -12,6 +12,4 @@ router = APIRouter()
 
 @router.get("/api/words/{word}", response_model=EntryOut)
 def entry(word: str, player: Player = Depends(current_player), session: Session = Depends(get_session)):
-    result = learned_entry(session, player, word)
-    session.commit()  # saves a player created by this call
-    return EntryOut.model_validate(result)
+    return EntryOut.model_validate(learned_entry(session, player, word))

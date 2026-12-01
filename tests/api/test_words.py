@@ -32,7 +32,3 @@ def test_a_word_learned_by_someone_else_is_still_hidden(client, headers, daily):
     from tests.api.conftest import other_headers
 
     assert get_entry(client, other_headers(), DAILY_WORD).status_code == 404
-
-
-def test_the_player_id_header_is_required(client):
-    assert client.get("/api/words/adapt").status_code == 400

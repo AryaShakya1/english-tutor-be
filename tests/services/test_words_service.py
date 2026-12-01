@@ -6,7 +6,7 @@ from app.domain.words import WORDS
 from app.services.errors import GameError
 from app.services.game_service import start_game, submit_guess
 from app.services.words_service import learned_entry
-from tests.services.conftest import DAILY_WORD, TODAY
+from tests.services.conftest import DAILY_WORD, TODAY, make_player
 
 
 def test_a_learned_word_returns_its_full_entry(session, player):
@@ -28,11 +28,7 @@ def test_unlearned_unknown_and_differently_cased_words_are_unknown(session, play
 def test_another_players_learned_words_do_not_count(session, player):
     session.add(LearnedWord(player_id=player.id, word=DAILY_WORD))
     session.flush()
-    import uuid
-
-    from app.services.player_service import get_or_create_player
-
-    stranger = get_or_create_player(session, uuid.uuid4())
+    stranger = make_player(session)
     with pytest.raises(GameError):
         learned_entry(session, stranger, DAILY_WORD)
     assert learned_entry(session, player, DAILY_WORD).word == DAILY_WORD

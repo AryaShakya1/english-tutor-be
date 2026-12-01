@@ -4,15 +4,18 @@ Start the database first: `docker compose up -d db` (host port 5434).
 """
 import os
 import uuid
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+import jwt
 import pytest
 from alembic import command
 from alembic.config import Config
 from sqlalchemy import MetaData, create_engine, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import OperationalError
+from sqlalchemy.orm import Session
 
 TEST_DATABASE_URL = os.environ.get(
     "TEST_DATABASE_URL",
@@ -20,10 +23,20 @@ TEST_DATABASE_URL = os.environ.get(
 )
 # The app reads DATABASE_URL, so point it at the test database before the app is imported.
 os.environ["DATABASE_URL"] = TEST_DATABASE_URL
+# The app refuses to start without a JWT secret. The test client speaks plain http, where a `Secure` cookie is
+# never sent back, so the suite runs with it off; the cookie tests that check the flag turn it on themselves.
+os.environ["JWT_SECRET"] = "test-secret-not-for-production-" + "0123456789" * 4
+os.environ["COOKIE_SECURE"] = "false"
+os.environ["GOOGLE_CLIENT_ID"] = ""
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app.api.cookies import ACCESS_COOKIE  # noqa: E402
+from app.config import get_settings  # noqa: E402
+from app.db.models import User  # noqa: E402
+from app.db.session import get_engine  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.services.player_service import create_player_for_user  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -81,6 +94,32 @@ def clean_db(engine):
 
 
 @pytest.fixture
+def settings_cache():
+    """Settings are cached for the process; clear them around a test that changes the environment."""
+    from app.config import get_settings
+
+    get_settings.cache_clear()
+    yield
+    get_settings.cache_clear()
+
+
+@pytest.fixture
+def settings_env(monkeypatch):
+    """Returns `set(**values)`: sets settings through the environment (e.g. cookie_secure=True) and drops the cached
+    settings so the next request sees them. Everything is put back after the test."""
+    from app.config import get_settings
+
+    def set_values(**values) -> None:
+        for name, value in values.items():
+            monkeypatch.setenv(name.upper(), str(value))
+        get_settings.cache_clear()
+
+    yield set_values
+    monkeypatch.undo()
+    get_settings.cache_clear()
+
+
+@pytest.fixture
 def clock() -> Clock:
     return Clock()
 
@@ -92,10 +131,59 @@ def client(engine, clock: Clock):
 
 
 @pytest.fixture
-def player_id() -> str:
-    return str(uuid.uuid4())
+def make_client(engine, clock):
+    """Makes more clients on the same database and clock: each is its own device with its own cookie jar."""
+    made = []
+
+    def _make() -> TestClient:
+        c = TestClient(create_app(now=clock.now), raise_server_exceptions=False)
+        made.append(c)
+        return c
+
+    yield _make
+    for c in made:
+        c.close()
+
+
+@dataclass(frozen=True)
+class SignedIn:
+    user_id: uuid.UUID
+    player_id: uuid.UUID
+    headers: dict[str, str]  # a Cookie header the API accepts as this user
+
+
+def sign_in_new_user(email: str | None = None, name: str | None = None, picture: str | None = None) -> SignedIn:
+    """A user and their player, written straight to the database, with a ready-made session cookie.
+
+    This is test scaffolding: the sign-up and login flows have their own tests. The token lives for ten years
+    because some tests move the frozen clock days ahead (the Nepal-midnight rollover) and must stay signed in.
+    """
+    with Session(get_engine()) as s:
+        user = User(email=email or f"{uuid.uuid4().hex}@example.com", name=name, email_verified=True, picture=picture)
+        s.add(user)
+        s.flush()
+        player = create_player_for_user(s, user)
+        s.commit()
+        user_id, player_id = user.id, player.id
+    issued = int(DEFAULT_NOW.timestamp())
+    token = jwt.encode(
+        {"sub": str(user_id), "iat": issued, "exp": issued + 10 * 365 * 86400, "jti": uuid.uuid4().hex},
+        get_settings().jwt_secret,
+        algorithm="HS256",
+    )
+    return SignedIn(user_id, player_id, {"Cookie": f"{ACCESS_COOKIE}={token}"})
 
 
 @pytest.fixture
-def headers(player_id: str) -> dict[str, str]:
-    return {"X-Player-Id": player_id}
+def signed_in() -> SignedIn:
+    return sign_in_new_user()
+
+
+@pytest.fixture
+def player_id(signed_in: SignedIn) -> str:
+    return str(signed_in.player_id)
+
+
+@pytest.fixture
+def headers(signed_in: SignedIn) -> dict[str, str]:
+    return signed_in.headers

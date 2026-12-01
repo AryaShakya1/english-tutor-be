@@ -1,14 +1,15 @@
 """GET /api/speech?word=adapt&clip=word|slow|example -> MP3 from ElevenLabs.
 
 Only list words and their example sentences can be spoken, so this cannot be used as a general
-text-to-speech proxy on the project's ElevenLabs account. No player id is needed: clips are the
-same for everyone and cacheable.
+text-to-speech proxy on the project's ElevenLabs account. You must be signed in. The clips are the same for
+everyone, so a browser may keep them, but a shared cache must not (see the Cache-Control below).
 """
 import logging
 
 from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 
+from app.api.deps import current_player
 from app.domain.words import entry_for
 from app.services.speech import CLIPS, SpeechError, Synthesizer, get_synthesizer
 
@@ -20,7 +21,7 @@ def _error(code: str, message: str, status: int) -> JSONResponse:
     return JSONResponse({"error": code, "message": message}, status_code=status)
 
 
-@router.get("/api/speech")
+@router.get("/api/speech", dependencies=[Depends(current_player)])
 def speech(word: str | None = None, clip: str | None = None, synth: Synthesizer = Depends(get_synthesizer)):
     entry = entry_for(word or "")
     if entry is None or clip not in CLIPS:
@@ -36,7 +37,8 @@ def speech(word: str | None = None, clip: str | None = None, synth: Synthesizer 
         audio,
         media_type="audio/mpeg",
         headers={
-            # The same word always sounds the same, so browsers and CDNs can keep it.
-            "Cache-Control": "public, max-age=604800, s-maxage=2592000",
+            # The same word always sounds the same, so the browser can keep it. `private`, because the route needs a
+            # session: a CDN or proxy that kept a copy would hand it to people who are not signed in.
+            "Cache-Control": "private, max-age=604800",
         },
     )

@@ -12,8 +12,7 @@ from app.domain.rules import MAX_GUESSES, daily_index
 from app.domain.words import TOTAL_WORDS, WORDS
 from app.services.errors import GameError
 from app.services.game_service import buy_hint, start_game, submit_guess
-from app.services.player_service import get_or_create_player
-from tests.services.conftest import DAILY_WORD, TODAY, wrong_words
+from tests.services.conftest import DAILY_WORD, TODAY, make_player, wrong_words
 
 
 def game_row(session, game_id) -> Game:
@@ -137,7 +136,7 @@ def test_guessing_after_a_win_or_a_loss_is_refused(session, player):  # TC-019
 
 def test_another_players_game_is_unknown(session, player):
     view = start_game(session, player, "daily", TODAY)
-    other = get_or_create_player(session, uuid.uuid4())
+    other = make_player(session)
     refused("unknown-puzzle", submit_guess, session, other, view.game_id, DAILY_WORD, TODAY)
     refused("unknown-puzzle", buy_hint, session, other, view.game_id, TODAY)
     refused("unknown-puzzle", submit_guess, session, player, uuid.uuid4(), DAILY_WORD, TODAY)

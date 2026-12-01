@@ -30,20 +30,30 @@ def use(client):
     client.app.dependency_overrides.clear()
 
 
-def test_a_list_word_clip_is_served_and_cacheable(client, use):  # TC-041
+@pytest.fixture(autouse=True)
+def signed_in_client(client, headers):
+    """The speech route needs a session, so every call here is made as a signed-in user."""
+    client.headers.update(headers)
+
+
+def test_a_list_word_clip_is_served_and_cacheable_by_the_browser_only(client, use):  # TC-041
     fake = use(FakeSynth())
     res = client.get("/api/speech", params={"word": "vivid", "clip": "example"})
     assert res.status_code == 200 and res.content == b"\x01\x02\x03"
     assert res.headers["content-type"] == "audio/mpeg" and res.headers["content-length"] == "3"
-    assert res.headers["cache-control"] == "public, max-age=604800, s-maxage=2592000"
+    # The route needs a session, so a shared cache (CDN, proxy) must not keep or serve it.
+    assert res.headers["cache-control"] == "private, max-age=604800"
     assert fake.calls == [(VIVID.example, "example")]  # the example sentence, not the word
     client.get("/api/speech", params={"word": "vivid", "clip": "slow"})
     assert fake.calls[1] == ("vivid", "slow")
 
 
-def test_no_player_id_is_needed(client, use):
-    use(FakeSynth())
-    assert client.get("/api/speech", params={"word": "adapt", "clip": "word"}).status_code == 200
+def test_speech_needs_a_signed_in_user(client, use):  # TC-A33
+    fake = use(FakeSynth())
+    del client.headers["Cookie"]
+    res = client.get("/api/speech", params={"word": "adapt", "clip": "word"})
+    assert res.status_code == 401 and res.json()["error"] == "unauthorized"
+    assert fake.calls == []  # nothing was synthesised, so nothing was spent on the speech account
 
 
 @pytest.mark.parametrize(

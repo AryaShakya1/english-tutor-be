@@ -18,6 +18,4 @@ def me(
     session: Session = Depends(get_session),
     now: datetime = Depends(get_now),
 ):
-    view = me_view(session, player, now)
-    session.commit()  # saves a player created by this call
-    return MeOut.model_validate(view)
+    return MeOut.model_validate(me_view(session, player, now))

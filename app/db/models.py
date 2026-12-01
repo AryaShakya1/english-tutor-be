@@ -24,10 +24,82 @@ class Base(DeclarativeBase):
     pass
 
 
+class User(Base):
+    """Who someone is. Game progress lives on the one Player linked to the user."""
+
+    __tablename__ = "users"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    email: Mapped[str] = mapped_column(String(320), unique=True)  # trimmed and lower-cased before it is stored
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)  # null for Google-only users
+    name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    picture: Mapped[str | None] = mapped_column(String(2048), nullable=True)  # a Google profile picture's https link
+    role: Mapped[str] = mapped_column(String(16), default="user", server_default="user")
+    email_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    player: Mapped["Player"] = relationship(back_populates="user", uselist=False, passive_deletes=True)
+    identities: Mapped[list["AuthIdentity"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+
+    @property
+    def provider(self) -> str:
+        """How they sign in, for display: "google" once a Google account is linked, else "password"."""
+        return "google" if any(i.provider == "google" for i in self.identities) else "password"
+
+
+class AuthIdentity(Base):
+    """One way a user proves who they are (a password, a Google account). More providers add rows, not columns."""
+
+    __tablename__ = "auth_identities"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    provider: Mapped[str] = mapped_column(String(16))
+    provider_user_id: Mapped[str] = mapped_column(String(255))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("provider", "provider_user_id", name="uq_auth_identities_provider_user"),
+        CheckConstraint("provider IN ('password', 'google')", name="ck_auth_identities_provider"),
+    )
+
+
+class RefreshToken(Base):
+    """A login session. Only the SHA-256 of the cookie value is stored; tokens of one login share a family."""
+
+    __tablename__ = "refresh_tokens"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    family_id: Mapped[uuid.UUID] = mapped_column(Uuid, index=True)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    user_agent: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class AuthAttempt(Base):
+    """Rate-limit counters, kept in Postgres so every app instance sees the same count."""
+
+    __tablename__ = "auth_attempts"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    scope: Mapped[str] = mapped_column(String(32))  # e.g. login-email, auth-ip, signup-ip
+    key: Mapped[str] = mapped_column(String(320))  # the email or IP the limit applies to
+    window_start: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    count: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+
+    __table_args__ = (UniqueConstraint("scope", "key", "window_start", name="uq_auth_attempts_scope_key_window"),)
+
+
 class Player(Base):
     __tablename__ = "players"
 
-    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    user: Mapped["User"] = relationship(back_populates="player")
     xp: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     streak: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     best: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

@@ -7,7 +7,8 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api import games, me, speech, words
+from app.api import auth, games, me, speech, words
+from app.config import get_settings
 from app.services.errors import STATUS, GameError
 
 log = logging.getLogger("english_tutor")
@@ -19,6 +20,11 @@ def error_body(code: str, message: str) -> dict[str, str]:
 
 def create_app(now: Callable[[], datetime] | None = None) -> FastAPI:
     """`now` is injectable so tests can freeze the clock (Nepal-midnight rollover)."""
+    secret = get_settings().jwt_secret.strip()
+    if len(secret) < 32:
+        raise RuntimeError(
+            "JWT_SECRET is not set or is shorter than 32 characters. Put a long random value in .env (see .env.example) before starting."
+        )
     app = FastAPI(title="Daily Word API")
     app.state.now = now or (lambda: datetime.now(UTC))
 
@@ -29,7 +35,10 @@ def create_app(now: Callable[[], datetime] | None = None) -> FastAPI:
         return response
 
     @app.exception_handler(GameError)
-    async def game_error(_: Request, exc: GameError):
+    async def game_error(request: Request, exc: GameError):
+        if exc.code in ("unauthorized", "forbidden", "rate-limited"):
+            # What was refused and why, never the credentials: no body, header or cookie value is logged.
+            log.info("Refused %s %s: %s", request.method, request.url.path, exc.code)
         return JSONResponse(error_body(exc.code, exc.message), status_code=STATUS[exc.code])
 
     @app.exception_handler(RequestValidationError)
@@ -45,6 +54,7 @@ def create_app(now: Callable[[], datetime] | None = None) -> FastAPI:
     def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    app.include_router(auth.router)
     app.include_router(me.router)
     app.include_router(games.router)
     app.include_router(words.router)

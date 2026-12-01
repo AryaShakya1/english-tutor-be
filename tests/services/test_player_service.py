@@ -1,48 +1,31 @@
 """Players and the `me` view (TC-001, TC-003, TC-005, TC-006 at service level)."""
-import uuid
 from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
 
-from app.db.models import Game, LearnedWord, Player
+from app.db.models import Game, LearnedWord, Player, User
 from app.domain.progression import BADGES
 from app.domain.words import TOTAL_WORDS, WORDS
 from app.services.game_service import start_game, submit_guess
-from app.services.player_service import get_or_create_player, me_view
+from app.services.player_service import create_player_for_user, me_view
 from tests.conftest import DEFAULT_NOW
-from tests.services.conftest import DAILY_WORD, TODAY, wrong_words
+from tests.services.conftest import DAILY_WORD, TODAY, make_player, wrong_words
 
 
-def test_a_new_player_is_created_once_with_zeroed_stats(session):
-    pid = uuid.uuid4()
-    a = get_or_create_player(session, pid)
-    b = get_or_create_player(session, pid)
+def test_a_new_player_for_a_user_has_zeroed_stats(session):  # TC-001
+    user = User(email="asha@example.com")
+    session.add(user)
+    session.flush()
+    p = create_player_for_user(session, user)
     session.commit()
-    assert a.id == b.id == pid
+    assert p.user_id == user.id and user.player.id == p.id
     assert session.scalar(select(func.count()).select_from(Player)) == 1
-    assert (a.xp, a.streak, a.best, a.played, a.wins, a.intro_seen) == (0, 0, 0, 0, 0, False)
-
-
-def test_two_first_calls_at_once_still_make_one_player(engine):
-    from concurrent.futures import ThreadPoolExecutor
-
-    pid = uuid.uuid4()
-
-    def first_call(_):
-        with Session(engine) as s:
-            get_or_create_player(s, pid)
-            s.commit()
-
-    with ThreadPoolExecutor(4) as pool:
-        list(pool.map(first_call, range(4)))
-    with Session(engine) as s:
-        assert s.scalar(select(func.count()).select_from(Player)) == 1
+    assert (p.xp, p.streak, p.best, p.played, p.wins, p.intro_seen) == (0, 0, 0, 0, 0, False)
+    assert p.last_win_day is None and p.last_mode is None
 
 
 def test_players_do_not_see_each_others_progress(session):
-    a = get_or_create_player(session, uuid.uuid4())
-    b = get_or_create_player(session, uuid.uuid4())
+    a, b = make_player(session), make_player(session)
     start_game(session, a, "daily", TODAY)
     session.commit()
     assert session.scalar(select(func.count()).select_from(Game).where(Game.player_id == b.id)) == 0

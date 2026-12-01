@@ -21,6 +21,21 @@ class GuessIn(Wire):
     guess: Any = None
 
 
+class SignupIn(Wire):
+    email: Any = None
+    password: Any = None
+    name: Any = None
+
+
+class LoginIn(Wire):
+    email: Any = None
+    password: Any = None
+
+
+class GoogleIn(Wire):
+    credential: Any = None
+
+
 # --- responses
 class EntryOut(Wire):
     word: str
@@ -94,7 +109,24 @@ class GuessOut(GameViewOut):
     result: FinishResultOut | None = None  # only on the guess that ends the game
 
 
+class UserOut(Wire):
+    id: uuid.UUID
+    email: str
+    name: str | None
+    provider: str  # "password" or "google"
+    picture: str | None  # the https link of a Google profile picture; null for everyone else
+
+
+class AuthOut(Wire):
+    user: UserOut
+
+
+class OkOut(Wire):
+    ok: bool
+
+
 class MeOut(Wire):
+    user: UserOut
     today: int
     next_daily_at: datetime
     total: int

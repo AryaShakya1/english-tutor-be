@@ -7,7 +7,9 @@ here, then copy them to the frontend.
 import json
 from pathlib import Path
 
-from tests.api.conftest import DAILY_WORD, guess, me, start, wrong_words
+from app.services.google_identity import GoogleClaims, get_id_token_verifier
+from tests.api.conftest import DAILY_WORD, PASSWORD, guess, login, me, post, signup, start, wrong_words
+from tests.conftest import sign_in_new_user
 
 FIXTURES = Path(__file__).parent
 
@@ -65,9 +67,12 @@ def test_finished_game_and_result(client, headers):
     assert_same_shape(body["result"], fixture("finish-result.json"))
 
 
-def test_me(client, headers):
-    start(client, headers)
-    assert_same_shape(me(client, headers).json(), fixture("me.json"))
+def test_me(client):  # TC-A41
+    who = sign_in_new_user("asha@example.com", name="Asha", picture="https://lh3.googleusercontent.com/a/ACg8ocK=s96-c")
+    # me.json is a player who has won a game (a win day, a learned word, a badge), so play one first.
+    gid = start(client, who.headers).json()["gameId"]
+    assert guess(client, who.headers, gid, DAILY_WORD).json()["won"] is True
+    assert_same_shape(me(client, who.headers).json(), fixture("me.json"))
 
 
 def test_error_bodies(client, headers):
@@ -76,3 +81,40 @@ def test_error_bodies(client, headers):
     unknown = client.post("/api/games/00000000-0000-0000-0000-000000000000/guesses", json={"guess": "merit"}, headers=headers)
     assert unknown.status_code == 404
     assert_same_shape(unknown.json(), fixture("error-unknown-puzzle.json"))
+
+
+# ---------------------------------------------------------------- accounts (TC-A76)
+
+
+def test_every_sign_in_answers_with_the_user(client, make_client):
+    class Verifier:
+        def verify(self, credential):
+            return GoogleClaims(sub="g-1", email="gita@example.com", name="Gita", picture="https://lh3.googleusercontent.com/a/ACg8ocK=s96-c")
+
+    google_device = make_client()
+    google_device.app.dependency_overrides[get_id_token_verifier] = lambda: Verifier()
+    bodies = [
+        signup(client, name="Asha").json(),
+        login(make_client()).json(),
+        post(google_device, "/api/auth/google", {"credential": "x"}).json(),
+    ]
+    expected = fixture("auth-user.json")
+    for body in bodies[:2]:  # signup and login: password users have no picture, so it is null (the fixture shows Google's)
+        assert body["user"]["picture"] is None
+        assert_same_shape({"user": {**body["user"], "picture": expected["user"]["picture"]}}, expected)
+    assert_same_shape(bodies[2], expected)  # Google: the picture is a string, exactly like the fixture
+    assert bodies[2]["user"]["provider"] == "google" and isinstance(bodies[2]["user"]["picture"], str)
+
+
+def test_account_error_bodies(client, make_client, settings_env):
+    assert_same_shape(client.get("/api/me").json(), fixture("error-unauthorized.json"))
+    assert_same_shape(
+        login(client, headers={"Origin": "https://evil.example"}).json(), fixture("error-forbidden.json")
+    )
+    signup(client)
+    assert_same_shape(signup(make_client()).json(), fixture("error-email-taken.json"))
+    settings_env(trusted_proxy_hops=1)
+    for i in range(6):
+        limited = login(client, password="wrong password", ip=f"10.0.0.{i}")
+    assert limited.status_code == 429
+    assert_same_shape(limited.json(), fixture("error-rate-limited.json"))

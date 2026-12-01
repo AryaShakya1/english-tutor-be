@@ -1,4 +1,11 @@
 {
+  "user": {
+    "id": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+    "email": "asha@example.com",
+    "name": "Asha",
+    "provider": "password",
+    "picture": "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c"
+  },
   "today": 20597,
   "nextDailyAt": "2026-11-24T18:15:00Z",
   "total": 51,

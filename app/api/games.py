@@ -3,7 +3,7 @@ import uuid
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.api.deps import current_player, get_today
+from app.api.deps import current_player, get_today, require_same_origin
 from app.db.models import Player
 from app.db.session import get_session
 from app.domain.progression import level_for
@@ -11,7 +11,7 @@ from app.schemas import FinishResultOut, GameViewOut, GuessIn, GuessOut, StartGa
 from app.services import game_service
 from app.services.errors import GameError
 
-router = APIRouter(prefix="/api/games")
+router = APIRouter(prefix="/api/games", dependencies=[Depends(require_same_origin)])
 
 
 def _game_id(raw: str) -> uuid.UUID:

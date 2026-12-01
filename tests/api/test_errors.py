@@ -1,9 +1,11 @@
-"""The error envelope and the generic 500 (TC-047, TC-048)."""
+"""The error envelope and the generic 500 (TC-047, TC-048, TC-A50)."""
 import logging
 import uuid
 
+import pytest
+
 from app.db.session import get_session
-from tests.api.conftest import DAILY_WORD, guess, hint, other_headers, start
+from tests.api.conftest import DAILY_WORD, PASSWORD, guess, hint, login, other_headers, signup, start
 
 
 def test_error_envelope_and_codes(client, headers, daily):  # TC-047
@@ -42,3 +44,30 @@ def test_unexpected_errors_are_a_generic_500_that_is_logged(client, headers, cap
     assert res.json() == {"error": "server-error", "message": "Something went wrong."}
     assert "hunter2" not in res.text and "SELECT" not in res.text
     assert any("boom" in (r.exc_text or "") for r in caplog.records)
+
+
+def provoke(client, make_client, settings_env, code: str):
+    """A response carrying that error code."""
+    if code == "unauthorized":
+        return client.get("/api/me")
+    if code == "forbidden":
+        return login(client, headers={"Origin": "https://evil.example"})
+    if code == "email-taken":
+        signup(client)
+        return signup(make_client())
+    settings_env(trusted_proxy_hops=1)
+    signup(client, ip="10.9.9.9")
+    for i in range(6):
+        res = login(client, password="wrong password", ip=f"10.0.0.{i}")
+    return res
+
+
+@pytest.mark.parametrize(
+    ("code", "status"), [("unauthorized", 401), ("forbidden", 403), ("email-taken", 409), ("rate-limited", 429)]
+)
+def test_the_account_error_codes_use_the_same_envelope(client, make_client, settings_env, code, status):  # TC-A50
+    res = provoke(client, make_client, settings_env, code)
+    assert res.status_code == status, res.text
+    body = res.json()
+    assert set(body) == {"error", "message"} and body["error"] == code and body["message"]
+    assert res.headers["cache-control"] == "no-store"

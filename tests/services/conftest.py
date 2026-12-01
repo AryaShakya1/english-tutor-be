@@ -3,10 +3,12 @@ import uuid
 import pytest
 from sqlalchemy.orm import Session
 
+from app.db.models import Player, User
+
 from app.domain.clock import npt_day_number
 from app.domain.rules import daily_index
 from app.domain.words import WORDS
-from app.services.player_service import get_or_create_player
+from app.services.player_service import create_player_for_user
 from tests.conftest import DEFAULT_NOW
 
 TODAY = npt_day_number(DEFAULT_NOW)
@@ -19,9 +21,17 @@ def session(engine):
         yield s
 
 
+def make_player(session: Session) -> Player:
+    """A new user with their player, flushed (not committed)."""
+    user = User(email=f"{uuid.uuid4().hex}@example.com")
+    session.add(user)
+    session.flush()
+    return create_player_for_user(session, user)
+
+
 @pytest.fixture
 def player(session):
-    p = get_or_create_player(session, uuid.uuid4())
+    p = make_player(session)
     session.commit()
     return p
 

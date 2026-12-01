@@ -7,18 +7,18 @@ from sqlalchemy import exists, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
-from app.db.models import Game, LearnedWord, Player, PlayerBadge
+from app.db.models import Game, LearnedWord, Player, PlayerBadge, User
 from app.domain.clock import next_daily_at, npt_day_number
 from app.domain.progression import BADGES, Badge, Level, Stats, level_for, live_streak
 from app.domain.rules import Mode
 from app.domain.words import TOTAL_WORDS
 
 
-def get_or_create_player(session: Session, player_id: uuid.UUID) -> Player:
-    """The player for this id, created with zeroed stats on first sight (safe under concurrent first calls)."""
-    session.execute(pg_insert(Player).values(id=player_id).on_conflict_do_nothing(index_elements=["id"]))
-    player = session.get(Player, player_id)
-    assert player is not None
+def create_player_for_user(session: Session, user: User) -> Player:
+    """The one player (progress) a user owns, created with zeroed stats when the account is made."""
+    player = Player(user_id=user.id)
+    session.add(player)
+    session.flush()
     return player
 
 
@@ -61,6 +61,7 @@ def apply_stats(session: Session, player: Player, old: Stats, new: Stats) -> Non
 
 @dataclass(frozen=True)
 class Me:
+    user: User
     today: int  # Nepal day number
     next_daily_at: datetime
     total: int  # words in the list
@@ -89,6 +90,7 @@ def me_view(session: Session, player: Player, now: datetime) -> Me:
     resume: Mode = "practice" if (player.last_mode == "practice" and daily_done and has_practice) else "daily"
     live = replace(stats, streak=live_streak(stats, today))
     return Me(
+        user=player.user,
         today=today,
         next_daily_at=next_daily_at(today),
         total=TOTAL_WORDS,

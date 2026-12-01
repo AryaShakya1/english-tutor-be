@@ -1,7 +1,8 @@
-import uuid
+from http.cookies import SimpleCookie
 
 import pytest
 
+from tests.conftest import sign_in_new_user
 from tests.services.conftest import DAILY_WORD, TODAY, wrong_words  # noqa: F401  (shared constants and helper)
 
 
@@ -22,7 +23,8 @@ def me(client, headers):
 
 
 def other_headers() -> dict[str, str]:
-    return {"X-Player-Id": str(uuid.uuid4())}
+    """The session cookie of another, brand new signed-in user."""
+    return sign_in_new_user().headers
 
 
 @pytest.fixture
@@ -31,3 +33,57 @@ def daily(client, headers):
     res = start(client, headers)
     assert res.status_code == 200
     return res.json()
+
+
+# ---------------------------------------------------------------- accounts
+
+PASSWORD = "correct horse"
+
+
+def post(client, path: str, body=None, *, ip: str | None = None, headers: dict | None = None, **kwargs):
+    """POST JSON. `ip` is sent as X-Forwarded-For, which counts only when the test turned trusted_proxy_hops on."""
+    h = dict(headers or {})
+    if ip:
+        h["X-Forwarded-For"] = ip
+    return client.post(path, json=body, headers=h, **kwargs)
+
+
+def signup(client, email="asha@example.com", password=PASSWORD, name="Asha", **kw):
+    body = {"email": email, "password": password}
+    if name is not None:
+        body["name"] = name
+    return post(client, "/api/auth/signup", body, **kw)
+
+
+def login(client, email="asha@example.com", password=PASSWORD, **kw):
+    return post(client, "/api/auth/login", {"email": email, "password": password}, **kw)
+
+
+def refresh(client, **kw):
+    return post(client, "/api/auth/refresh", **kw)
+
+
+def logout(client, **kw):
+    return post(client, "/api/auth/logout", **kw)
+
+
+def logout_all(client, **kw):
+    return post(client, "/api/auth/logout-all", **kw)
+
+
+def set_cookies(res) -> SimpleCookie:
+    """The cookies a response sets, by name, with their attributes (path, max-age, httponly, samesite, secure)."""
+    jar = SimpleCookie()
+    for header in res.headers.get_list("set-cookie"):
+        jar.load(header)
+    return jar
+
+
+def cleared(res) -> set[str]:
+    """Names of the cookies the response expires."""
+    return {name for name, m in set_cookies(res).items() if m["max-age"] == "0"}
+
+
+def only_cookie(name: str, value: str) -> dict[str, str]:
+    """A request header that carries just one cookie: a device that holds exactly that token."""
+    return {"Cookie": f"{name}={value}"}
