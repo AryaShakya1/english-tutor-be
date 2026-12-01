@@ -1,0 +1,55 @@
+{
+  "range": "week",
+  "from": "2026-11-23",
+  "to": "2026-11-29",
+  "count": 2,
+  "streak": 1,
+  "words": [
+    {
+      "word": "savvy",
+      "syllables": "sav·vy",
+      "ipa": "/ˈsævi/",
+      "pos": "adjective",
+      "meaning": "having practical knowledge and good judgement",
+      "example": "I am savvy about money.",
+      "synonyms": [
+        "shrewd",
+        "knowledgeable"
+      ],
+      "learnedAt": "2026-11-24T06:30:00Z",
+      "relation": {
+        "theme": "Skill and ability",
+        "type": "synonym",
+        "note": "Savvy and merit both describe someone who handles things well.",
+        "dailyWord": "merit",
+        "learnedInCluster": [
+          "savvy"
+        ],
+        "remaining": 3
+      }
+    },
+    {
+      "word": "merit",
+      "syllables": "mer·it",
+      "ipa": "/ˈmerɪt/",
+      "pos": "noun",
+      "meaning": "the quality of deserving praise",
+      "example": "She won on merit.",
+      "synonyms": [
+        "worth",
+        "value"
+      ],
+      "learnedAt": "2026-11-24T06:00:00Z",
+      "relation": {
+        "theme": "Skill and ability",
+        "type": null,
+        "note": null,
+        "dailyWord": "merit",
+        "learnedInCluster": [
+          "savvy"
+        ],
+        "remaining": 3
+      }
+    }
+  ]
+}

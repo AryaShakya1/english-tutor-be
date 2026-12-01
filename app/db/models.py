@@ -103,7 +103,7 @@ class Player(Base):
     xp: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     streak: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     best: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
-    last_win_day: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    last_played_day: Mapped[int | None] = mapped_column(Integer, nullable=True)  # Nepal day of the last finished word
     played: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     wins: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
     intro_seen: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
@@ -122,6 +122,7 @@ class LearnedWord(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)  # keeps learning order
     player_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"))
     word: Mapped[str] = mapped_column(String(5))
+    learned_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (UniqueConstraint("player_id", "word", name="uq_learned_words_player_word"),)
 
@@ -143,6 +144,11 @@ class Game(Base):
     player_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), index=True)
     mode: Mapped[str] = mapped_column(String(16))
     day: Mapped[int | None] = mapped_column(Integer, nullable=True)  # Nepal day number; daily games only
+    # The Nepal day this game was started on: what the daily limit counts. Defaults to today's Nepal day in the database.
+    started_day: Mapped[int] = mapped_column(
+        Integer, server_default=text("floor((extract(epoch from now()) + 20700) / 86400)::int")
+    )
+    cluster_id: Mapped[str | None] = mapped_column(String(32), nullable=True)  # the cluster the word belongs to
     word: Mapped[str] = mapped_column(String(5))  # the answer
     guesses: Mapped[list[str]] = mapped_column(ARRAY(Text), default=list, server_default=text("'{}'"))
     bought: Mapped[list[int]] = mapped_column(ARRAY(Integer), default=list, server_default=text("'{}'"))
@@ -156,6 +162,7 @@ class Game(Base):
         CheckConstraint(
             "(mode = 'daily' AND day IS NOT NULL) OR (mode = 'practice' AND day IS NULL)", name="ck_games_day_matches_mode"
         ),
+        Index("ix_games_player_started_day", "player_id", "started_day"),
         # One daily game per player per day.
         Index("uq_games_daily_per_day", "player_id", "day", unique=True, postgresql_where=text("mode = 'daily'")),
         # At most one unfinished practice game per player.

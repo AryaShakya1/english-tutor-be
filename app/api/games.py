@@ -1,13 +1,14 @@
 import uuid
+from datetime import datetime
 
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
-from app.api.deps import current_player, get_today, require_same_origin
+from app.api.deps import current_player, get_now, get_today, require_same_origin
 from app.db.models import Player
 from app.db.session import get_session
 from app.domain.progression import level_for
-from app.schemas import FinishResultOut, GameViewOut, GuessIn, GuessOut, StartGameIn, StatsOut
+from app.schemas import DailyLimitOut, FinishResultOut, GameViewOut, GuessIn, GuessOut, StartGameIn, StatsOut
 from app.services import game_service
 from app.services.errors import GameError
 
@@ -40,8 +41,9 @@ def guess(
     player: Player = Depends(current_player),
     session: Session = Depends(get_session),
     today: int = Depends(get_today),
+    now: datetime = Depends(get_now),
 ):
-    outcome = game_service.submit_guess(session, player, _game_id(game_id), body.guess, today)
+    outcome = game_service.submit_guess(session, player, _game_id(game_id), body.guess, today, now)
     session.commit()
     data = GameViewOut.model_validate(outcome.view).model_dump()
     result = None
@@ -54,6 +56,7 @@ def guess(
             hint_cost=r.hint_cost,
             unlocked=r.unlocked,
             level_up=r.level_up,
+            daily_limit=DailyLimitOut.model_validate(outcome.daily_limit),
         )
     return GuessOut(**data, result=result)
 

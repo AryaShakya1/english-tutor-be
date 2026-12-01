@@ -1,0 +1,4452 @@
+{
+  "startDate": "2026-12-02",
+  "relationTypes": [
+    "synonym",
+    "antonym",
+    "word family",
+    "same topic",
+    "used together"
+  ],
+  "clusters": [
+    {
+      "id": "c001",
+      "theme": "Change and flexibility",
+      "daily": {
+        "word": "adapt",
+        "syllables": "a·dapt",
+        "ipa": "/əˈdæpt/",
+        "pos": "verb",
+        "meaning": "to change your behaviour to suit a new situation",
+        "example": "I adapted quickly when I moved to Kathmandu for college, so I'm confident I can adapt to life in the US.",
+        "synonyms": [
+          "adjust",
+          "modify"
+        ]
+      },
+      "related": [
+        {
+          "word": "pivot",
+          "syllables": "piv·ot",
+          "ipa": "/ˈpɪvət/",
+          "pos": "verb",
+          "meaning": "to change direction or strategy",
+          "example": "After my internship, I pivoted from finance to data science.",
+          "synonyms": [
+            "shift",
+            "switch"
+          ],
+          "relation": "synonym",
+          "note": "To pivot is to adapt your plan or direction when things change."
+        },
+        {
+          "word": "rigid",
+          "syllables": "rig·id",
+          "ipa": "/ˈrɪdʒɪd/",
+          "pos": "adjective",
+          "meaning": "strict and difficult to change",
+          "example": "Our school had a rigid timetable, so I learned good discipline.",
+          "synonyms": [
+            "strict",
+            "inflexible"
+          ],
+          "relation": "antonym",
+          "note": "A rigid person does not adapt: change is hard for them."
+        },
+        {
+          "word": "erode",
+          "syllables": "e·rode",
+          "ipa": "/ɪˈrəʊd/",
+          "pos": "verb",
+          "meaning": "to slowly damage or reduce something",
+          "example": "Social media can erode people's attention span.",
+          "synonyms": [
+            "wear away",
+            "weaken"
+          ],
+          "relation": "same topic",
+          "note": "Conditions can erode slowly, and that is often why you need to adapt."
+        },
+        {
+          "word": "novel",
+          "syllables": "nov·el",
+          "ipa": "/ˈnɒvl/",
+          "pos": "adjective",
+          "meaning": "new and different from anything before",
+          "example": "Our team proposed a novel way to recycle plastic waste.",
+          "synonyms": [
+            "new",
+            "original"
+          ],
+          "relation": "same topic",
+          "note": "A novel situation is new, so you have to adapt to it."
+        }
+      ]
+    },
+    {
+      "id": "c002",
+      "theme": "Skill and ability",
+      "daily": {
+        "word": "adept",
+        "syllables": "a·dept",
+        "ipa": "/əˈdept/",
+        "pos": "adjective",
+        "meaning": "very skilled at something",
+        "example": "I became adept at data analysis during my final-year project.",
+        "synonyms": [
+          "skilled",
+          "expert"
+        ]
+      },
+      "related": [
+        {
+          "word": "savvy",
+          "syllables": "sav·vy",
+          "ipa": "/ˈsævi/",
+          "pos": "adjective",
+          "meaning": "having practical knowledge and good judgement",
+          "example": "Young people today are very tech-savvy.",
+          "synonyms": [
+            "shrewd",
+            "knowledgeable"
+          ],
+          "relation": "synonym",
+          "note": "Savvy and adept both describe someone who handles things well."
+        },
+        {
+          "word": "elite",
+          "syllables": "e·lite",
+          "ipa": "/eɪˈliːt/",
+          "pos": "adjective",
+          "meaning": "among the best of a group",
+          "example": "The program is known for training elite engineers.",
+          "synonyms": [
+            "top",
+            "leading"
+          ],
+          "relation": "same topic",
+          "note": "The elite are the most adept people in a group."
+        },
+        {
+          "word": "tutor",
+          "syllables": "tu·tor",
+          "ipa": "/ˈtjuːtə(r)/",
+          "pos": "noun",
+          "meaning": "a teacher who works with one student or a small group",
+          "example": "I worked as a math tutor to pay for my IELTS classes.",
+          "synonyms": [
+            "teacher",
+            "coach"
+          ],
+          "relation": "used together",
+          "note": "A good tutor helps you become adept at a skill."
+        },
+        {
+          "word": "trait",
+          "syllables": "trait",
+          "ipa": "/treɪt/",
+          "pos": "noun",
+          "meaning": "a quality that is part of someone's character",
+          "example": "Patience is the trait I admire most in my teacher.",
+          "synonyms": [
+            "quality",
+            "characteristic"
+          ],
+          "relation": "same topic",
+          "note": "Being adept at something often shows a useful trait."
+        }
+      ]
+    },
+    {
+      "id": "c003",
+      "theme": "Understanding an idea",
+      "daily": {
+        "word": "grasp",
+        "syllables": "grasp",
+        "ipa": "/ɡrɑːsp/",
+        "pos": "verb",
+        "meaning": "to understand something, especially something difficult",
+        "example": "It took me a while to grasp the basics of machine learning.",
+        "synonyms": [
+          "understand",
+          "comprehend"
+        ]
+      },
+      "related": [
+        {
+          "word": "aware",
+          "syllables": "a·ware",
+          "ipa": "/əˈweə(r)/",
+          "pos": "adjective",
+          "meaning": "knowing that something exists or is happening",
+          "example": "I'm aware that the course is demanding, and I've prepared for it.",
+          "synonyms": [
+            "conscious",
+            "informed"
+          ],
+          "relation": "same topic",
+          "note": "You must be aware of a problem before you can grasp it."
+        },
+        {
+          "word": "lucid",
+          "syllables": "lu·cid",
+          "ipa": "/ˈluːsɪd/",
+          "pos": "adjective",
+          "meaning": "clear and easy to understand",
+          "example": "She gave a lucid explanation of a very complex topic.",
+          "synonyms": [
+            "clear",
+            "coherent"
+          ],
+          "relation": "same topic",
+          "note": "A lucid explanation makes an idea easy to grasp."
+        },
+        {
+          "word": "vague",
+          "syllables": "vague",
+          "ipa": "/veɪɡ/",
+          "pos": "adjective",
+          "meaning": "not clear or detailed",
+          "example": "Visa officers notice vague answers, so I explain my plans with specifics.",
+          "synonyms": [
+            "unclear",
+            "imprecise"
+          ],
+          "relation": "antonym",
+          "note": "Vague is the opposite of a clear grasp of something."
+        },
+        {
+          "word": "focal",
+          "syllables": "fo·cal",
+          "ipa": "/ˈfəʊkl/",
+          "pos": "adjective",
+          "meaning": "central and most important",
+          "example": "Renewable energy is the focal point of my research.",
+          "synonyms": [
+            "central",
+            "main"
+          ],
+          "relation": "same topic",
+          "note": "The focal point is the part you most need to grasp."
+        }
+      ]
+    },
+    {
+      "id": "c004",
+      "theme": "Meaning and speaking",
+      "daily": {
+        "word": "imply",
+        "syllables": "im·ply",
+        "ipa": "/ɪmˈplaɪ/",
+        "pos": "verb",
+        "meaning": "to suggest something without saying it directly",
+        "example": "I didn't mean to imply that Nepali universities are weak.",
+        "synonyms": [
+          "suggest",
+          "hint"
+        ]
+      },
+      "related": [
+        {
+          "word": "infer",
+          "syllables": "in·fer",
+          "ipa": "/ɪnˈfɜː(r)/",
+          "pos": "verb",
+          "meaning": "to reach an opinion from the facts you have",
+          "example": "From the data, we can infer that tourism will keep growing.",
+          "synonyms": [
+            "deduce",
+            "conclude"
+          ],
+          "relation": "same topic",
+          "note": "Speakers imply a meaning and listeners infer it."
+        },
+        {
+          "word": "evoke",
+          "syllables": "e·voke",
+          "ipa": "/ɪˈvəʊk/",
+          "pos": "verb",
+          "meaning": "to bring a feeling or memory into your mind",
+          "example": "That song evokes memories of my school days.",
+          "synonyms": [
+            "recall",
+            "bring to mind"
+          ],
+          "relation": "synonym",
+          "note": "To evoke a feeling is to suggest it without saying it."
+        },
+        {
+          "word": "frank",
+          "syllables": "frank",
+          "ipa": "/fræŋk/",
+          "pos": "adjective",
+          "meaning": "honest and direct, even if it's uncomfortable",
+          "example": "To be frank, I chose this city partly because the cost of living is lower.",
+          "synonyms": [
+            "honest",
+            "direct"
+          ],
+          "relation": "antonym",
+          "note": "A frank speaker says things directly instead of implying them."
+        },
+        {
+          "word": "brief",
+          "syllables": "brief",
+          "ipa": "/briːf/",
+          "pos": "adjective",
+          "meaning": "short, using few words or lasting a short time",
+          "example": "Let me give you a brief summary of my academic background.",
+          "synonyms": [
+            "short",
+            "concise"
+          ],
+          "relation": "same topic",
+          "note": "A brief answer can imply more than it says."
+        }
+      ]
+    },
+    {
+      "id": "c005",
+      "theme": "Money and limits",
+      "daily": {
+        "word": "grant",
+        "syllables": "grant",
+        "ipa": "/ɡrɑːnt/",
+        "pos": "noun",
+        "meaning": "money given by an organisation for a purpose such as study",
+        "example": "I received a research grant that covers half of my tuition.",
+        "synonyms": [
+          "scholarship",
+          "award"
+        ]
+      },
+      "related": [
+        {
+          "word": "quota",
+          "syllables": "quo·ta",
+          "ipa": "/ˈkwəʊtə/",
+          "pos": "noun",
+          "meaning": "a fixed number or amount that is allowed",
+          "example": "The university has a quota for international students each year.",
+          "synonyms": [
+            "limit",
+            "allocation"
+          ],
+          "relation": "same topic",
+          "note": "A grant often comes with a fixed quota of places or funds."
+        },
+        {
+          "word": "incur",
+          "syllables": "in·cur",
+          "ipa": "/ɪnˈkɜː(r)/",
+          "pos": "verb",
+          "meaning": "to have to pay a cost or face something bad because of your actions",
+          "example": "My father's business income will cover any costs I incur.",
+          "synonyms": [
+            "face",
+            "bear"
+          ],
+          "relation": "same topic",
+          "note": "You incur costs when you study, and a grant can help pay them."
+        },
+        {
+          "word": "yield",
+          "syllables": "yield",
+          "ipa": "/jiːld/",
+          "pos": "verb",
+          "meaning": "to produce a result, crop or profit",
+          "example": "Better irrigation could make farms in the Terai yield much more rice.",
+          "synonyms": [
+            "produce",
+            "generate"
+          ],
+          "relation": "same topic",
+          "note": "Money from a grant should yield a useful result."
+        },
+        {
+          "word": "ample",
+          "syllables": "am·ple",
+          "ipa": "/ˈæmpl/",
+          "pos": "adjective",
+          "meaning": "more than enough",
+          "example": "My family has ample savings to cover my tuition and living costs.",
+          "synonyms": [
+            "plenty",
+            "sufficient"
+          ],
+          "relation": "same topic",
+          "note": "An ample grant covers all of your costs."
+        }
+      ]
+    },
+    {
+      "id": "c006",
+      "theme": "Time and order",
+      "daily": {
+        "word": "prior",
+        "syllables": "pri·or",
+        "ipa": "/ˈpraɪə(r)/",
+        "pos": "adjective",
+        "meaning": "happening or existing before something else",
+        "example": "I have no prior visa refusals.",
+        "synonyms": [
+          "previous",
+          "earlier"
+        ]
+      },
+      "related": [
+        {
+          "word": "defer",
+          "syllables": "de·fer",
+          "ipa": "/dɪˈfɜː(r)/",
+          "pos": "verb",
+          "meaning": "to delay something until a later time",
+          "example": "I deferred my admission by one semester to finish my internship.",
+          "synonyms": [
+            "postpone",
+            "delay"
+          ],
+          "relation": "same topic",
+          "note": "To defer is to move something to a later time than the prior plan."
+        },
+        {
+          "word": "hence",
+          "syllables": "hence",
+          "ipa": "/hens/",
+          "pos": "adverb",
+          "meaning": "for this reason; that is why",
+          "example": "Nepal needs more civil engineers, hence my decision to study this field.",
+          "synonyms": [
+            "therefore",
+            "thus"
+          ],
+          "relation": "same topic",
+          "note": "Hence points back to a prior reason: that is why."
+        },
+        {
+          "word": "lapse",
+          "syllables": "lapse",
+          "ipa": "/læps/",
+          "pos": "noun",
+          "meaning": "a short failure or a gap in time",
+          "example": "There was a two-year lapse in my studies because I worked to support my family.",
+          "synonyms": [
+            "gap",
+            "break"
+          ],
+          "relation": "same topic",
+          "note": "A lapse is a gap in time between what came prior and what follows."
+        },
+        {
+          "word": "swift",
+          "syllables": "swift",
+          "ipa": "/swɪft/",
+          "pos": "adjective",
+          "meaning": "happening quickly",
+          "example": "The admissions office sent a swift reply to my email.",
+          "synonyms": [
+            "quick",
+            "rapid"
+          ],
+          "relation": "same topic",
+          "note": "Prior and swift both describe time: before, and quickly."
+        }
+      ]
+    },
+    {
+      "id": "c007",
+      "theme": "People and community",
+      "daily": {
+        "word": "civic",
+        "syllables": "civ·ic",
+        "ipa": "/ˈsɪvɪk/",
+        "pos": "adjective",
+        "meaning": "connected with a town or city and the people who live there",
+        "example": "Volunteering taught me the value of civic responsibility.",
+        "synonyms": [
+          "public",
+          "community"
+        ]
+      },
+      "related": [
+        {
+          "word": "urban",
+          "syllables": "ur·ban",
+          "ipa": "/ˈɜːbən/",
+          "pos": "adjective",
+          "meaning": "relating to a town or city",
+          "example": "I want to study urban planning to help reduce traffic in Kathmandu.",
+          "synonyms": [
+            "city",
+            "metropolitan"
+          ],
+          "relation": "same topic",
+          "note": "Urban means the city, which is where much of civic life happens."
+        },
+        {
+          "word": "forge",
+          "syllables": "forge",
+          "ipa": "/fɔːdʒ/",
+          "pos": "verb",
+          "meaning": "to build a strong relationship or plan with effort",
+          "example": "I hope to forge links between Nepali and American companies after I return.",
+          "synonyms": [
+            "build",
+            "establish"
+          ],
+          "relation": "used together",
+          "note": "Neighbours forge civic links by working together."
+        },
+        {
+          "word": "rival",
+          "syllables": "ri·val",
+          "ipa": "/ˈraɪvl/",
+          "pos": "noun",
+          "meaning": "a person or group competing with another",
+          "example": "The two universities are rivals in engineering research.",
+          "synonyms": [
+            "competitor",
+            "opponent"
+          ],
+          "relation": "same topic",
+          "note": "Rival groups can divide a community."
+        },
+        {
+          "word": "clash",
+          "syllables": "clash",
+          "ipa": "/klæʃ/",
+          "pos": "verb",
+          "meaning": "to disagree strongly, or to happen at the same time as something else",
+          "example": "My exam dates clashed with the festival, so I learned to plan ahead.",
+          "synonyms": [
+            "conflict",
+            "coincide"
+          ],
+          "relation": "same topic",
+          "note": "Clashes between groups can harm civic life."
+        }
+      ]
+    },
+    {
+      "id": "c008",
+      "theme": "Study and career",
+      "daily": {
+        "word": "major",
+        "syllables": "ma·jor",
+        "ipa": "/ˈmeɪdʒə(r)/",
+        "pos": "noun",
+        "meaning": "the main subject a student studies at university",
+        "example": "My major will be computer science, with a minor in economics.",
+        "synonyms": [
+          "specialization",
+          "field of study"
+        ]
+      },
+      "related": [
+        {
+          "word": "niche",
+          "syllables": "niche",
+          "ipa": "/niːʃ/",
+          "pos": "noun",
+          "meaning": "a specific area that suits a particular person or product",
+          "example": "Agricultural technology is a growing niche in Nepal.",
+          "synonyms": [
+            "specialty",
+            "segment"
+          ],
+          "relation": "same topic",
+          "note": "After your major you may find a niche in your career."
+        },
+        {
+          "word": "scope",
+          "syllables": "scope",
+          "ipa": "/skəʊp/",
+          "pos": "noun",
+          "meaning": "the range of things that a subject or activity deals with",
+          "example": "There is huge scope for IT jobs in Nepal right now.",
+          "synonyms": [
+            "range",
+            "opportunity"
+          ],
+          "relation": "same topic",
+          "note": "The scope of your major is the range of subjects it covers."
+        },
+        {
+          "word": "merit",
+          "syllables": "mer·it",
+          "ipa": "/ˈmerɪt/",
+          "pos": "noun",
+          "meaning": "a good quality that deserves praise or reward",
+          "example": "I was awarded the scholarship on merit, not on need.",
+          "synonyms": [
+            "worth",
+            "excellence"
+          ],
+          "relation": "used together",
+          "note": "You can win a place to study your major on merit."
+        },
+        {
+          "word": "lofty",
+          "syllables": "lof·ty",
+          "ipa": "/ˈlɒfti/",
+          "pos": "adjective",
+          "meaning": "very high, used for goals or ideals",
+          "example": "Starting my own clinic may sound like a lofty goal, but I have a clear plan.",
+          "synonyms": [
+            "ambitious",
+            "high"
+          ],
+          "relation": "same topic",
+          "note": "Lofty goals often guide the choice of a major."
+        }
+      ]
+    },
+    {
+      "id": "c009",
+      "theme": "Motivation and effort",
+      "daily": {
+        "word": "eager",
+        "syllables": "ea·ger",
+        "ipa": "/ˈiːɡə(r)/",
+        "pos": "adjective",
+        "meaning": "wanting to do something very much",
+        "example": "I'm eager to learn from professors who are leaders in this field.",
+        "synonyms": [
+          "keen",
+          "enthusiastic"
+        ]
+      },
+      "related": [
+        {
+          "word": "exert",
+          "syllables": "ex·ert",
+          "ipa": "/ɪɡˈzɜːt/",
+          "pos": "verb",
+          "meaning": "to use power, effort or influence",
+          "example": "Good teachers exert a strong influence on their students.",
+          "synonyms": [
+            "apply",
+            "use"
+          ],
+          "relation": "used together",
+          "note": "If you are eager, you exert real effort."
+        },
+        {
+          "word": "deter",
+          "syllables": "de·ter",
+          "ipa": "/dɪˈtɜː(r)/",
+          "pos": "verb",
+          "meaning": "to make someone decide not to do something",
+          "example": "The high cost did not deter me, because I received a scholarship.",
+          "synonyms": [
+            "discourage",
+            "prevent"
+          ],
+          "relation": "antonym",
+          "note": "Something that deters you takes away your eager feeling."
+        },
+        {
+          "word": "ideal",
+          "syllables": "i·deal",
+          "ipa": "/aɪˈdiːəl/",
+          "pos": "adjective",
+          "meaning": "the best possible for a purpose",
+          "example": "This university is ideal for me because of its strong co-op program.",
+          "synonyms": [
+            "perfect",
+            "best"
+          ],
+          "relation": "same topic",
+          "note": "An eager learner works towards an ideal result."
+        },
+        {
+          "word": "prone",
+          "syllables": "prone",
+          "ipa": "/prəʊn/",
+          "pos": "adjective",
+          "meaning": "likely to suffer from or do something",
+          "example": "Nepal is prone to earthquakes, which is why I want to study structural engineering.",
+          "synonyms": [
+            "likely",
+            "vulnerable"
+          ],
+          "relation": "same topic",
+          "note": "Eager learners are prone to practise more than others."
+        }
+      ]
+    },
+    {
+      "id": "c010",
+      "theme": "Facts and clarity",
+      "daily": {
+        "word": "basis",
+        "syllables": "ba·sis",
+        "ipa": "/ˈbeɪsɪs/",
+        "pos": "noun",
+        "meaning": "the main reason or facts that something is built on",
+        "example": "My work experience is the basis for choosing this master's program.",
+        "synonyms": [
+          "foundation",
+          "grounds"
+        ]
+      },
+      "related": [
+        {
+          "word": "valid",
+          "syllables": "val·id",
+          "ipa": "/ˈvælɪd/",
+          "pos": "adjective",
+          "meaning": "legally or officially acceptable; based on good reasons",
+          "example": "My passport is valid for another six years.",
+          "synonyms": [
+            "legitimate",
+            "acceptable"
+          ],
+          "relation": "used together",
+          "note": "A valid reason is a good basis for a decision."
+        },
+        {
+          "word": "stark",
+          "syllables": "stark",
+          "ipa": "/stɑːk/",
+          "pos": "adjective",
+          "meaning": "very clear and obvious, often unpleasant",
+          "example": "There is a stark difference between city and village schools.",
+          "synonyms": [
+            "sharp",
+            "striking"
+          ],
+          "relation": "same topic",
+          "note": "Stark facts can be the basis of a strong argument."
+        },
+        {
+          "word": "vivid",
+          "syllables": "viv·id",
+          "ipa": "/ˈvɪvɪd/",
+          "pos": "adjective",
+          "meaning": "very clear and detailed in your mind",
+          "example": "I have vivid memories of my first science fair.",
+          "synonyms": [
+            "clear",
+            "striking"
+          ],
+          "relation": "same topic",
+          "note": "A vivid example makes the basis of an argument clear."
+        },
+        {
+          "word": "trend",
+          "syllables": "trend",
+          "ipa": "/trend/",
+          "pos": "noun",
+          "meaning": "a general direction in which something is changing",
+          "example": "There is a growing trend of students studying abroad.",
+          "synonyms": [
+            "pattern",
+            "tendency"
+          ],
+          "relation": "same topic",
+          "note": "A trend is a pattern in the facts that can form a basis."
+        }
+      ]
+    },
+    {
+      "id": "c011",
+      "theme": "Problems and results",
+      "daily": {
+        "word": "arise",
+        "syllables": "a·rise",
+        "ipa": "/əˈraɪz/",
+        "pos": "verb",
+        "meaning": "to happen or start to exist, often a problem or chance",
+        "example": "If any problems arise, I know my university has a student support office.",
+        "synonyms": [
+          "occur",
+          "emerge"
+        ]
+      },
+      "related": [
+        {
+          "word": "occur",
+          "syllables": "oc·cur",
+          "ipa": "/əˈkɜː/",
+          "pos": "verb",
+          "meaning": "to happen, often without being planned",
+          "example": "I phoned the visa office when a problem occurred with my form.",
+          "synonyms": [
+            "happen",
+            "take place"
+          ],
+          "relation": "synonym",
+          "note": "To occur is to arise: both mean to happen."
+        },
+        {
+          "word": "ensue",
+          "syllables": "en·sue",
+          "ipa": "/ɪnˈsjuː/",
+          "pos": "verb",
+          "meaning": "to happen afterwards, as a result of something",
+          "example": "A long delay ensued after I sent my visa application.",
+          "synonyms": [
+            "follow",
+            "result"
+          ],
+          "relation": "same topic",
+          "note": "Problems arise, and then their results ensue."
+        },
+        {
+          "word": "cause",
+          "syllables": "cause",
+          "ipa": "/kɔːz/",
+          "pos": "verb",
+          "meaning": "to make something happen, usually something bad",
+          "example": "Heavy rain can cause delays, so I leave early for interviews.",
+          "synonyms": [
+            "trigger",
+            "bring about"
+          ],
+          "relation": "same topic",
+          "note": "Whatever you cause makes other things arise."
+        },
+        {
+          "word": "erupt",
+          "syllables": "e·rupt",
+          "ipa": "/ɪˈrʌpt/",
+          "pos": "verb",
+          "meaning": "to start suddenly and strongly, like a fight or anger",
+          "example": "An argument erupted at the airport when the flight was cancelled.",
+          "synonyms": [
+            "break out",
+            "explode"
+          ],
+          "relation": "same topic",
+          "note": "A problem that erupts arises suddenly and strongly."
+        }
+      ]
+    },
+    {
+      "id": "c012",
+      "theme": "Travel and journeys",
+      "daily": {
+        "word": "visit",
+        "syllables": "vis·it",
+        "ipa": "/ˈvɪzɪt/",
+        "pos": "verb",
+        "meaning": "to go to see a person or place for a short time",
+        "example": "I plan to visit my cousin in Australia during the holidays.",
+        "synonyms": [
+          "go to",
+          "call on"
+        ]
+      },
+      "related": [
+        {
+          "word": "route",
+          "syllables": "route",
+          "ipa": "/ruːt/",
+          "pos": "noun",
+          "meaning": "the way you take to get from one place to another",
+          "example": "The bus route from the airport to my hotel is very simple.",
+          "synonyms": [
+            "way",
+            "path"
+          ],
+          "relation": "same topic",
+          "note": "A route is the way you follow when you visit a place."
+        },
+        {
+          "word": "guide",
+          "syllables": "guide",
+          "ipa": "/ɡaɪd/",
+          "pos": "noun",
+          "meaning": "a person who shows visitors around a place",
+          "example": "Our guide explained the history of every temple we saw.",
+          "synonyms": [
+            "escort",
+            "leader"
+          ],
+          "relation": "same topic",
+          "note": "A guide helps you enjoy a visit."
+        },
+        {
+          "word": "board",
+          "syllables": "board",
+          "ipa": "/bɔːd/",
+          "pos": "verb",
+          "meaning": "to get on a plane, ship, bus or train",
+          "example": "I boarded the flight to Doha with all my documents ready.",
+          "synonyms": [
+            "embark",
+            "get on"
+          ],
+          "relation": "used together",
+          "note": "You board a plane or train at the start of a visit abroad."
+        },
+        {
+          "word": "leave",
+          "syllables": "leave",
+          "ipa": "/liːv/",
+          "pos": "verb",
+          "meaning": "to go away from a place",
+          "example": "I will leave the country before my visa expires.",
+          "synonyms": [
+            "depart",
+            "exit"
+          ],
+          "relation": "same topic",
+          "note": "You visit a place for a time and then leave it."
+        }
+      ]
+    },
+    {
+      "id": "c013",
+      "theme": "Weather and climate",
+      "daily": {
+        "word": "storm",
+        "syllables": "storm",
+        "ipa": "/stɔːm/",
+        "pos": "noun",
+        "meaning": "very bad weather with strong wind and heavy rain or snow",
+        "example": "A storm closed the airport, so my flight was cancelled.",
+        "synonyms": [
+          "gale",
+          "tempest"
+        ]
+      },
+      "related": [
+        {
+          "word": "flood",
+          "syllables": "flood",
+          "ipa": "/flʌd/",
+          "pos": "noun",
+          "meaning": "a large amount of water covering land that is usually dry",
+          "example": "The flood damaged many homes near the river in my town.",
+          "synonyms": [
+            "deluge",
+            "overflow"
+          ],
+          "relation": "same topic",
+          "note": "A heavy storm can cause a flood."
+        },
+        {
+          "word": "humid",
+          "syllables": "hu·mid",
+          "ipa": "/ˈhjuːmɪd/",
+          "pos": "adjective",
+          "meaning": "warm and wet in the air, which feels uncomfortable",
+          "example": "Kathmandu is cooler than the humid plains in summer.",
+          "synonyms": [
+            "damp",
+            "muggy"
+          ],
+          "relation": "same topic",
+          "note": "Humid air often comes before a storm."
+        },
+        {
+          "word": "frost",
+          "syllables": "frost",
+          "ipa": "/frɒst/",
+          "pos": "noun",
+          "meaning": "a thin white layer of ice on cold surfaces",
+          "example": "There was frost on the windows when I woke up this morning.",
+          "synonyms": [
+            "ice",
+            "rime"
+          ],
+          "relation": "same topic",
+          "note": "Frost is the quiet cold weather that comes after a storm in winter."
+        },
+        {
+          "word": "cloud",
+          "syllables": "cloud",
+          "ipa": "/klaʊd/",
+          "pos": "noun",
+          "meaning": "a grey or white mass of tiny water drops in the sky",
+          "example": "A dark cloud covered the sun just before the rain.",
+          "synonyms": [
+            "mist",
+            "haze"
+          ],
+          "relation": "same topic",
+          "note": "A storm begins with a dark cloud."
+        }
+      ]
+    },
+    {
+      "id": "c014",
+      "theme": "Health and the body",
+      "daily": {
+        "word": "fever",
+        "syllables": "fe·ver",
+        "ipa": "/ˈfiːvə/",
+        "pos": "noun",
+        "meaning": "a body temperature that is higher than normal because of illness",
+        "example": "I had a fever for two days, so I stayed at home.",
+        "synonyms": [
+          "high temperature",
+          "heat"
+        ]
+      },
+      "related": [
+        {
+          "word": "cough",
+          "syllables": "cough",
+          "ipa": "/kɒf/",
+          "pos": "verb",
+          "meaning": "to push air out of your throat with a sudden noise",
+          "example": "I started to cough during the interview because of a cold.",
+          "synonyms": [
+            "hack",
+            "clear your throat"
+          ],
+          "relation": "same topic",
+          "note": "A cough often comes with a fever."
+        },
+        {
+          "word": "nurse",
+          "syllables": "nurse",
+          "ipa": "/nɜːs/",
+          "pos": "noun",
+          "meaning": "a person trained to care for sick or injured people",
+          "example": "My sister works as a nurse in a busy city hospital.",
+          "synonyms": [
+            "carer",
+            "medic"
+          ],
+          "relation": "same topic",
+          "note": "A nurse looks after people who have a fever."
+        },
+        {
+          "word": "pulse",
+          "syllables": "pulse",
+          "ipa": "/pʌls/",
+          "pos": "noun",
+          "meaning": "the regular beat of blood that you can feel in your wrist",
+          "example": "The doctor checked my pulse before the medical test.",
+          "synonyms": [
+            "heartbeat",
+            "rhythm"
+          ],
+          "relation": "same topic",
+          "note": "A fever can make your pulse faster."
+        },
+        {
+          "word": "sleep",
+          "syllables": "sleep",
+          "ipa": "/sliːp/",
+          "pos": "verb",
+          "meaning": "to rest with your eyes closed and your mind switched off",
+          "example": "I try to sleep for eight hours before every exam.",
+          "synonyms": [
+            "rest",
+            "doze"
+          ],
+          "relation": "same topic",
+          "note": "Sleep helps your body to recover from a fever."
+        }
+      ]
+    },
+    {
+      "id": "c015",
+      "theme": "Food and taste",
+      "daily": {
+        "word": "feast",
+        "syllables": "feast",
+        "ipa": "/fiːst/",
+        "pos": "noun",
+        "meaning": "a large and special meal for many people",
+        "example": "My family prepared a feast for the festival last week.",
+        "synonyms": [
+          "banquet",
+          "big meal"
+        ]
+      },
+      "related": [
+        {
+          "word": "spice",
+          "syllables": "spice",
+          "ipa": "/spaɪs/",
+          "pos": "noun",
+          "meaning": "a strong-tasting powder or seed that is added to food",
+          "example": "Nepali food uses a lot of spice, which many visitors enjoy.",
+          "synonyms": [
+            "seasoning",
+            "flavouring"
+          ],
+          "relation": "same topic",
+          "note": "A feast is full of spice and flavour."
+        },
+        {
+          "word": "bland",
+          "syllables": "bland",
+          "ipa": "/blænd/",
+          "pos": "adjective",
+          "meaning": "having very little taste or flavour",
+          "example": "The soup was bland, so I added some salt.",
+          "synonyms": [
+            "tasteless",
+            "mild"
+          ],
+          "relation": "antonym",
+          "note": "Bland food is the opposite of a rich feast."
+        },
+        {
+          "word": "taste",
+          "syllables": "taste",
+          "ipa": "/teɪst/",
+          "pos": "verb",
+          "meaning": "to have a particular flavour, or to try a food",
+          "example": "I taste every dish before I serve it to guests.",
+          "synonyms": [
+            "sample",
+            "try"
+          ],
+          "relation": "same topic",
+          "note": "At a feast you taste many different dishes."
+        },
+        {
+          "word": "crisp",
+          "syllables": "crisp",
+          "ipa": "/krɪsp/",
+          "pos": "adjective",
+          "meaning": "pleasantly hard and fresh, or dry enough to break easily",
+          "example": "The salad was crisp and fresh at the family dinner.",
+          "synonyms": [
+            "crunchy",
+            "fresh"
+          ],
+          "relation": "same topic",
+          "note": "Crisp food is a pleasure at any feast."
+        }
+      ]
+    },
+    {
+      "id": "c016",
+      "theme": "Costs and money",
+      "daily": {
+        "word": "price",
+        "syllables": "price",
+        "ipa": "/praɪs/",
+        "pos": "noun",
+        "meaning": "the amount of money you must pay for something",
+        "example": "The price of rent in the city is rising every year.",
+        "synonyms": [
+          "cost",
+          "charge"
+        ]
+      },
+      "related": [
+        {
+          "word": "cheap",
+          "syllables": "cheap",
+          "ipa": "/tʃiːp/",
+          "pos": "adjective",
+          "meaning": "costing little money, or of low quality",
+          "example": "I found a cheap flat near my university.",
+          "synonyms": [
+            "inexpensive",
+            "low-cost"
+          ],
+          "relation": "same topic",
+          "note": "A cheap price is a low price."
+        },
+        {
+          "word": "spend",
+          "syllables": "spend",
+          "ipa": "/spend/",
+          "pos": "verb",
+          "meaning": "to use money to pay for things",
+          "example": "I try not to spend more than I earn each month.",
+          "synonyms": [
+            "pay out",
+            "use"
+          ],
+          "relation": "used together",
+          "note": "You spend money at the price shown on the label."
+        },
+        {
+          "word": "wages",
+          "syllables": "wa·ges",
+          "ipa": "/ˈweɪdʒɪz/",
+          "pos": "noun",
+          "meaning": "the money a person gets regularly for the work they do",
+          "example": "Wages in my country are lower than in the UK.",
+          "synonyms": [
+            "pay",
+            "earnings"
+          ],
+          "relation": "same topic",
+          "note": "Your wages decide which prices you can afford."
+        },
+        {
+          "word": "worth",
+          "syllables": "worth",
+          "ipa": "/wɜːθ/",
+          "pos": "adjective",
+          "meaning": "having a particular value in money or in usefulness",
+          "example": "The course was worth every penny I paid.",
+          "synonyms": [
+            "valuable",
+            "deserving"
+          ],
+          "relation": "same topic",
+          "note": "Worth is what you get for the price you pay."
+        }
+      ]
+    },
+    {
+      "id": "c017",
+      "theme": "Work life",
+      "daily": {
+        "word": "staff",
+        "syllables": "staff",
+        "ipa": "/stɑːf/",
+        "pos": "noun",
+        "meaning": "the people who work for a company or organisation",
+        "example": "The staff at my office were very welcoming on my first day.",
+        "synonyms": [
+          "employees",
+          "workforce"
+        ]
+      },
+      "related": [
+        {
+          "word": "shift",
+          "syllables": "shift",
+          "ipa": "/ʃɪft/",
+          "pos": "noun",
+          "meaning": "a fixed period of time that people work, often in a team",
+          "example": "I work the night shift at the hospital twice a week.",
+          "synonyms": [
+            "turn",
+            "spell"
+          ],
+          "relation": "same topic",
+          "note": "Staff often work in shifts."
+        },
+        {
+          "word": "chief",
+          "syllables": "chief",
+          "ipa": "/tʃiːf/",
+          "pos": "adjective",
+          "meaning": "most important, or highest in rank",
+          "example": "My chief responsibility is to train new colleagues.",
+          "synonyms": [
+            "main",
+            "leading"
+          ],
+          "relation": "same topic",
+          "note": "The chief is the highest in rank among the staff."
+        },
+        {
+          "word": "union",
+          "syllables": "un·ion",
+          "ipa": "/ˈjuːniən/",
+          "pos": "noun",
+          "meaning": "a group of workers who join together to protect their interests",
+          "example": "The teachers' union asked for better wages for its members.",
+          "synonyms": [
+            "association",
+            "guild"
+          ],
+          "relation": "same topic",
+          "note": "A union speaks for the staff."
+        },
+        {
+          "word": "skill",
+          "syllables": "skill",
+          "ipa": "/skɪl/",
+          "pos": "noun",
+          "meaning": "the ability to do something well, often learned through practice",
+          "example": "Good communication is the most useful skill in my job.",
+          "synonyms": [
+            "ability",
+            "talent"
+          ],
+          "relation": "same topic",
+          "note": "Good staff need skill to do their work well."
+        }
+      ]
+    },
+    {
+      "id": "c018",
+      "theme": "Academic work",
+      "daily": {
+        "word": "essay",
+        "syllables": "es·say",
+        "ipa": "/ˈeseɪ/",
+        "pos": "noun",
+        "meaning": "a short piece of writing on one subject",
+        "example": "I wrote an essay about climate change for my IELTS practice.",
+        "synonyms": [
+          "composition",
+          "article"
+        ]
+      },
+      "related": [
+        {
+          "word": "topic",
+          "syllables": "top·ic",
+          "ipa": "/ˈtɒpɪk/",
+          "pos": "noun",
+          "meaning": "a subject that you write or talk about",
+          "example": "The topic of my presentation was renewable energy.",
+          "synonyms": [
+            "subject",
+            "theme"
+          ],
+          "relation": "same topic",
+          "note": "Every essay needs a clear topic."
+        },
+        {
+          "word": "quote",
+          "syllables": "quote",
+          "ipa": "/kwəʊt/",
+          "pos": "verb",
+          "meaning": "to repeat the exact words that someone else has written or said",
+          "example": "I quote two experts in my homework to support my argument.",
+          "synonyms": [
+            "cite",
+            "repeat"
+          ],
+          "relation": "same topic",
+          "note": "You quote sources to support the points in your essay."
+        },
+        {
+          "word": "study",
+          "syllables": "stu·dy",
+          "ipa": "/ˈstʌdi/",
+          "pos": "verb",
+          "meaning": "to spend time learning about a subject",
+          "example": "I study for two hours every evening after work.",
+          "synonyms": [
+            "revise",
+            "learn"
+          ],
+          "relation": "used together",
+          "note": "You study first and then you write the essay."
+        },
+        {
+          "word": "learn",
+          "syllables": "learn",
+          "ipa": "/lɜːn/",
+          "pos": "verb",
+          "meaning": "to get new knowledge or skill by study or experience",
+          "example": "I learn new words every day to improve my English.",
+          "synonyms": [
+            "pick up",
+            "master"
+          ],
+          "relation": "same topic",
+          "note": "You learn from every essay you write."
+        }
+      ]
+    },
+    {
+      "id": "c019",
+      "theme": "Technology",
+      "daily": {
+        "word": "robot",
+        "syllables": "ro·bot",
+        "ipa": "/ˈrəʊbɒt/",
+        "pos": "noun",
+        "meaning": "a machine that can do tasks by itself",
+        "example": "A robot in the factory packs boxes faster than people.",
+        "synonyms": [
+          "machine",
+          "automaton"
+        ]
+      },
+      "related": [
+        {
+          "word": "pixel",
+          "syllables": "pix·el",
+          "ipa": "/ˈpɪksl/",
+          "pos": "noun",
+          "meaning": "the smallest point of light that makes up a picture on a screen",
+          "example": "Each pixel on the screen can show a different colour.",
+          "synonyms": [
+            "dot",
+            "point"
+          ],
+          "relation": "same topic",
+          "note": "A robot's screen is made of pixels."
+        },
+        {
+          "word": "click",
+          "syllables": "click",
+          "ipa": "/klɪk/",
+          "pos": "verb",
+          "meaning": "to press a button on a mouse or screen",
+          "example": "I click on the link to open the visa application form.",
+          "synonyms": [
+            "press",
+            "tap"
+          ],
+          "relation": "used together",
+          "note": "You click a button to tell a robot or computer what to do."
+        },
+        {
+          "word": "login",
+          "syllables": "log·in",
+          "ipa": "/ˈlɒɡɪn/",
+          "pos": "noun",
+          "meaning": "the act of entering your name and password to use a system",
+          "example": "I forgot my login for the online banking website.",
+          "synonyms": [
+            "sign-in",
+            "access"
+          ],
+          "relation": "same topic",
+          "note": "You need a login before you can control the robot online."
+        },
+        {
+          "word": "email",
+          "syllables": "e·mail",
+          "ipa": "/ˈiːmeɪl/",
+          "pos": "noun",
+          "meaning": "a message sent through the internet",
+          "example": "I sent an email to the embassy to ask about my visa.",
+          "synonyms": [
+            "message",
+            "electronic mail"
+          ],
+          "relation": "same topic",
+          "note": "A robot can send an email for you after your login."
+        }
+      ]
+    },
+    {
+      "id": "c020",
+      "theme": "The environment",
+      "daily": {
+        "word": "waste",
+        "syllables": "waste",
+        "ipa": "/weɪst/",
+        "pos": "noun",
+        "meaning": "things that are thrown away because they are no longer needed",
+        "example": "Plastic waste is a serious problem in many big cities.",
+        "synonyms": [
+          "rubbish",
+          "litter"
+        ]
+      },
+      "related": [
+        {
+          "word": "solar",
+          "syllables": "so·lar",
+          "ipa": "/ˈsəʊlə/",
+          "pos": "adjective",
+          "meaning": "using or coming from the energy of the sun",
+          "example": "Many homes in my village now use solar panels for electricity.",
+          "synonyms": [
+            "sun-powered",
+            "renewable"
+          ],
+          "relation": "same topic",
+          "note": "Solar energy makes no waste."
+        },
+        {
+          "word": "ozone",
+          "syllables": "o·zone",
+          "ipa": "/ˈəʊzəʊn/",
+          "pos": "noun",
+          "meaning": "a gas in the sky that protects the earth from the sun's rays",
+          "example": "Scientists warned that the ozone layer was getting thinner.",
+          "synonyms": [
+            "gas layer",
+            "shield"
+          ],
+          "relation": "same topic",
+          "note": "Waste gases once damaged the ozone layer."
+        },
+        {
+          "word": "reuse",
+          "syllables": "re·use",
+          "ipa": "/riːˈjuːz/",
+          "pos": "verb",
+          "meaning": "to use something again instead of throwing it away",
+          "example": "I reuse glass bottles to store food at home.",
+          "synonyms": [
+            "recycle",
+            "use again"
+          ],
+          "relation": "antonym",
+          "note": "To reuse is the opposite of making waste."
+        },
+        {
+          "word": "smoke",
+          "syllables": "smoke",
+          "ipa": "/sməʊk/",
+          "pos": "noun",
+          "meaning": "the grey cloud that rises from something burning",
+          "example": "The smoke from the factory made it hard to breathe.",
+          "synonyms": [
+            "fumes",
+            "haze"
+          ],
+          "relation": "same topic",
+          "note": "Burning waste makes smoke that harms the air."
+        }
+      ]
+    },
+    {
+      "id": "c021",
+      "theme": "Society and fairness",
+      "daily": {
+        "word": "crowd",
+        "syllables": "crowd",
+        "ipa": "/kraʊd/",
+        "pos": "noun",
+        "meaning": "a large number of people together in one place",
+        "example": "A huge crowd waited outside the stadium for the match.",
+        "synonyms": [
+          "mass",
+          "throng"
+        ]
+      },
+      "related": [
+        {
+          "word": "peace",
+          "syllables": "peace",
+          "ipa": "/piːs/",
+          "pos": "noun",
+          "meaning": "a time without war or fighting, or a calm and quiet feeling",
+          "example": "I hope for peace in every country in the world.",
+          "synonyms": [
+            "calm",
+            "harmony"
+          ],
+          "relation": "same topic",
+          "note": "A peaceful crowd shows peace in a society."
+        },
+        {
+          "word": "unity",
+          "syllables": "u·ni·ty",
+          "ipa": "/ˈjuːnəti/",
+          "pos": "noun",
+          "meaning": "the state of people working together as one group",
+          "example": "The festival brings unity to people of every religion.",
+          "synonyms": [
+            "togetherness",
+            "harmony"
+          ],
+          "relation": "same topic",
+          "note": "A crowd that acts together shows unity."
+        },
+        {
+          "word": "equal",
+          "syllables": "e·qual",
+          "ipa": "/ˈiːkwəl/",
+          "pos": "adjective",
+          "meaning": "the same in size, amount or value for everyone",
+          "example": "Every person should have equal chances to get an education.",
+          "synonyms": [
+            "identical",
+            "fair"
+          ],
+          "relation": "same topic",
+          "note": "In a fair society every member of the crowd is equal."
+        },
+        {
+          "word": "right",
+          "syllables": "right",
+          "ipa": "/raɪt/",
+          "pos": "noun",
+          "meaning": "something that every person is allowed to have or do",
+          "example": "Education is a basic right for every child.",
+          "synonyms": [
+            "entitlement",
+            "freedom"
+          ],
+          "relation": "same topic",
+          "note": "Each person in the crowd has the same rights."
+        }
+      ]
+    },
+    {
+      "id": "c022",
+      "theme": "Law and justice",
+      "daily": {
+        "word": "trial",
+        "syllables": "tri·al",
+        "ipa": "/ˈtraɪəl/",
+        "pos": "noun",
+        "meaning": "a legal process in which a court decides if someone is guilty",
+        "example": "The trial lasted three weeks before the jury decided.",
+        "synonyms": [
+          "hearing",
+          "court case"
+        ]
+      },
+      "related": [
+        {
+          "word": "judge",
+          "syllables": "judge",
+          "ipa": "/dʒʌdʒ/",
+          "pos": "noun",
+          "meaning": "the person in a court who decides what should happen",
+          "example": "The judge asked both sides to explain their evidence.",
+          "synonyms": [
+            "magistrate",
+            "justice"
+          ],
+          "relation": "same topic",
+          "note": "A judge leads a trial."
+        },
+        {
+          "word": "court",
+          "syllables": "court",
+          "ipa": "/kɔːt/",
+          "pos": "noun",
+          "meaning": "a place where legal cases are heard and decided",
+          "example": "My uncle works as a clerk at the local court.",
+          "synonyms": [
+            "tribunal",
+            "law court"
+          ],
+          "relation": "same topic",
+          "note": "A trial takes place in a court."
+        },
+        {
+          "word": "crime",
+          "syllables": "crime",
+          "ipa": "/kraɪm/",
+          "pos": "noun",
+          "meaning": "an action that is against the law",
+          "example": "Crime has fallen in our neighbourhood since the new police station opened.",
+          "synonyms": [
+            "offence",
+            "illegal act"
+          ],
+          "relation": "same topic",
+          "note": "A trial is held when someone is accused of a crime."
+        },
+        {
+          "word": "fraud",
+          "syllables": "fraud",
+          "ipa": "/frɔːd/",
+          "pos": "noun",
+          "meaning": "the crime of tricking someone to get money or goods",
+          "example": "The bank warned customers about online fraud.",
+          "synonyms": [
+            "deception",
+            "scam"
+          ],
+          "relation": "same topic",
+          "note": "Fraud is a crime that may end in a trial."
+        }
+      ]
+    },
+    {
+      "id": "c023",
+      "theme": "Pride and joy",
+      "daily": {
+        "word": "happy",
+        "syllables": "hap·py",
+        "ipa": "/ˈhæpi/",
+        "pos": "adjective",
+        "meaning": "feeling pleasure because something good has happened",
+        "example": "I was happy to hear that my visa was approved.",
+        "synonyms": [
+          "pleased",
+          "joyful"
+        ]
+      },
+      "related": [
+        {
+          "word": "proud",
+          "syllables": "proud",
+          "ipa": "/praʊd/",
+          "pos": "adjective",
+          "meaning": "feeling pleased about something you or someone else has done",
+          "example": "My parents are proud of my results in the exam.",
+          "synonyms": [
+            "pleased",
+            "satisfied"
+          ],
+          "relation": "synonym",
+          "note": "Proud is a kind of happy feeling about an achievement."
+        },
+        {
+          "word": "merry",
+          "syllables": "mer·ry",
+          "ipa": "/ˈmeri/",
+          "pos": "adjective",
+          "meaning": "cheerful and full of fun, especially when celebrating",
+          "example": "Everyone looked merry at the New Year party.",
+          "synonyms": [
+            "cheerful",
+            "jolly"
+          ],
+          "relation": "synonym",
+          "note": "Merry is a close match for happy."
+        },
+        {
+          "word": "cheer",
+          "syllables": "cheer",
+          "ipa": "/tʃɪə/",
+          "pos": "verb",
+          "meaning": "to shout loudly to show support or joy",
+          "example": "The crowd began to cheer when our team scored.",
+          "synonyms": [
+            "applaud",
+            "shout"
+          ],
+          "relation": "same topic",
+          "note": "People cheer when they feel happy."
+        },
+        {
+          "word": "relax",
+          "syllables": "re·lax",
+          "ipa": "/rɪˈlæks/",
+          "pos": "verb",
+          "meaning": "to rest and become calm after work or worry",
+          "example": "I relax by listening to music after a long day.",
+          "synonyms": [
+            "unwind",
+            "rest"
+          ],
+          "relation": "same topic",
+          "note": "A happy person finds it easy to relax."
+        }
+      ]
+    },
+    {
+      "id": "c024",
+      "theme": "Worry and anger",
+      "daily": {
+        "word": "angry",
+        "syllables": "an·gry",
+        "ipa": "/ˈæŋɡri/",
+        "pos": "adjective",
+        "meaning": "feeling strong displeasure towards someone or something",
+        "example": "I felt angry when the train was late again.",
+        "synonyms": [
+          "furious",
+          "annoyed"
+        ]
+      },
+      "related": [
+        {
+          "word": "upset",
+          "syllables": "up·set",
+          "ipa": "/ʌpˈset/",
+          "pos": "adjective",
+          "meaning": "unhappy or worried because something bad has happened",
+          "example": "She was upset when she heard the news about the delay.",
+          "synonyms": [
+            "distressed",
+            "troubled"
+          ],
+          "relation": "same topic",
+          "note": "Being upset is a softer feeling than being angry."
+        },
+        {
+          "word": "grief",
+          "syllables": "grief",
+          "ipa": "/ɡriːf/",
+          "pos": "noun",
+          "meaning": "deep sadness, especially when someone has died",
+          "example": "He spoke quietly about his grief after losing his grandfather.",
+          "synonyms": [
+            "sorrow",
+            "sadness"
+          ],
+          "relation": "same topic",
+          "note": "Grief can bring anger as well as sadness."
+        },
+        {
+          "word": "panic",
+          "syllables": "pan·ic",
+          "ipa": "/ˈpænɪk/",
+          "pos": "noun",
+          "meaning": "a sudden strong fear that makes you unable to think clearly",
+          "example": "I felt panic when I could not find my passport.",
+          "synonyms": [
+            "alarm",
+            "terror"
+          ],
+          "relation": "same topic",
+          "note": "Panic and anger are both strong feelings."
+        },
+        {
+          "word": "worry",
+          "syllables": "wor·ry",
+          "ipa": "/ˈwʌri/",
+          "pos": "verb",
+          "meaning": "to think about problems and feel anxious",
+          "example": "I worry about my exam results more than I should.",
+          "synonyms": [
+            "fret",
+            "be anxious"
+          ],
+          "relation": "same topic",
+          "note": "A long worry can turn into anger."
+        }
+      ]
+    },
+    {
+      "id": "c025",
+      "theme": "Family and age",
+      "daily": {
+        "word": "child",
+        "syllables": "child",
+        "ipa": "/tʃaɪld/",
+        "pos": "noun",
+        "meaning": "a young person who is not yet an adult",
+        "example": "As a child, I walked two kilometres to school every day.",
+        "synonyms": [
+          "kid",
+          "youngster"
+        ]
+      },
+      "related": [
+        {
+          "word": "adult",
+          "syllables": "ad·ult",
+          "ipa": "/ˈædʌlt/",
+          "pos": "noun",
+          "meaning": "a person who is fully grown and legally responsible",
+          "example": "When I became an adult, I moved to Kathmandu to study.",
+          "synonyms": [
+            "grown-up",
+            "mature person"
+          ],
+          "relation": "antonym",
+          "note": "An adult is the opposite of a child."
+        },
+        {
+          "word": "elder",
+          "syllables": "el·der",
+          "ipa": "/ˈeldə/",
+          "pos": "noun",
+          "meaning": "an older person who is respected in a family or community",
+          "example": "In our village we always ask an elder for advice.",
+          "synonyms": [
+            "senior",
+            "older person"
+          ],
+          "relation": "same topic",
+          "note": "An elder is older than a child by many years."
+        },
+        {
+          "word": "niece",
+          "syllables": "niece",
+          "ipa": "/niːs/",
+          "pos": "noun",
+          "meaning": "the daughter of your brother or sister",
+          "example": "My niece is learning English at primary school.",
+          "synonyms": [
+            "brother's daughter",
+            "sister's daughter"
+          ],
+          "relation": "same topic",
+          "note": "A niece is a young child in the wider family."
+        },
+        {
+          "word": "youth",
+          "syllables": "youth",
+          "ipa": "/juːθ/",
+          "pos": "noun",
+          "meaning": "the time when someone is young, or young people in general",
+          "example": "The youth of today use phones for almost everything.",
+          "synonyms": [
+            "adolescence",
+            "young people"
+          ],
+          "relation": "same topic",
+          "note": "Youth is the time between being a child and an adult."
+        }
+      ]
+    },
+    {
+      "id": "c026",
+      "theme": "Home and rooms",
+      "daily": {
+        "word": "house",
+        "syllables": "house",
+        "ipa": "/haʊs/",
+        "pos": "noun",
+        "meaning": "a building where people live",
+        "example": "Our house has three bedrooms and a small garden.",
+        "synonyms": [
+          "home",
+          "residence"
+        ]
+      },
+      "related": [
+        {
+          "word": "floor",
+          "syllables": "floor",
+          "ipa": "/flɔː/",
+          "pos": "noun",
+          "meaning": "the flat surface of a room that you walk on, or one level of a building",
+          "example": "My flat is on the third floor of the building.",
+          "synonyms": [
+            "level",
+            "ground"
+          ],
+          "relation": "same topic",
+          "note": "Every house has a floor to walk on."
+        },
+        {
+          "word": "attic",
+          "syllables": "at·tic",
+          "ipa": "/ˈætɪk/",
+          "pos": "noun",
+          "meaning": "a small room just under the roof of a building",
+          "example": "We keep old books and boxes in the attic.",
+          "synonyms": [
+            "loft",
+            "roof space"
+          ],
+          "relation": "same topic",
+          "note": "An attic is the top room of a house."
+        },
+        {
+          "word": "porch",
+          "syllables": "porch",
+          "ipa": "/pɔːtʃ/",
+          "pos": "noun",
+          "meaning": "a covered area at the entrance of a building",
+          "example": "My grandfather sits on the porch every evening.",
+          "synonyms": [
+            "entrance",
+            "veranda"
+          ],
+          "relation": "same topic",
+          "note": "A porch is at the front of a house."
+        },
+        {
+          "word": "couch",
+          "syllables": "couch",
+          "ipa": "/kaʊtʃ/",
+          "pos": "noun",
+          "meaning": "a long, soft seat for two or more people",
+          "example": "We sat on the couch and watched the news together.",
+          "synonyms": [
+            "sofa",
+            "settee"
+          ],
+          "relation": "same topic",
+          "note": "A couch is furniture found inside a house."
+        }
+      ]
+    },
+    {
+      "id": "c027",
+      "theme": "City life",
+      "daily": {
+        "word": "metro",
+        "syllables": "me·tro",
+        "ipa": "/ˈmetrəʊ/",
+        "pos": "noun",
+        "meaning": "an underground railway system in a city",
+        "example": "I take the metro to work to avoid the traffic.",
+        "synonyms": [
+          "underground",
+          "subway"
+        ]
+      },
+      "related": [
+        {
+          "word": "tower",
+          "syllables": "tow·er",
+          "ipa": "/ˈtaʊə/",
+          "pos": "noun",
+          "meaning": "a tall, narrow building or part of a building",
+          "example": "The clock tower is the best-known building in the old city.",
+          "synonyms": [
+            "spire",
+            "skyscraper"
+          ],
+          "relation": "same topic",
+          "note": "A tower is a landmark you see from the metro."
+        },
+        {
+          "word": "alley",
+          "syllables": "al·ley",
+          "ipa": "/ˈæli/",
+          "pos": "noun",
+          "meaning": "a narrow path between buildings",
+          "example": "We walked through a quiet alley to reach the market.",
+          "synonyms": [
+            "lane",
+            "passage"
+          ],
+          "relation": "same topic",
+          "note": "An alley is a small path in the city above the metro."
+        },
+        {
+          "word": "mayor",
+          "syllables": "may·or",
+          "ipa": "/meə/",
+          "pos": "noun",
+          "meaning": "the elected leader of a city or town",
+          "example": "The mayor opened the new underground line last month.",
+          "synonyms": [
+            "city leader",
+            "head of the council"
+          ],
+          "relation": "same topic",
+          "note": "A mayor runs the city and its metro."
+        },
+        {
+          "word": "plaza",
+          "syllables": "pla·za",
+          "ipa": "/ˈplɑːzə/",
+          "pos": "noun",
+          "meaning": "an open public space surrounded by buildings in a city",
+          "example": "We met in the central plaza before the festival.",
+          "synonyms": [
+            "square",
+            "open space"
+          ],
+          "relation": "same topic",
+          "note": "A plaza is a meeting place near the metro."
+        }
+      ]
+    },
+    {
+      "id": "c028",
+      "theme": "Coasts and waterways",
+      "daily": {
+        "word": "river",
+        "syllables": "riv·er",
+        "ipa": "/ˈrɪvə/",
+        "pos": "noun",
+        "meaning": "a large stream of fresh water that flows to the sea",
+        "example": "The river near our village floods every monsoon.",
+        "synonyms": [
+          "stream",
+          "waterway"
+        ]
+      },
+      "related": [
+        {
+          "word": "beach",
+          "syllables": "beach",
+          "ipa": "/biːtʃ/",
+          "pos": "noun",
+          "meaning": "an area of sand or small stones beside the sea",
+          "example": "We spent a day at the beach during our holiday in Goa.",
+          "synonyms": [
+            "seaside",
+            "shore"
+          ],
+          "relation": "same topic",
+          "note": "A river often ends at a beach."
+        },
+        {
+          "word": "coast",
+          "syllables": "coast",
+          "ipa": "/kəʊst/",
+          "pos": "noun",
+          "meaning": "the land next to the sea",
+          "example": "The coast of Australia is famous for its beautiful beaches.",
+          "synonyms": [
+            "seaside",
+            "shoreline"
+          ],
+          "relation": "same topic",
+          "note": "A river flows to the coast."
+        },
+        {
+          "word": "shore",
+          "syllables": "shore",
+          "ipa": "/ʃɔː/",
+          "pos": "noun",
+          "meaning": "the land at the edge of a sea or lake",
+          "example": "We walked slowly along the shore of the lake.",
+          "synonyms": [
+            "bank",
+            "waterside"
+          ],
+          "relation": "synonym",
+          "note": "The shore is the edge of a river."
+        },
+        {
+          "word": "cliff",
+          "syllables": "cliff",
+          "ipa": "/klɪf/",
+          "pos": "noun",
+          "meaning": "a high, steep face of rock, often next to the sea",
+          "example": "The path runs along the edge of a high cliff.",
+          "synonyms": [
+            "crag",
+            "rock face"
+          ],
+          "relation": "same topic",
+          "note": "A cliff stands high above the coast."
+        }
+      ]
+    },
+    {
+      "id": "c029",
+      "theme": "Animals",
+      "daily": {
+        "word": "horse",
+        "syllables": "horse",
+        "ipa": "/hɔːs/",
+        "pos": "noun",
+        "meaning": "a large animal that people ride or use to pull loads",
+        "example": "My grandfather used to travel to the market by horse.",
+        "synonyms": [
+          "stallion",
+          "mare"
+        ]
+      },
+      "related": [
+        {
+          "word": "tiger",
+          "syllables": "ti·ger",
+          "ipa": "/ˈtaɪɡə/",
+          "pos": "noun",
+          "meaning": "a large wild cat with orange fur and black stripes",
+          "example": "We saw a tiger on our safari in Chitwan National Park.",
+          "synonyms": [
+            "big cat",
+            "predator"
+          ],
+          "relation": "same topic",
+          "note": "A tiger is a wild animal, unlike a horse."
+        },
+        {
+          "word": "camel",
+          "syllables": "cam·el",
+          "ipa": "/ˈkæml/",
+          "pos": "noun",
+          "meaning": "a large desert animal with one or two humps on its back",
+          "example": "Tourists rode a camel across the sand dunes.",
+          "synonyms": [
+            "desert animal",
+            "dromedary"
+          ],
+          "relation": "same topic",
+          "note": "A camel carries people like a horse."
+        },
+        {
+          "word": "eagle",
+          "syllables": "ea·gle",
+          "ipa": "/ˈiːɡl/",
+          "pos": "noun",
+          "meaning": "a large bird of prey with strong wings",
+          "example": "An eagle flew high above the mountains.",
+          "synonyms": [
+            "bird of prey",
+            "raptor"
+          ],
+          "relation": "same topic",
+          "note": "An eagle is a wild bird, far from a horse."
+        },
+        {
+          "word": "whale",
+          "syllables": "whale",
+          "ipa": "/weɪl/",
+          "pos": "noun",
+          "meaning": "a very large sea animal that breathes air",
+          "example": "We went on a boat trip to watch whales.",
+          "synonyms": [
+            "sea mammal",
+            "giant of the sea"
+          ],
+          "relation": "same topic",
+          "note": "A whale is the biggest animal of all."
+        }
+      ]
+    },
+    {
+      "id": "c030",
+      "theme": "Sport and competition",
+      "daily": {
+        "word": "match",
+        "syllables": "match",
+        "ipa": "/mætʃ/",
+        "pos": "noun",
+        "meaning": "a game between two teams or players",
+        "example": "We watched the football match with friends at a café.",
+        "synonyms": [
+          "game",
+          "contest"
+        ]
+      },
+      "related": [
+        {
+          "word": "coach",
+          "syllables": "coach",
+          "ipa": "/kəʊtʃ/",
+          "pos": "noun",
+          "meaning": "a person who trains a sports team or athlete",
+          "example": "Our coach told us to keep calm during the final game.",
+          "synonyms": [
+            "trainer",
+            "instructor"
+          ],
+          "relation": "same topic",
+          "note": "A coach prepares players for a match."
+        },
+        {
+          "word": "medal",
+          "syllables": "med·al",
+          "ipa": "/ˈmedl/",
+          "pos": "noun",
+          "meaning": "a flat piece of metal given as a prize",
+          "example": "She won a gold medal at the national games.",
+          "synonyms": [
+            "award",
+            "prize"
+          ],
+          "relation": "same topic",
+          "note": "A medal is the prize for winning a match."
+        },
+        {
+          "word": "train",
+          "syllables": "train",
+          "ipa": "/treɪn/",
+          "pos": "verb",
+          "meaning": "to practise a sport or skill regularly to improve",
+          "example": "I train three times a week before a big game.",
+          "synonyms": [
+            "practise",
+            "exercise"
+          ],
+          "relation": "same topic",
+          "note": "Players train before every match."
+        },
+        {
+          "word": "relay",
+          "syllables": "re·lay",
+          "ipa": "/ˈriːleɪ/",
+          "pos": "noun",
+          "meaning": "a race in which team members run one after another",
+          "example": "Our team came second in the relay at the school sports day.",
+          "synonyms": [
+            "team race",
+            "handover race"
+          ],
+          "relation": "same topic",
+          "note": "A relay is a team match with several runners."
+        }
+      ]
+    },
+    {
+      "id": "c031",
+      "theme": "The performing arts",
+      "daily": {
+        "word": "music",
+        "syllables": "mu·sic",
+        "ipa": "/ˈmjuːzɪk/",
+        "pos": "noun",
+        "meaning": "sounds made by voices or instruments in a pleasing way",
+        "example": "I listen to music on the bus every morning.",
+        "synonyms": [
+          "melody",
+          "tunes"
+        ]
+      },
+      "related": [
+        {
+          "word": "paint",
+          "syllables": "paint",
+          "ipa": "/peɪnt/",
+          "pos": "verb",
+          "meaning": "to cover a surface with colour, or to make a picture with colour",
+          "example": "I like to paint mountains and rivers in my free time.",
+          "synonyms": [
+            "colour",
+            "draw"
+          ],
+          "relation": "same topic",
+          "note": "To paint and to play music are two ways to make art."
+        },
+        {
+          "word": "dance",
+          "syllables": "dance",
+          "ipa": "/dɑːns/",
+          "pos": "verb",
+          "meaning": "to move your body to a rhythm or tune",
+          "example": "We dance together at every wedding in our village.",
+          "synonyms": [
+            "move",
+            "sway"
+          ],
+          "relation": "used together",
+          "note": "People dance to music."
+        },
+        {
+          "word": "sound",
+          "syllables": "sound",
+          "ipa": "/saʊnd/",
+          "pos": "noun",
+          "meaning": "something that you can hear",
+          "example": "The sound of the rain helped me to fall asleep.",
+          "synonyms": [
+            "noise",
+            "tone"
+          ],
+          "relation": "same topic",
+          "note": "Music is a pleasing arrangement of sound."
+        },
+        {
+          "word": "stage",
+          "syllables": "stage",
+          "ipa": "/steɪdʒ/",
+          "pos": "noun",
+          "meaning": "a raised area where people perform in front of an audience",
+          "example": "The singer walked on to the stage and everyone clapped.",
+          "synonyms": [
+            "platform",
+            "theatre floor"
+          ],
+          "relation": "same topic",
+          "note": "Music is often performed on a stage."
+        }
+      ]
+    },
+    {
+      "id": "c032",
+      "theme": "Books and writing",
+      "daily": {
+        "word": "story",
+        "syllables": "sto·ry",
+        "ipa": "/ˈstɔːri/",
+        "pos": "noun",
+        "meaning": "an account of real or imagined events",
+        "example": "My grandmother told us a story about her childhood every night.",
+        "synonyms": [
+          "tale",
+          "account"
+        ]
+      },
+      "related": [
+        {
+          "word": "verse",
+          "syllables": "verse",
+          "ipa": "/vɜːs/",
+          "pos": "noun",
+          "meaning": "writing arranged in lines, often with rhyme, or one part of a poem or song",
+          "example": "She read a short verse at the end of the ceremony.",
+          "synonyms": [
+            "poetry",
+            "stanza"
+          ],
+          "relation": "same topic",
+          "note": "A story can be told in verse."
+        },
+        {
+          "word": "prose",
+          "syllables": "prose",
+          "ipa": "/prəʊz/",
+          "pos": "noun",
+          "meaning": "ordinary written language that is not poetry",
+          "example": "His prose is clear and easy to follow.",
+          "synonyms": [
+            "plain writing",
+            "ordinary text"
+          ],
+          "relation": "antonym",
+          "note": "Prose is the opposite of verse, and most stories use it."
+        },
+        {
+          "word": "theme",
+          "syllables": "theme",
+          "ipa": "/θiːm/",
+          "pos": "noun",
+          "meaning": "the main idea or subject of a piece of writing or art",
+          "example": "The theme of the book is the importance of family.",
+          "synonyms": [
+            "subject",
+            "main idea"
+          ],
+          "relation": "same topic",
+          "note": "Every story has a theme."
+        },
+        {
+          "word": "write",
+          "syllables": "write",
+          "ipa": "/raɪt/",
+          "pos": "verb",
+          "meaning": "to put words on paper or a screen",
+          "example": "I write a short diary entry in English every night.",
+          "synonyms": [
+            "compose",
+            "record"
+          ],
+          "relation": "same topic",
+          "note": "You write a story word by word."
+        }
+      ]
+    },
+    {
+      "id": "c033",
+      "theme": "Language and talk",
+      "daily": {
+        "word": "speak",
+        "syllables": "speak",
+        "ipa": "/spiːk/",
+        "pos": "verb",
+        "meaning": "to say words aloud to someone",
+        "example": "I speak English with my colleagues every day.",
+        "synonyms": [
+          "talk",
+          "say"
+        ]
+      },
+      "related": [
+        {
+          "word": "voice",
+          "syllables": "voice",
+          "ipa": "/vɔɪs/",
+          "pos": "noun",
+          "meaning": "the sound that you make with your mouth when you talk or sing",
+          "example": "The examiner has a calm and friendly voice.",
+          "synonyms": [
+            "tone",
+            "speech"
+          ],
+          "relation": "same topic",
+          "note": "You speak with your voice."
+        },
+        {
+          "word": "slang",
+          "syllables": "slang",
+          "ipa": "/slæŋ/",
+          "pos": "noun",
+          "meaning": "very informal words used by a particular group of people",
+          "example": "I learned some slang from my friends in Sydney.",
+          "synonyms": [
+            "informal speech",
+            "colloquial words"
+          ],
+          "relation": "same topic",
+          "note": "Slang is a kind of casual speech used when friends speak."
+        },
+        {
+          "word": "idiom",
+          "syllables": "id·i·om",
+          "ipa": "/ˈɪdiəm/",
+          "pos": "noun",
+          "meaning": "a fixed phrase whose meaning is different from the words in it",
+          "example": "'It's a piece of cake' is an idiom that means it is easy.",
+          "synonyms": [
+            "expression",
+            "phrase"
+          ],
+          "relation": "same topic",
+          "note": "An idiom is a special way to speak."
+        },
+        {
+          "word": "tense",
+          "syllables": "tense",
+          "ipa": "/tens/",
+          "pos": "noun",
+          "meaning": "the form of a verb that shows when something happens",
+          "example": "I still make mistakes with the past tense.",
+          "synonyms": [
+            "verb form",
+            "time form"
+          ],
+          "relation": "same topic",
+          "note": "When you speak English you must choose the right tense."
+        }
+      ]
+    },
+    {
+      "id": "c034",
+      "theme": "Time and timing",
+      "daily": {
+        "word": "early",
+        "syllables": "ear·ly",
+        "ipa": "/ˈɜːli/",
+        "pos": "adverb",
+        "meaning": "before the usual or expected time",
+        "example": "I arrived early for the interview to feel calm.",
+        "synonyms": [
+          "ahead of time",
+          "soon"
+        ]
+      },
+      "related": [
+        {
+          "word": "later",
+          "syllables": "la·ter",
+          "ipa": "/ˈleɪtə/",
+          "pos": "adverb",
+          "meaning": "at a time after the present or after another event",
+          "example": "I will send you the documents later this afternoon.",
+          "synonyms": [
+            "afterwards",
+            "subsequently"
+          ],
+          "relation": "antonym",
+          "note": "Later is the opposite of early."
+        },
+        {
+          "word": "since",
+          "syllables": "since",
+          "ipa": "/sɪns/",
+          "pos": "adverb",
+          "meaning": "from a past time until now",
+          "example": "I have lived in this city since 2019.",
+          "synonyms": [
+            "from then",
+            "ever since"
+          ],
+          "relation": "same topic",
+          "note": "Since points back to a time that came early in the past."
+        },
+        {
+          "word": "until",
+          "syllables": "un·til",
+          "ipa": "/ənˈtɪl/",
+          "pos": "preposition",
+          "meaning": "up to the time that something happens",
+          "example": "I will stay in Australia until my course finishes.",
+          "synonyms": [
+            "till",
+            "up to"
+          ],
+          "relation": "same topic",
+          "note": "Until marks the end of a time that began early."
+        },
+        {
+          "word": "often",
+          "syllables": "of·ten",
+          "ipa": "/ˈɒfn/",
+          "pos": "adverb",
+          "meaning": "many times, or on many occasions",
+          "example": "I often practise speaking English on the phone.",
+          "synonyms": [
+            "frequently",
+            "regularly"
+          ],
+          "relation": "same topic",
+          "note": "Early habits are the ones you do often."
+        }
+      ]
+    },
+    {
+      "id": "c035",
+      "theme": "Size and scale",
+      "daily": {
+        "word": "large",
+        "syllables": "large",
+        "ipa": "/lɑːdʒ/",
+        "pos": "adjective",
+        "meaning": "big in size or amount",
+        "example": "Our company has a large office in the city centre.",
+        "synonyms": [
+          "big",
+          "sizeable"
+        ]
+      },
+      "related": [
+        {
+          "word": "small",
+          "syllables": "small",
+          "ipa": "/smɔːl/",
+          "pos": "adjective",
+          "meaning": "not big in size or amount",
+          "example": "I grew up in a small village near the mountains.",
+          "synonyms": [
+            "little",
+            "compact"
+          ],
+          "relation": "antonym",
+          "note": "Small is the opposite of large."
+        },
+        {
+          "word": "giant",
+          "syllables": "gi·ant",
+          "ipa": "/ˈdʒaɪənt/",
+          "pos": "adjective",
+          "meaning": "very big, much bigger than normal",
+          "example": "A giant wave hit the coast during the storm.",
+          "synonyms": [
+            "huge",
+            "enormous"
+          ],
+          "relation": "synonym",
+          "note": "Giant describes something even larger than large."
+        },
+        {
+          "word": "grand",
+          "syllables": "grand",
+          "ipa": "/ɡrænd/",
+          "pos": "adjective",
+          "meaning": "big and impressive",
+          "example": "We stayed in a grand hotel with a huge entrance.",
+          "synonyms": [
+            "impressive",
+            "magnificent"
+          ],
+          "relation": "same topic",
+          "note": "A grand building is usually large."
+        },
+        {
+          "word": "bulky",
+          "syllables": "bulk·y",
+          "ipa": "/ˈbʌlki/",
+          "pos": "adjective",
+          "meaning": "big and awkward to carry or store",
+          "example": "My bulky suitcase was hard to carry on the bus.",
+          "synonyms": [
+            "unwieldy",
+            "cumbersome"
+          ],
+          "relation": "same topic",
+          "note": "Bulky things are large and difficult to move."
+        }
+      ]
+    },
+    {
+      "id": "c036",
+      "theme": "Ways of moving",
+      "daily": {
+        "word": "climb",
+        "syllables": "climb",
+        "ipa": "/klaɪm/",
+        "pos": "verb",
+        "meaning": "to go up something such as a hill, ladder or tree",
+        "example": "We climb the hill behind our house every Sunday morning.",
+        "synonyms": [
+          "ascend",
+          "scale"
+        ]
+      },
+      "related": [
+        {
+          "word": "crawl",
+          "syllables": "crawl",
+          "ipa": "/krɔːl/",
+          "pos": "verb",
+          "meaning": "to move slowly on your hands and knees",
+          "example": "The baby began to crawl across the floor.",
+          "synonyms": [
+            "creep",
+            "inch"
+          ],
+          "relation": "same topic",
+          "note": "You can crawl up a steep climb when you are tired."
+        },
+        {
+          "word": "slide",
+          "syllables": "slide",
+          "ipa": "/slaɪd/",
+          "pos": "verb",
+          "meaning": "to move smoothly across a surface",
+          "example": "The children slide down the hill on a plastic sheet.",
+          "synonyms": [
+            "glide",
+            "slip"
+          ],
+          "relation": "antonym",
+          "note": "To slide down is the opposite of a climb up."
+        },
+        {
+          "word": "float",
+          "syllables": "float",
+          "ipa": "/fləʊt/",
+          "pos": "verb",
+          "meaning": "to stay on the surface of water or in the air",
+          "example": "Leaves float down the river in autumn.",
+          "synonyms": [
+            "drift",
+            "hover"
+          ],
+          "relation": "same topic",
+          "note": "To float is to move without effort, unlike a hard climb."
+        },
+        {
+          "word": "march",
+          "syllables": "march",
+          "ipa": "/mɑːtʃ/",
+          "pos": "verb",
+          "meaning": "to walk with regular steps like a soldier, or to walk quickly with purpose",
+          "example": "The students march through the town to ask for better buses.",
+          "synonyms": [
+            "stride",
+            "parade"
+          ],
+          "relation": "same topic",
+          "note": "A march is a long walk, often with a climb."
+        }
+      ]
+    },
+    {
+      "id": "c037",
+      "theme": "Brightness and shadow",
+      "daily": {
+        "word": "light",
+        "syllables": "light",
+        "ipa": "/laɪt/",
+        "pos": "noun",
+        "meaning": "the brightness that comes from the sun, a lamp or a flame",
+        "example": "The light in my room is perfect for studying.",
+        "synonyms": [
+          "brightness",
+          "illumination"
+        ]
+      },
+      "related": [
+        {
+          "word": "shade",
+          "syllables": "shade",
+          "ipa": "/ʃeɪd/",
+          "pos": "noun",
+          "meaning": "an area that is darker and cooler because the sun is blocked",
+          "example": "We rested in the shade of a big tree.",
+          "synonyms": [
+            "shadow",
+            "cover"
+          ],
+          "relation": "antonym",
+          "note": "Shade is the place where light does not reach."
+        },
+        {
+          "word": "gleam",
+          "syllables": "gleam",
+          "ipa": "/ɡliːm/",
+          "pos": "verb",
+          "meaning": "to shine softly and clearly",
+          "example": "The lake began to gleam in the early morning sun.",
+          "synonyms": [
+            "glint",
+            "glow"
+          ],
+          "relation": "synonym",
+          "note": "To gleam is to give off a soft light."
+        },
+        {
+          "word": "shine",
+          "syllables": "shine",
+          "ipa": "/ʃaɪn/",
+          "pos": "verb",
+          "meaning": "to give out a bright glow, or to be bright and polished",
+          "example": "The sun began to shine after the long rain.",
+          "synonyms": [
+            "glow",
+            "beam"
+          ],
+          "relation": "synonym",
+          "note": "To shine is to give out light."
+        },
+        {
+          "word": "glare",
+          "syllables": "glare",
+          "ipa": "/ɡleə/",
+          "pos": "noun",
+          "meaning": "a strong, unpleasant brightness that hurts your eyes",
+          "example": "The glare of the sun made it hard to read the screen.",
+          "synonyms": [
+            "dazzle",
+            "harsh brightness"
+          ],
+          "relation": "same topic",
+          "note": "Glare is a light that is too strong."
+        }
+      ]
+    },
+    {
+      "id": "c038",
+      "theme": "Honesty and evidence",
+      "daily": {
+        "word": "truth",
+        "syllables": "truth",
+        "ipa": "/truːθ/",
+        "pos": "noun",
+        "meaning": "the real facts about something, not a lie",
+        "example": "I always tell the truth in an interview.",
+        "synonyms": [
+          "fact",
+          "reality"
+        ]
+      },
+      "related": [
+        {
+          "word": "false",
+          "syllables": "false",
+          "ipa": "/fɔːls/",
+          "pos": "adjective",
+          "meaning": "not true or not correct",
+          "example": "The news report turned out to be false.",
+          "synonyms": [
+            "untrue",
+            "incorrect"
+          ],
+          "relation": "antonym",
+          "note": "False is the opposite of the truth."
+        },
+        {
+          "word": "proof",
+          "syllables": "proof",
+          "ipa": "/pruːf/",
+          "pos": "noun",
+          "meaning": "facts or evidence that show something is true",
+          "example": "I carried proof of my income to the visa office.",
+          "synonyms": [
+            "evidence",
+            "confirmation"
+          ],
+          "relation": "same topic",
+          "note": "Proof shows that something is the truth."
+        },
+        {
+          "word": "claim",
+          "syllables": "claim",
+          "ipa": "/kleɪm/",
+          "pos": "verb",
+          "meaning": "to say that something is true, often without proof",
+          "example": "Some people claim that online courses are easier.",
+          "synonyms": [
+            "state",
+            "insist"
+          ],
+          "relation": "same topic",
+          "note": "A claim may or may not be the truth."
+        },
+        {
+          "word": "doubt",
+          "syllables": "doubt",
+          "ipa": "/daʊt/",
+          "pos": "noun",
+          "meaning": "a feeling of being unsure about something",
+          "example": "I have no doubt that practice improves my English.",
+          "synonyms": [
+            "uncertainty",
+            "suspicion"
+          ],
+          "relation": "same topic",
+          "note": "Doubt is the feeling you have when the truth is not clear."
+        }
+      ]
+    },
+    {
+      "id": "c039",
+      "theme": "Character and values",
+      "daily": {
+        "word": "brave",
+        "syllables": "brave",
+        "ipa": "/breɪv/",
+        "pos": "adjective",
+        "meaning": "ready to face danger or difficulty without showing fear",
+        "example": "It was brave of her to speak in front of the whole school.",
+        "synonyms": [
+          "courageous",
+          "fearless"
+        ]
+      },
+      "related": [
+        {
+          "word": "loyal",
+          "syllables": "loy·al",
+          "ipa": "/ˈlɔɪəl/",
+          "pos": "adjective",
+          "meaning": "always supporting a person, group or idea",
+          "example": "He stayed loyal to the company for twenty years.",
+          "synonyms": [
+            "faithful",
+            "devoted"
+          ],
+          "relation": "same topic",
+          "note": "A loyal person is brave enough to stay faithful in hard times."
+        },
+        {
+          "word": "noble",
+          "syllables": "no·ble",
+          "ipa": "/ˈnəʊbl/",
+          "pos": "adjective",
+          "meaning": "having or showing good moral qualities",
+          "example": "Becoming a teacher is a noble way to help others.",
+          "synonyms": [
+            "honourable",
+            "admirable"
+          ],
+          "relation": "same topic",
+          "note": "A noble act is often a brave one."
+        },
+        {
+          "word": "moral",
+          "syllables": "mor·al",
+          "ipa": "/ˈmɒrəl/",
+          "pos": "adjective",
+          "meaning": "connected with what is right and wrong",
+          "example": "I think we have a moral duty to protect the environment.",
+          "synonyms": [
+            "ethical",
+            "principled"
+          ],
+          "relation": "same topic",
+          "note": "Brave people act on their moral values."
+        },
+        {
+          "word": "timid",
+          "syllables": "tim·id",
+          "ipa": "/ˈtɪmɪd/",
+          "pos": "adjective",
+          "meaning": "shy and easily frightened",
+          "example": "I was timid at first, but speaking English became easier.",
+          "synonyms": [
+            "shy",
+            "nervous"
+          ],
+          "relation": "antonym",
+          "note": "Timid is the opposite of brave."
+        }
+      ]
+    },
+    {
+      "id": "c040",
+      "theme": "Intelligence and thinking",
+      "daily": {
+        "word": "smart",
+        "syllables": "smart",
+        "ipa": "/smɑːt/",
+        "pos": "adjective",
+        "meaning": "clever and quick to understand things",
+        "example": "My brother is smart and learns new skills fast.",
+        "synonyms": [
+          "clever",
+          "intelligent"
+        ]
+      },
+      "related": [
+        {
+          "word": "sharp",
+          "syllables": "sharp",
+          "ipa": "/ʃɑːp/",
+          "pos": "adjective",
+          "meaning": "quick to notice and understand things",
+          "example": "The teacher has a sharp mind and misses nothing.",
+          "synonyms": [
+            "quick",
+            "keen"
+          ],
+          "relation": "synonym",
+          "note": "A sharp mind is a smart one."
+        },
+        {
+          "word": "brain",
+          "syllables": "brain",
+          "ipa": "/breɪn/",
+          "pos": "noun",
+          "meaning": "the organ in your head that controls thought and feeling",
+          "example": "Exercise is good for your brain as well as your body.",
+          "synonyms": [
+            "mind",
+            "intellect"
+          ],
+          "relation": "same topic",
+          "note": "A smart person uses their brain well."
+        },
+        {
+          "word": "logic",
+          "syllables": "lo·gic",
+          "ipa": "/ˈlɒdʒɪk/",
+          "pos": "noun",
+          "meaning": "clear and sensible reasoning",
+          "example": "I used logic to solve the maths problem step by step.",
+          "synonyms": [
+            "reasoning",
+            "sense"
+          ],
+          "relation": "same topic",
+          "note": "Smart people rely on logic."
+        },
+        {
+          "word": "witty",
+          "syllables": "wit·ty",
+          "ipa": "/ˈwɪti/",
+          "pos": "adjective",
+          "meaning": "clever and funny in the way you speak",
+          "example": "Our English teacher is witty and makes lessons fun.",
+          "synonyms": [
+            "humorous",
+            "amusing"
+          ],
+          "relation": "same topic",
+          "note": "Being witty is one clever way to be smart."
+        }
+      ]
+    },
+    {
+      "id": "c041",
+      "theme": "Mistakes and blame",
+      "daily": {
+        "word": "error",
+        "syllables": "er·ror",
+        "ipa": "/ˈerə/",
+        "pos": "noun",
+        "meaning": "a mistake",
+        "example": "There was an error in the date on my certificate.",
+        "synonyms": [
+          "mistake",
+          "fault"
+        ]
+      },
+      "related": [
+        {
+          "word": "fault",
+          "syllables": "fault",
+          "ipa": "/fɔːlt/",
+          "pos": "noun",
+          "meaning": "responsibility for a mistake, or a weakness in something",
+          "example": "It was my fault that we missed the bus.",
+          "synonyms": [
+            "blame",
+            "flaw"
+          ],
+          "relation": "same topic",
+          "note": "An error often leads to a question of whose fault it was."
+        },
+        {
+          "word": "blame",
+          "syllables": "blame",
+          "ipa": "/bleɪm/",
+          "pos": "verb",
+          "meaning": "to say that someone is responsible for something bad",
+          "example": "I do not blame anyone for the delay.",
+          "synonyms": [
+            "accuse",
+            "hold responsible"
+          ],
+          "relation": "same topic",
+          "note": "To blame someone is to say an error was their fault."
+        },
+        {
+          "word": "wrong",
+          "syllables": "wrong",
+          "ipa": "/rɒŋ/",
+          "pos": "adjective",
+          "meaning": "not correct or not right",
+          "example": "I gave the wrong answer because I was nervous.",
+          "synonyms": [
+            "incorrect",
+            "mistaken"
+          ],
+          "relation": "synonym",
+          "note": "Wrong is another way to describe an error."
+        },
+        {
+          "word": "amend",
+          "syllables": "a·mend",
+          "ipa": "/əˈmend/",
+          "pos": "verb",
+          "meaning": "to change something to make it correct or better",
+          "example": "I asked the office to amend my name on the form.",
+          "synonyms": [
+            "correct",
+            "revise"
+          ],
+          "relation": "same topic",
+          "note": "To amend a document is to fix an error."
+        }
+      ]
+    },
+    {
+      "id": "c042",
+      "theme": "Safety and risk",
+      "daily": {
+        "word": "alarm",
+        "syllables": "a·larm",
+        "ipa": "/əˈlɑːm/",
+        "pos": "noun",
+        "meaning": "a sound or signal that warns people of danger",
+        "example": "The fire alarm rang during our English lesson.",
+        "synonyms": [
+          "warning",
+          "siren"
+        ]
+      },
+      "related": [
+        {
+          "word": "guard",
+          "syllables": "guard",
+          "ipa": "/ɡɑːd/",
+          "pos": "noun",
+          "meaning": "a person whose job is to protect a place or people",
+          "example": "A guard checked our bags at the entrance to the building.",
+          "synonyms": [
+            "security officer",
+            "watchman"
+          ],
+          "relation": "same topic",
+          "note": "A guard responds when the alarm goes off."
+        },
+        {
+          "word": "alert",
+          "syllables": "a·lert",
+          "ipa": "/əˈlɜːt/",
+          "pos": "adjective",
+          "meaning": "quick to notice danger and ready to act",
+          "example": "Drivers must stay alert on mountain roads.",
+          "synonyms": [
+            "watchful",
+            "vigilant"
+          ],
+          "relation": "same topic",
+          "note": "An alarm keeps people alert."
+        },
+        {
+          "word": "avoid",
+          "syllables": "a·void",
+          "ipa": "/əˈvɔɪd/",
+          "pos": "verb",
+          "meaning": "to stay away from something or prevent it from happening",
+          "example": "I leave early to avoid the heavy traffic.",
+          "synonyms": [
+            "evade",
+            "steer clear of"
+          ],
+          "relation": "same topic",
+          "note": "You avoid danger when you hear an alarm."
+        },
+        {
+          "word": "peril",
+          "syllables": "per·il",
+          "ipa": "/ˈperəl/",
+          "pos": "noun",
+          "meaning": "great danger",
+          "example": "Climbers in the storm were in real peril.",
+          "synonyms": [
+            "danger",
+            "hazard"
+          ],
+          "relation": "same topic",
+          "note": "An alarm warns people of peril."
+        }
+      ]
+    },
+    {
+      "id": "c043",
+      "theme": "Leaders and power",
+      "daily": {
+        "word": "order",
+        "syllables": "or·der",
+        "ipa": "/ˈɔːdə/",
+        "pos": "noun",
+        "meaning": "an instruction from someone in authority, or a tidy arrangement",
+        "example": "The captain gave the order to leave the ship.",
+        "synonyms": [
+          "command",
+          "instruction"
+        ]
+      },
+      "related": [
+        {
+          "word": "power",
+          "syllables": "pow·er",
+          "ipa": "/ˈpaʊə/",
+          "pos": "noun",
+          "meaning": "the ability to control people or events",
+          "example": "The mayor has the power to approve new bus routes.",
+          "synonyms": [
+            "authority",
+            "control"
+          ],
+          "relation": "same topic",
+          "note": "A leader needs power to give an order."
+        },
+        {
+          "word": "elect",
+          "syllables": "e·lect",
+          "ipa": "/ɪˈlekt/",
+          "pos": "verb",
+          "meaning": "to choose someone for a position by voting",
+          "example": "Citizens elect a new government every five years.",
+          "synonyms": [
+            "vote for",
+            "select"
+          ],
+          "relation": "same topic",
+          "note": "People elect the leaders who give orders."
+        },
+        {
+          "word": "crown",
+          "syllables": "crown",
+          "ipa": "/kraʊn/",
+          "pos": "noun",
+          "meaning": "a circle of gold worn on the head by a king or queen",
+          "example": "The queen wore a crown for the national ceremony.",
+          "synonyms": [
+            "coronet",
+            "tiara"
+          ],
+          "relation": "same topic",
+          "note": "A crown shows the power of a ruler."
+        },
+        {
+          "word": "reign",
+          "syllables": "reign",
+          "ipa": "/reɪn/",
+          "pos": "verb",
+          "meaning": "to rule as a king or queen",
+          "example": "The king began to reign when he was only twenty.",
+          "synonyms": [
+            "rule",
+            "govern"
+          ],
+          "relation": "same topic",
+          "note": "A ruler gives orders during his or her reign."
+        }
+      ]
+    },
+    {
+      "id": "c044",
+      "theme": "Business and commerce",
+      "daily": {
+        "word": "trade",
+        "syllables": "trade",
+        "ipa": "/treɪd/",
+        "pos": "noun",
+        "meaning": "the buying and selling of goods and services",
+        "example": "Trade between our two countries has grown quickly.",
+        "synonyms": [
+          "commerce",
+          "business"
+        ]
+      },
+      "related": [
+        {
+          "word": "brand",
+          "syllables": "brand",
+          "ipa": "/brænd/",
+          "pos": "noun",
+          "meaning": "a name or design that identifies a company's products",
+          "example": "This clothing brand is popular among young people.",
+          "synonyms": [
+            "label",
+            "make"
+          ],
+          "relation": "same topic",
+          "note": "A brand helps a company to compete in trade."
+        },
+        {
+          "word": "stock",
+          "syllables": "stock",
+          "ipa": "/stɒk/",
+          "pos": "noun",
+          "meaning": "the goods that a shop has available to sell",
+          "example": "The shop keeps a large stock of school books.",
+          "synonyms": [
+            "supply",
+            "inventory"
+          ],
+          "relation": "same topic",
+          "note": "Trade depends on having stock to sell."
+        },
+        {
+          "word": "offer",
+          "syllables": "of·fer",
+          "ipa": "/ˈɒfə/",
+          "pos": "noun",
+          "meaning": "something that is put forward for someone to accept, such as a price",
+          "example": "I received a job offer from a company in Dubai.",
+          "synonyms": [
+            "proposal",
+            "bid"
+          ],
+          "relation": "same topic",
+          "note": "An offer is made when two sides begin a trade."
+        },
+        {
+          "word": "buyer",
+          "syllables": "buy·er",
+          "ipa": "/ˈbaɪə/",
+          "pos": "noun",
+          "meaning": "a person who buys something",
+          "example": "The buyer checked the goods before agreeing to the price.",
+          "synonyms": [
+            "customer",
+            "purchaser"
+          ],
+          "relation": "same topic",
+          "note": "Trade needs a buyer as well as a seller."
+        }
+      ]
+    },
+    {
+      "id": "c045",
+      "theme": "Growth and progress",
+      "daily": {
+        "word": "boost",
+        "syllables": "boost",
+        "ipa": "/buːst/",
+        "pos": "verb",
+        "meaning": "to increase or improve something",
+        "example": "Learning with a partner can boost your confidence.",
+        "synonyms": [
+          "increase",
+          "lift"
+        ]
+      },
+      "related": [
+        {
+          "word": "raise",
+          "syllables": "raise",
+          "ipa": "/reɪz/",
+          "pos": "verb",
+          "meaning": "to lift something up, or to increase an amount",
+          "example": "The company decided to raise salaries this year.",
+          "synonyms": [
+            "lift",
+            "increase"
+          ],
+          "relation": "synonym",
+          "note": "To raise a level is to boost it."
+        },
+        {
+          "word": "surge",
+          "syllables": "surge",
+          "ipa": "/sɜːdʒ/",
+          "pos": "noun",
+          "meaning": "a sudden and strong increase",
+          "example": "There was a surge in demand for online courses.",
+          "synonyms": [
+            "jump",
+            "rush"
+          ],
+          "relation": "same topic",
+          "note": "A surge is a very fast boost."
+        },
+        {
+          "word": "rapid",
+          "syllables": "rap·id",
+          "ipa": "/ˈræpɪd/",
+          "pos": "adjective",
+          "meaning": "happening very quickly",
+          "example": "My English improved at a rapid pace after the course.",
+          "synonyms": [
+            "fast",
+            "swift"
+          ],
+          "relation": "same topic",
+          "note": "Rapid growth is a big boost."
+        },
+        {
+          "word": "scale",
+          "syllables": "scale",
+          "ipa": "/skeɪl/",
+          "pos": "noun",
+          "meaning": "the size or level of something",
+          "example": "The scale of the project grew every year.",
+          "synonyms": [
+            "size",
+            "extent"
+          ],
+          "relation": "same topic",
+          "note": "As growth continues, the scale of an operation boosts its impact."
+        }
+      ]
+    },
+    {
+      "id": "c046",
+      "theme": "Getting smaller",
+      "daily": {
+        "word": "lower",
+        "syllables": "low·er",
+        "ipa": "/ˈləʊə/",
+        "pos": "verb",
+        "meaning": "to make something less in amount or level",
+        "example": "The shop decided to lower its prices in January.",
+        "synonyms": [
+          "reduce",
+          "cut"
+        ]
+      },
+      "related": [
+        {
+          "word": "slump",
+          "syllables": "slump",
+          "ipa": "/slʌmp/",
+          "pos": "noun",
+          "meaning": "a sudden fall in prices, sales or activity",
+          "example": "There was a slump in tourism after the earthquake.",
+          "synonyms": [
+            "fall",
+            "crash"
+          ],
+          "relation": "same topic",
+          "note": "A slump is a sudden lowering of activity."
+        },
+        {
+          "word": "decay",
+          "syllables": "de·cay",
+          "ipa": "/dɪˈkeɪ/",
+          "pos": "noun",
+          "meaning": "the slow process of becoming damaged or worse",
+          "example": "The old building was in a state of decay.",
+          "synonyms": [
+            "decline",
+            "rot"
+          ],
+          "relation": "same topic",
+          "note": "Decay is a slow lowering of quality."
+        },
+        {
+          "word": "minus",
+          "syllables": "mi·nus",
+          "ipa": "/ˈmaɪnəs/",
+          "pos": "preposition",
+          "meaning": "with the number or amount taken away",
+          "example": "The temperature last night was minus five degrees.",
+          "synonyms": [
+            "less",
+            "without"
+          ],
+          "relation": "same topic",
+          "note": "Minus is the sign used when you lower a number."
+        },
+        {
+          "word": "least",
+          "syllables": "least",
+          "ipa": "/liːst/",
+          "pos": "adjective",
+          "meaning": "the smallest in amount or degree",
+          "example": "I spend the least money on food of all my expenses.",
+          "synonyms": [
+            "smallest",
+            "lowest"
+          ],
+          "relation": "same topic",
+          "note": "Least is the lowest amount after something has been lowered."
+        }
+      ]
+    },
+    {
+      "id": "c047",
+      "theme": "Comparing things",
+      "daily": {
+        "word": "alike",
+        "syllables": "a·like",
+        "ipa": "/əˈlaɪk/",
+        "pos": "adjective",
+        "meaning": "very similar to each other",
+        "example": "My brother and I are alike in many ways.",
+        "synonyms": [
+          "similar",
+          "comparable"
+        ]
+      },
+      "related": [
+        {
+          "word": "other",
+          "syllables": "oth·er",
+          "ipa": "/ˈʌðə/",
+          "pos": "adjective",
+          "meaning": "different or additional to the one already mentioned",
+          "example": "We looked at the other option before deciding.",
+          "synonyms": [
+            "different",
+            "another"
+          ],
+          "relation": "antonym",
+          "note": "Other points to a thing that is not alike."
+        },
+        {
+          "word": "ratio",
+          "syllables": "ra·tio",
+          "ipa": "/ˈreɪʃiəʊ/",
+          "pos": "noun",
+          "meaning": "the relationship between two amounts, shown as numbers",
+          "example": "The ratio of students to teachers is twenty to one.",
+          "synonyms": [
+            "proportion",
+            "relation"
+          ],
+          "relation": "same topic",
+          "note": "A ratio is a way to compare two amounts."
+        },
+        {
+          "word": "twice",
+          "syllables": "twice",
+          "ipa": "/twaɪs/",
+          "pos": "adverb",
+          "meaning": "two times",
+          "example": "I check my answers twice before I hand in the paper.",
+          "synonyms": [
+            "two times",
+            "double"
+          ],
+          "relation": "same topic",
+          "note": "Twice is a simple way to compare two numbers."
+        },
+        {
+          "word": "mixed",
+          "syllables": "mixed",
+          "ipa": "/mɪkst/",
+          "pos": "adjective",
+          "meaning": "made of different kinds of things",
+          "example": "The reviews of the film were mixed.",
+          "synonyms": [
+            "varied",
+            "assorted"
+          ],
+          "relation": "antonym",
+          "note": "Mixed things are not alike."
+        }
+      ]
+    },
+    {
+      "id": "c048",
+      "theme": "Teams and communities",
+      "daily": {
+        "word": "group",
+        "syllables": "group",
+        "ipa": "/ɡruːp/",
+        "pos": "noun",
+        "meaning": "a number of people or things that are together",
+        "example": "We worked in a group of four on the project.",
+        "synonyms": [
+          "team",
+          "set"
+        ]
+      },
+      "related": [
+        {
+          "word": "tribe",
+          "syllables": "tribe",
+          "ipa": "/traɪb/",
+          "pos": "noun",
+          "meaning": "a community of families who share a language, culture and leader",
+          "example": "The tribe has lived in these mountains for centuries.",
+          "synonyms": [
+            "clan",
+            "community"
+          ],
+          "relation": "same topic",
+          "note": "A tribe is a very old kind of group."
+        },
+        {
+          "word": "party",
+          "syllables": "par·ty",
+          "ipa": "/ˈpɑːti/",
+          "pos": "noun",
+          "meaning": "an organisation of people with shared political aims, or a social event",
+          "example": "The new party won many votes in the election.",
+          "synonyms": [
+            "faction",
+            "gathering"
+          ],
+          "relation": "same topic",
+          "note": "A party is a group that works for one aim."
+        },
+        {
+          "word": "guild",
+          "syllables": "guild",
+          "ipa": "/ɡɪld/",
+          "pos": "noun",
+          "meaning": "an association of people with the same skills who work together",
+          "example": "The craft guild trains young woodworkers in Bhaktapur.",
+          "synonyms": [
+            "association",
+            "society"
+          ],
+          "relation": "same topic",
+          "note": "A guild is a group of workers with a shared skill."
+        },
+        {
+          "word": "squad",
+          "syllables": "squad",
+          "ipa": "/skwɒd/",
+          "pos": "noun",
+          "meaning": "a small team of people who work or play together",
+          "example": "Our football squad trains every morning before school.",
+          "synonyms": [
+            "team",
+            "unit"
+          ],
+          "relation": "same topic",
+          "note": "A squad is a small group."
+        }
+      ]
+    },
+    {
+      "id": "c049",
+      "theme": "Giving and helping",
+      "daily": {
+        "word": "share",
+        "syllables": "share",
+        "ipa": "/ʃeə/",
+        "pos": "verb",
+        "meaning": "to give part of something to others, or to use something together",
+        "example": "We share a flat and split the rent.",
+        "synonyms": [
+          "divide",
+          "split"
+        ]
+      },
+      "related": [
+        {
+          "word": "donor",
+          "syllables": "do·nor",
+          "ipa": "/ˈdəʊnə/",
+          "pos": "noun",
+          "meaning": "a person who gives money or goods to help others",
+          "example": "The donor gave money to build a new school.",
+          "synonyms": [
+            "giver",
+            "benefactor"
+          ],
+          "relation": "same topic",
+          "note": "A donor is someone who gives or shares freely."
+        },
+        {
+          "word": "treat",
+          "syllables": "treat",
+          "ipa": "/triːt/",
+          "pos": "verb",
+          "meaning": "to buy or give someone something special",
+          "example": "I will treat my family to dinner when I get my results.",
+          "synonyms": [
+            "buy for",
+            "spoil"
+          ],
+          "relation": "same topic",
+          "note": "To treat someone is a way to share a good moment."
+        },
+        {
+          "word": "spare",
+          "syllables": "spare",
+          "ipa": "/speə/",
+          "pos": "verb",
+          "meaning": "to give or make available something that you can do without",
+          "example": "Can you spare a few minutes to help me with this form?",
+          "synonyms": [
+            "give up",
+            "afford"
+          ],
+          "relation": "same topic",
+          "note": "You share what you can spare."
+        },
+        {
+          "word": "unite",
+          "syllables": "u·nite",
+          "ipa": "/juːˈnaɪt/",
+          "pos": "verb",
+          "meaning": "to join together for a common purpose",
+          "example": "The festival helps to unite people of all ages.",
+          "synonyms": [
+            "join",
+            "combine"
+          ],
+          "relation": "same topic",
+          "note": "People unite when they share a goal."
+        }
+      ]
+    },
+    {
+      "id": "c050",
+      "theme": "Deciding and changing course",
+      "daily": {
+        "word": "weigh",
+        "syllables": "weigh",
+        "ipa": "/weɪ/",
+        "pos": "verb",
+        "meaning": "to think carefully about the good and bad points before deciding",
+        "example": "I weigh the costs and benefits before I make a decision.",
+        "synonyms": [
+          "consider",
+          "assess"
+        ]
+      },
+      "related": [
+        {
+          "word": "adopt",
+          "syllables": "a·dopt",
+          "ipa": "/əˈdɒpt/",
+          "pos": "verb",
+          "meaning": "to start using a new method or idea",
+          "example": "The school decided to adopt a new teaching method.",
+          "synonyms": [
+            "embrace",
+            "take up"
+          ],
+          "relation": "same topic",
+          "note": "After you weigh the choices you may adopt one."
+        },
+        {
+          "word": "alter",
+          "syllables": "al·ter",
+          "ipa": "/ˈɔːltə/",
+          "pos": "verb",
+          "meaning": "to change something, usually in a small way",
+          "example": "I had to alter my plans because of the weather.",
+          "synonyms": [
+            "change",
+            "adjust"
+          ],
+          "relation": "same topic",
+          "note": "You may alter a decision after you weigh the facts again."
+        },
+        {
+          "word": "ditch",
+          "syllables": "ditch",
+          "ipa": "/dɪtʃ/",
+          "pos": "verb",
+          "meaning": "to get rid of something, or to give up a plan",
+          "example": "We had to ditch the idea because it was too costly.",
+          "synonyms": [
+            "drop",
+            "abandon"
+          ],
+          "relation": "same topic",
+          "note": "You may ditch a plan once you weigh it."
+        },
+        {
+          "word": "pause",
+          "syllables": "pause",
+          "ipa": "/pɔːz/",
+          "pos": "verb",
+          "meaning": "to stop for a short time before continuing",
+          "example": "I pause for a moment to think before I answer a question.",
+          "synonyms": [
+            "stop",
+            "wait"
+          ],
+          "relation": "same topic",
+          "note": "Wise people pause to weigh their choices."
+        }
+      ]
+    },
+    {
+      "id": "c051",
+      "theme": "Opinions and answers",
+      "daily": {
+        "word": "argue",
+        "syllables": "ar·gue",
+        "ipa": "/ˈɑːɡjuː/",
+        "pos": "verb",
+        "meaning": "to give reasons to show that something is right or wrong",
+        "example": "I argue that students should learn practical skills.",
+        "synonyms": [
+          "reason",
+          "debate"
+        ]
+      },
+      "related": [
+        {
+          "word": "agree",
+          "syllables": "a·gree",
+          "ipa": "/əˈɡriː/",
+          "pos": "verb",
+          "meaning": "to have the same opinion as someone else",
+          "example": "I agree with you that public transport should be cheaper.",
+          "synonyms": [
+            "concur",
+            "consent"
+          ],
+          "relation": "antonym",
+          "note": "To agree is the opposite of to argue against."
+        },
+        {
+          "word": "reply",
+          "syllables": "re·ply",
+          "ipa": "/rɪˈplaɪ/",
+          "pos": "verb",
+          "meaning": "to answer someone in speech or writing",
+          "example": "I replied to the examiner's question as clearly as I could.",
+          "synonyms": [
+            "answer",
+            "respond"
+          ],
+          "relation": "same topic",
+          "note": "When you argue, you reply to what others say."
+        },
+        {
+          "word": "query",
+          "syllables": "que·ry",
+          "ipa": "/ˈkwɪəri/",
+          "pos": "noun",
+          "meaning": "a question, especially one asking for information",
+          "example": "I sent a query to the university about the entry requirements.",
+          "synonyms": [
+            "question",
+            "enquiry"
+          ],
+          "relation": "same topic",
+          "note": "A query is a question that needs a reply."
+        },
+        {
+          "word": "stand",
+          "syllables": "stand",
+          "ipa": "/stænd/",
+          "pos": "verb",
+          "meaning": "to hold a particular opinion or position",
+          "example": "I stand by what I said in my essay.",
+          "synonyms": [
+            "maintain",
+            "hold"
+          ],
+          "relation": "same topic",
+          "note": "To stand by an opinion is to argue for it."
+        }
+      ]
+    },
+    {
+      "id": "c052",
+      "theme": "School life",
+      "daily": {
+        "word": "class",
+        "syllables": "class",
+        "ipa": "/klɑːs/",
+        "pos": "noun",
+        "meaning": "a group of students taught together, or a lesson",
+        "example": "Our English class meets three times a week.",
+        "synonyms": [
+          "lesson",
+          "form"
+        ]
+      },
+      "related": [
+        {
+          "word": "pupil",
+          "syllables": "pu·pil",
+          "ipa": "/ˈpjuːpl/",
+          "pos": "noun",
+          "meaning": "a child who goes to school",
+          "example": "Each pupil in the room has a copy of the textbook.",
+          "synonyms": [
+            "student",
+            "schoolchild"
+          ],
+          "relation": "same topic",
+          "note": "A pupil is a member of a class."
+        },
+        {
+          "word": "grade",
+          "syllables": "grade",
+          "ipa": "/ɡreɪd/",
+          "pos": "noun",
+          "meaning": "a mark given for school work, or a level in school",
+          "example": "I got a good grade in my last English test.",
+          "synonyms": [
+            "mark",
+            "score"
+          ],
+          "relation": "same topic",
+          "note": "A class teacher gives each pupil a grade."
+        },
+        {
+          "word": "chalk",
+          "syllables": "chalk",
+          "ipa": "/tʃɔːk/",
+          "pos": "noun",
+          "meaning": "a soft white stick used for writing on a board",
+          "example": "The teacher wrote the new words on the board in chalk.",
+          "synonyms": [
+            "white stick",
+            "crayon"
+          ],
+          "relation": "same topic",
+          "note": "Chalk is what a teacher uses in class."
+        },
+        {
+          "word": "draft",
+          "syllables": "draft",
+          "ipa": "/drɑːft/",
+          "pos": "noun",
+          "meaning": "a first version of a piece of writing",
+          "example": "I wrote a draft of my essay and asked my teacher for advice.",
+          "synonyms": [
+            "outline",
+            "rough copy"
+          ],
+          "relation": "same topic",
+          "note": "A pupil writes a draft before the final essay for class."
+        }
+      ]
+    },
+    {
+      "id": "c053",
+      "theme": "The mind at work",
+      "daily": {
+        "word": "think",
+        "syllables": "think",
+        "ipa": "/θɪŋk/",
+        "pos": "verb",
+        "meaning": "to use your mind to form ideas or opinions",
+        "example": "I think carefully before I answer every question.",
+        "synonyms": [
+          "consider",
+          "reflect"
+        ]
+      },
+      "related": [
+        {
+          "word": "guess",
+          "syllables": "guess",
+          "ipa": "/ɡes/",
+          "pos": "verb",
+          "meaning": "to give an answer without being sure it is right",
+          "example": "If I do not know a word, I guess its meaning from the sentence.",
+          "synonyms": [
+            "estimate",
+            "predict"
+          ],
+          "relation": "same topic",
+          "note": "To guess is to think without being sure."
+        },
+        {
+          "word": "dream",
+          "syllables": "dream",
+          "ipa": "/driːm/",
+          "pos": "noun",
+          "meaning": "a hope for the future, or a series of images you see while asleep",
+          "example": "My dream is to study medicine abroad.",
+          "synonyms": [
+            "ambition",
+            "wish"
+          ],
+          "relation": "same topic",
+          "note": "To think about the future is to dream."
+        },
+        {
+          "word": "sense",
+          "syllables": "sense",
+          "ipa": "/sens/",
+          "pos": "noun",
+          "meaning": "a natural ability to understand or judge something",
+          "example": "She has a good sense of direction.",
+          "synonyms": [
+            "judgement",
+            "instinct"
+          ],
+          "relation": "same topic",
+          "note": "Good sense helps you think clearly."
+        },
+        {
+          "word": "recap",
+          "syllables": "re·cap",
+          "ipa": "/ˈriːkæp/",
+          "pos": "verb",
+          "meaning": "to repeat the main points of something",
+          "example": "At the end of the lesson, we recap the new vocabulary.",
+          "synonyms": [
+            "summarise",
+            "review"
+          ],
+          "relation": "same topic",
+          "note": "To recap is to think back over what you learned."
+        }
+      ]
+    },
+    {
+      "id": "c054",
+      "theme": "Beginnings and endings",
+      "daily": {
+        "word": "begin",
+        "syllables": "be·gin",
+        "ipa": "/bɪˈɡɪn/",
+        "pos": "verb",
+        "meaning": "to start to do something",
+        "example": "I will begin my course in September.",
+        "synonyms": [
+          "start",
+          "commence"
+        ]
+      },
+      "related": [
+        {
+          "word": "start",
+          "syllables": "start",
+          "ipa": "/stɑːt/",
+          "pos": "verb",
+          "meaning": "to do the first part of an activity",
+          "example": "We start work at nine every morning.",
+          "synonyms": [
+            "commence",
+            "set off"
+          ],
+          "relation": "synonym",
+          "note": "To start is to begin."
+        },
+        {
+          "word": "final",
+          "syllables": "fi·nal",
+          "ipa": "/ˈfaɪnl/",
+          "pos": "adjective",
+          "meaning": "coming at the end of a series",
+          "example": "The final exam is on the last day of the term.",
+          "synonyms": [
+            "last",
+            "closing"
+          ],
+          "relation": "antonym",
+          "note": "The final stage is the opposite of the first stage you begin."
+        },
+        {
+          "word": "first",
+          "syllables": "first",
+          "ipa": "/fɜːst/",
+          "pos": "adjective",
+          "meaning": "coming before all others",
+          "example": "My first job was in a small bookshop.",
+          "synonyms": [
+            "earliest",
+            "initial"
+          ],
+          "relation": "same topic",
+          "note": "The first step is how you begin."
+        },
+        {
+          "word": "close",
+          "syllables": "close",
+          "ipa": "/kləʊz/",
+          "pos": "verb",
+          "meaning": "to shut, or to end something",
+          "example": "The library will close at eight o'clock tonight.",
+          "synonyms": [
+            "shut",
+            "finish"
+          ],
+          "relation": "antonym",
+          "note": "To close is the opposite of to begin."
+        }
+      ]
+    },
+    {
+      "id": "c055",
+      "theme": "Strength and toughness",
+      "daily": {
+        "word": "force",
+        "syllables": "force",
+        "ipa": "/fɔːs/",
+        "pos": "noun",
+        "meaning": "physical strength or power",
+        "example": "The force of the wind broke several branches.",
+        "synonyms": [
+          "power",
+          "strength"
+        ]
+      },
+      "related": [
+        {
+          "word": "tough",
+          "syllables": "tough",
+          "ipa": "/tʌf/",
+          "pos": "adjective",
+          "meaning": "strong and able to deal with difficulty",
+          "example": "Life in the mountains makes people tough.",
+          "synonyms": [
+            "strong",
+            "resilient"
+          ],
+          "relation": "same topic",
+          "note": "Tough people can face great force."
+        },
+        {
+          "word": "solid",
+          "syllables": "sol·id",
+          "ipa": "/ˈsɒlɪd/",
+          "pos": "adjective",
+          "meaning": "hard and firm, not liquid or empty",
+          "example": "The table is made of solid wood.",
+          "synonyms": [
+            "firm",
+            "sturdy"
+          ],
+          "relation": "same topic",
+          "note": "Something solid can resist a strong force."
+        },
+        {
+          "word": "frail",
+          "syllables": "frail",
+          "ipa": "/freɪl/",
+          "pos": "adjective",
+          "meaning": "weak and easily damaged",
+          "example": "My grandmother is frail but still very active.",
+          "synonyms": [
+            "weak",
+            "delicate"
+          ],
+          "relation": "antonym",
+          "note": "Frail is the opposite of tough."
+        },
+        {
+          "word": "steel",
+          "syllables": "steel",
+          "ipa": "/stiːl/",
+          "pos": "noun",
+          "meaning": "a very strong metal made from iron",
+          "example": "The bridge was built from steel to carry heavy loads.",
+          "synonyms": [
+            "strong metal",
+            "alloy"
+          ],
+          "relation": "same topic",
+          "note": "Steel can stand up to great force."
+        }
+      ]
+    },
+    {
+      "id": "c056",
+      "theme": "Drinks and liquids",
+      "daily": {
+        "word": "water",
+        "syllables": "wa·ter",
+        "ipa": "/ˈwɔːtə/",
+        "pos": "noun",
+        "meaning": "the clear liquid that falls as rain and fills rivers",
+        "example": "I drink two litres of water every day.",
+        "synonyms": [
+          "liquid",
+          "h2o"
+        ]
+      },
+      "related": [
+        {
+          "word": "drink",
+          "syllables": "drink",
+          "ipa": "/drɪŋk/",
+          "pos": "verb",
+          "meaning": "to take liquid into your mouth and swallow it",
+          "example": "I drink tea with milk in the morning.",
+          "synonyms": [
+            "sip",
+            "swallow"
+          ],
+          "relation": "used together",
+          "note": "You drink water to stay healthy."
+        },
+        {
+          "word": "juice",
+          "syllables": "juice",
+          "ipa": "/dʒuːs/",
+          "pos": "noun",
+          "meaning": "the liquid that comes from fruit or vegetables",
+          "example": "I ordered orange juice with my breakfast.",
+          "synonyms": [
+            "fruit drink",
+            "squash"
+          ],
+          "relation": "same topic",
+          "note": "Juice is a drink made mostly of water and fruit."
+        },
+        {
+          "word": "steam",
+          "syllables": "steam",
+          "ipa": "/stiːm/",
+          "pos": "noun",
+          "meaning": "the hot gas that rises from a boiling liquid",
+          "example": "Steam rose from the cup of hot tea.",
+          "synonyms": [
+            "vapour",
+            "mist"
+          ],
+          "relation": "same topic",
+          "note": "Steam is water that has been heated."
+        },
+        {
+          "word": "drain",
+          "syllables": "drain",
+          "ipa": "/dreɪn/",
+          "pos": "verb",
+          "meaning": "to let a liquid flow away from something",
+          "example": "We drain the liquid from the rice after it cooks.",
+          "synonyms": [
+            "empty",
+            "pour away"
+          ],
+          "relation": "same topic",
+          "note": "To drain is to let the water flow out."
+        }
+      ]
+    },
+    {
+      "id": "c057",
+      "theme": "Farming and land",
+      "daily": {
+        "word": "field",
+        "syllables": "field",
+        "ipa": "/fiːld/",
+        "pos": "noun",
+        "meaning": "an area of land used for crops or animals",
+        "example": "My father works in the rice field every morning.",
+        "synonyms": [
+          "meadow",
+          "paddock"
+        ]
+      },
+      "related": [
+        {
+          "word": "grain",
+          "syllables": "grain",
+          "ipa": "/ɡreɪn/",
+          "pos": "noun",
+          "meaning": "the seeds of crops such as rice, wheat and corn",
+          "example": "The farmers stored the grain in large baskets.",
+          "synonyms": [
+            "cereal",
+            "seed"
+          ],
+          "relation": "same topic",
+          "note": "Grain is grown in a field."
+        },
+        {
+          "word": "plant",
+          "syllables": "plant",
+          "ipa": "/plɑːnt/",
+          "pos": "verb",
+          "meaning": "to put seeds or small trees into the ground",
+          "example": "We plant rice in June, when the rains begin.",
+          "synonyms": [
+            "sow",
+            "seed"
+          ],
+          "relation": "same topic",
+          "note": "A farmer must plant before he can harvest from a field."
+        },
+        {
+          "word": "ranch",
+          "syllables": "ranch",
+          "ipa": "/rɑːntʃ/",
+          "pos": "noun",
+          "meaning": "a large farm where cattle or horses are kept",
+          "example": "He worked on a cattle ranch in Texas for two summers.",
+          "synonyms": [
+            "cattle farm",
+            "stock farm"
+          ],
+          "relation": "same topic",
+          "note": "A ranch is a very large farming field."
+        },
+        {
+          "word": "earth",
+          "syllables": "earth",
+          "ipa": "/ɜːθ/",
+          "pos": "noun",
+          "meaning": "the soil in which plants grow, or the planet we live on",
+          "example": "The earth is dark and rich after the monsoon.",
+          "synonyms": [
+            "soil",
+            "ground"
+          ],
+          "relation": "same topic",
+          "note": "The earth in a field feeds the crops."
+        }
+      ]
+    },
+    {
+      "id": "c058",
+      "theme": "Clothes and style",
+      "daily": {
+        "word": "dress",
+        "syllables": "dress",
+        "ipa": "/dres/",
+        "pos": "verb",
+        "meaning": "to put on clothes, or to wear a particular kind of clothing",
+        "example": "I dress smartly for every interview.",
+        "synonyms": [
+          "clothe",
+          "wear"
+        ]
+      },
+      "related": [
+        {
+          "word": "shirt",
+          "syllables": "shirt",
+          "ipa": "/ʃɜːt/",
+          "pos": "noun",
+          "meaning": "a piece of clothing for the upper body with a collar and buttons",
+          "example": "I ironed my white shirt the night before the exam.",
+          "synonyms": [
+            "top",
+            "blouse"
+          ],
+          "relation": "same topic",
+          "note": "A shirt is one of the things you wear when you dress."
+        },
+        {
+          "word": "scarf",
+          "syllables": "scarf",
+          "ipa": "/skɑːf/",
+          "pos": "noun",
+          "meaning": "a long piece of cloth worn around the neck",
+          "example": "I wear a thick scarf in the cold mountain winter.",
+          "synonyms": [
+            "wrap",
+            "muffler"
+          ],
+          "relation": "same topic",
+          "note": "A scarf is an extra piece of clothing when you dress for the cold."
+        },
+        {
+          "word": "style",
+          "syllables": "style",
+          "ipa": "/staɪl/",
+          "pos": "noun",
+          "meaning": "a way of doing something, or a fashion",
+          "example": "She has a simple style and wears plain colours.",
+          "synonyms": [
+            "fashion",
+            "manner"
+          ],
+          "relation": "same topic",
+          "note": "The way you dress is part of your style."
+        },
+        {
+          "word": "glove",
+          "syllables": "glove",
+          "ipa": "/ɡlʌv/",
+          "pos": "noun",
+          "meaning": "a piece of clothing that covers the hand",
+          "example": "I lost one glove on the bus this morning.",
+          "synonyms": [
+            "hand covering",
+            "mitten"
+          ],
+          "relation": "same topic",
+          "note": "You wear a glove on the hand when you dress for the cold."
+        }
+      ]
+    },
+    {
+      "id": "c059",
+      "theme": "Media and messages",
+      "daily": {
+        "word": "phone",
+        "syllables": "phone",
+        "ipa": "/fəʊn/",
+        "pos": "noun",
+        "meaning": "a device used to speak to people far away",
+        "example": "I charge my phone every night before I sleep.",
+        "synonyms": [
+          "mobile",
+          "handset"
+        ]
+      },
+      "related": [
+        {
+          "word": "radio",
+          "syllables": "ra·dio",
+          "ipa": "/ˈreɪdiəʊ/",
+          "pos": "noun",
+          "meaning": "a device that receives sound broadcasts",
+          "example": "We listen to the news on the radio every evening.",
+          "synonyms": [
+            "wireless",
+            "broadcast"
+          ],
+          "relation": "same topic",
+          "note": "A radio brings news the way a phone brings calls."
+        },
+        {
+          "word": "media",
+          "syllables": "me·dia",
+          "ipa": "/ˈmiːdiə/",
+          "pos": "noun",
+          "meaning": "the television, radio, newspapers and websites that give news",
+          "example": "The media reported the story on the same day.",
+          "synonyms": [
+            "press",
+            "news outlets"
+          ],
+          "relation": "same topic",
+          "note": "Media is the collective name for radio and other news sources."
+        },
+        {
+          "word": "press",
+          "syllables": "press",
+          "ipa": "/pres/",
+          "pos": "noun",
+          "meaning": "newspapers and the people who write for them",
+          "example": "The press asked many questions about the new law.",
+          "synonyms": [
+            "journalists",
+            "news media"
+          ],
+          "relation": "same topic",
+          "note": "The press is a part of the media."
+        },
+        {
+          "word": "tweet",
+          "syllables": "tweet",
+          "ipa": "/twiːt/",
+          "pos": "noun",
+          "meaning": "a short message posted online",
+          "example": "My teacher shared a useful tweet about English grammar.",
+          "synonyms": [
+            "post",
+            "status update"
+          ],
+          "relation": "same topic",
+          "note": "A tweet is a short message sent from a phone."
+        }
+      ]
+    },
+    {
+      "id": "c060",
+      "theme": "Fire and light",
+      "daily": {
+        "word": "flame",
+        "syllables": "flame",
+        "ipa": "/fleɪm/",
+        "pos": "noun",
+        "meaning": "the bright, hot light that comes from something burning",
+        "example": "The flame of the candle moved in the wind.",
+        "synonyms": [
+          "fire",
+          "blaze"
+        ]
+      },
+      "related": [
+        {
+          "word": "blaze",
+          "syllables": "blaze",
+          "ipa": "/bleɪz/",
+          "pos": "noun",
+          "meaning": "a large, strong fire",
+          "example": "Firefighters worked all night to control the blaze.",
+          "synonyms": [
+            "inferno",
+            "fire"
+          ],
+          "relation": "synonym",
+          "note": "A blaze is a big fire made of many flames."
+        },
+        {
+          "word": "spark",
+          "syllables": "spark",
+          "ipa": "/spɑːk/",
+          "pos": "noun",
+          "meaning": "a tiny piece of burning material, or something that starts a bigger event",
+          "example": "A spark from the stove started a small fire.",
+          "synonyms": [
+            "flash",
+            "flicker"
+          ],
+          "relation": "same topic",
+          "note": "A spark can turn into a flame."
+        },
+        {
+          "word": "torch",
+          "syllables": "torch",
+          "ipa": "/tɔːtʃ/",
+          "pos": "noun",
+          "meaning": "a stick burning at one end, or a small hand-held lamp",
+          "example": "We used a torch to find our way in the dark.",
+          "synonyms": [
+            "flashlight",
+            "lamp"
+          ],
+          "relation": "same topic",
+          "note": "A torch carries a flame or a beam of light."
+        },
+        {
+          "word": "ember",
+          "syllables": "em·ber",
+          "ipa": "/ˈembə/",
+          "pos": "noun",
+          "meaning": "a piece of wood or coal that stays red and hot after a fire",
+          "example": "The embers were still glowing the next morning.",
+          "synonyms": [
+            "glowing coal",
+            "cinder"
+          ],
+          "relation": "same topic",
+          "note": "An ember is what remains after the flame goes out."
+        }
+      ]
+    }
+  ]
+}

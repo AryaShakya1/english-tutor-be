@@ -6,13 +6,12 @@ from sqlalchemy.orm import Session
 from app.db.models import Player, User
 
 from app.domain.clock import npt_day_number
-from app.domain.rules import daily_index
-from app.domain.words import WORDS
+from app.domain.words import WORDS, cluster_for_day
 from app.services.player_service import create_player_for_user
 from tests.conftest import DEFAULT_NOW
 
 TODAY = npt_day_number(DEFAULT_NOW)
-DAILY_WORD = WORDS[daily_index(TODAY, len(WORDS))].word
+DAILY_WORD = cluster_for_day(TODAY).daily.word
 
 
 @pytest.fixture

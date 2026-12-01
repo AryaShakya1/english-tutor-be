@@ -18,6 +18,8 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8"]
+# Offline content tooling only (scripts/generate_clusters.py). Not a default group, so `uv sync --no-dev` in the image never installs it.
+content = ["anthropic>=0.40"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

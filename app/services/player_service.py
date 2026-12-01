@@ -1,17 +1,18 @@
 """Players and their progress: lookup, stats from and to the database, and the `me` view."""
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass, replace
 from datetime import datetime
 
-from sqlalchemy import exists, select
+from sqlalchemy import exists, func, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
 from app.db.models import Game, LearnedWord, Player, PlayerBadge, User
 from app.domain.clock import next_daily_at, npt_day_number
 from app.domain.progression import BADGES, Badge, Level, Stats, level_for, live_streak
-from app.domain.rules import Mode
-from app.domain.words import TOTAL_WORDS
+from app.domain.rules import DAILY_LIMIT, Mode
+from app.domain.words import TOTAL_WORDS, cluster_for_day
 
 
 def create_player_for_user(session: Session, user: User) -> Player:
@@ -34,7 +35,7 @@ def stats_of(session: Session, player: Player) -> Stats:
     return Stats(
         streak=player.streak,
         best=player.best,
-        last_win_day=player.last_win_day,
+        last_played_day=player.last_played_day,
         played=player.played,
         wins=player.wins,
         learned=tuple(learned),
@@ -43,20 +44,43 @@ def stats_of(session: Session, player: Player) -> Stats:
     )
 
 
-def apply_stats(session: Session, player: Player, old: Stats, new: Stats) -> None:
-    """Writes `new` stats to the player, adding only the learned words and badges that are new."""
+def apply_stats(session: Session, player: Player, old: Stats, new: Stats, now: datetime | None = None) -> None:
+    """Writes `new` stats to the player, adding only the learned words and badges that are new.
+
+    `now` is when the new words were learned; the database clock is used when it is not given."""
     player.xp, player.streak, player.best = new.xp, new.streak, new.best
-    player.last_win_day, player.played, player.wins = new.last_win_day, new.played, new.wins
+    player.last_played_day, player.played, player.wins = new.last_played_day, new.played, new.wins
     for word in new.learned:
         if word not in old.learned:
             session.execute(
-                pg_insert(LearnedWord).values(player_id=player.id, word=word).on_conflict_do_nothing()
+                pg_insert(LearnedWord).values(player_id=player.id, word=word, **({"learned_at": now} if now else {})).on_conflict_do_nothing()
             )
     for badge_id in new.badges:
         if badge_id not in old.badges:
             session.execute(
                 pg_insert(PlayerBadge).values(player_id=player.id, badge_id=badge_id).on_conflict_do_nothing()
             )
+
+
+@dataclass(frozen=True)
+class DailyLimit:
+    max: int
+    used: int  # games the player started on this Nepal day (resuming one does not add to it)
+    resets_at: datetime  # the next Nepal midnight
+    words_left_today: int  # unlearned words in today's cluster; 0 when it is finished or no cluster is scheduled
+
+
+def games_started_on(session: Session, player_id: uuid.UUID, day: int) -> int:
+    """How many games the player started on a Nepal day. This is what the daily limit counts."""
+    return session.scalar(select(func.count()).select_from(Game).where(Game.player_id == player_id, Game.started_day == day)) or 0
+
+
+def daily_limit_of(session: Session, player: Player, today: int, learned: Collection[str] | None = None) -> DailyLimit:
+    if learned is None:
+        learned = set(session.scalars(select(LearnedWord.word).where(LearnedWord.player_id == player.id)))
+    cluster = cluster_for_day(today)
+    left = 0 if cluster is None else sum(1 for w in (cluster.daily.word, *(r.entry.word for r in cluster.related)) if w not in learned)
+    return DailyLimit(max=DAILY_LIMIT, used=games_started_on(session, player.id, today), resets_at=next_daily_at(today), words_left_today=left)
 
 
 @dataclass(frozen=True)
@@ -72,6 +96,7 @@ class Me:
     intro_seen: bool
     has_saved_practice: bool
     resume_mode: Mode  # which game the app should open on load
+    daily_limit: DailyLimit
 
 
 def me_view(session: Session, player: Player, now: datetime) -> Me:
@@ -101,4 +126,5 @@ def me_view(session: Session, player: Player, now: datetime) -> Me:
         intro_seen=player.intro_seen,
         has_saved_practice=bool(has_practice),
         resume_mode=resume,
+        daily_limit=daily_limit_of(session, player, today, set(stats.learned)),
     )

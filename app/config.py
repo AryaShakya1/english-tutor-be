@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +11,8 @@ class Settings(BaseSettings):
     elevenlabs_api_key: str = ""
     elevenlabs_voice_id: str = ""
     elevenlabs_model_id: str = ""
+    # false turns the pronunciation audio off: /api/speech answers 503 and ElevenLabs is never called. Unset means on.
+    audio_enabled: bool = True
 
     # Auth. jwt_secret signs access tokens; the app refuses to start without it (see create_app).
     jwt_secret: str = ""
@@ -27,6 +30,12 @@ class Settings(BaseSettings):
     # Run uvicorn with --no-proxy-headers (the Dockerfile does): by default it rewrites the socket address from the
     # header whenever the peer is 127.0.0.1, which would make even 0 caller-controlled on a single host.
     trusted_proxy_hops: int = 0
+
+    @field_validator("audio_enabled", mode="before")
+    @classmethod
+    def _blank_audio_flag_means_on(cls, value):
+        """`AUDIO_ENABLED=` with nothing after it is the same as leaving the line out (on), not a startup crash."""
+        return True if isinstance(value, str) and not value.strip() else value
 
 
 @lru_cache

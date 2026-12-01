@@ -28,6 +28,7 @@ os.environ["DATABASE_URL"] = TEST_DATABASE_URL
 os.environ["JWT_SECRET"] = "test-secret-not-for-production-" + "0123456789" * 4
 os.environ["COOKIE_SECURE"] = "false"
 os.environ["GOOGLE_CLIENT_ID"] = ""
+os.environ["AUDIO_ENABLED"] = "true"  # the speech tests expect audio on, whatever a developer's own .env says
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -46,7 +47,7 @@ def alembic_config() -> Config:
     return Config(str(ROOT / "alembic.ini"))
 
 
-DEFAULT_NOW = datetime(2026, 11, 24, 6, 0, tzinfo=UTC)  # Nepal 11:45, day D
+DEFAULT_NOW = datetime(2026, 12, 2, 6, 0, tzinfo=UTC)  # Nepal 11:45 on the first day of the cluster schedule, day D
 
 
 class Clock:

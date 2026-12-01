@@ -4,8 +4,10 @@ Ported from the original browser/server code (english-tutor src/lib/wordgame.ts)
 so the same inputs give the same marks, hints and daily word as before.
 """
 import re
-from collections.abc import Callable, Sequence
+from collections.abc import Collection, Sequence
 from typing import Any, Literal
+
+from app.domain.words import Cluster
 
 WORD_LENGTH = 5
 MAX_GUESSES = 6
@@ -13,7 +15,7 @@ HINT_AFTER = 3  # wrong guesses before the first letter is shown free
 HINT_COST = 30  # XP taken off a game's reward for each paid hint
 MAX_PAID_HINTS = 2
 
-STEP = 7919  # prime: walks the whole list before repeating when gcd(STEP, length) = 1
+DAILY_LIMIT = 5  # words a player can start per Nepal day, the daily word included
 
 Mark = Literal["hit", "near", "miss"]
 Mode = Literal["daily", "practice"]
@@ -79,23 +81,6 @@ def reveal_letters(answer: str, shown: Sequence[int]) -> list[str | None]:
     return [ch if i in shown else None for i, ch in enumerate(answer)]
 
 
-def daily_index(day_number: int, length: int) -> int:
-    """Today's word index: everyone gets the same one, changing at Nepal midnight."""
-    return ((day_number * STEP) % length + length) % length
-
-
-def practice_index(
-    length: int,
-    today_index: int,
-    learned: Sequence[str],
-    words: Sequence[Any],
-    random: Callable[[], float],
-) -> int:
-    """A practice word: random, never today's word, and not one already learned while unlearned words remain.
-
-    `words` are objects with a `.word` attribute; `random` returns a float in [0, 1).
-    """
-    candidates = [i for i in range(length) if i != today_index]
-    fresh = [i for i in candidates if words[i].word not in learned]
-    pool = fresh or candidates
-    return pool[int(random() * len(pool))]
+def next_practice_word(cluster: Cluster, learned: Collection[str]) -> str | None:
+    """The next unlearned related word of a cluster, in file order; None when there is none (never the daily word)."""
+    return next((r.entry.word for r in cluster.related if r.entry.word not in learned), None)

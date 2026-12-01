@@ -4,15 +4,14 @@ from types import SimpleNamespace
 
 from app.domain.clock import next_daily_at, npt_day_number
 from app.domain.rules import (
-    daily_index,
     free_hint_positions,
     next_hint_index,
     normalize_guess,
-    practice_index,
+    next_practice_word,
     reveal_letters,
     score_guess,
 )
-from app.domain.words import WORDS
+from app.domain.words import CLUSTERS, WORDS
 
 
 # --- scoring (TC-014, TC-015)
@@ -69,29 +68,6 @@ def test_next_daily_at_is_the_next_nepal_midnight():
     assert npt_day_number(nxt) == npt_day_number(now) + 1
 
 
-def test_daily_index_follows_the_algorithm_and_visits_every_word_once():
-    n = len(WORDS)
-    assert daily_index(20_000, n) == (20_000 * 7919) % n
-    assert {daily_index(20_000 + d, n) for d in range(n)} == set(range(n))
-    assert 0 <= daily_index(-3, n) < n  # never negative
-
-
-def test_practice_never_picks_todays_word_and_prefers_unlearned():
-    words = [SimpleNamespace(word=w) for w in ("aaaaa", "bbbbb", "ccccc")]
-    for r in (0, 0.5, 0.99):
-        assert practice_index(3, 0, ["bbbbb"], words, lambda r=r: r) == 2
-    assert practice_index(3, 0, ["bbbbb", "ccccc"], words, lambda: 0.7) in (1, 2)
-
-
-def test_practice_never_picks_todays_word_for_any_random_value():
-    words = [SimpleNamespace(word=f"w{i}") for i in range(10)]
-    for step in range(100):
-        r = step / 100
-        assert practice_index(10, 4, [], words, lambda r=r: r) != 4
-        assert practice_index(10, 4, [w.word for w in words], words, lambda r=r: r) != 4
-
-
-# --- hints (TC-024, TC-025)
 def test_free_first_letter_appears_only_after_three_wrong_guesses():
     assert free_hint_positions("merit", ["trend", "grasp"]) == []
     assert free_hint_positions("merit", ["trend", "grasp", "lucid"]) == [0]
@@ -114,3 +90,22 @@ def test_paid_hint_skips_the_first_letter_while_the_free_one_is_still_to_come():
 
 def test_reveal_letters_shows_only_the_given_positions():
     assert reveal_letters("merit", [0, 3]) == ["m", None, None, "i", None]
+
+
+def test_the_next_practice_word_is_the_next_unlearned_related_word_in_order():  # TC-C16
+    cluster = CLUSTERS[0]
+    r = [x.entry.word for x in cluster.related]
+    assert next_practice_word(cluster, set()) == r[0]
+    assert next_practice_word(cluster, {r[0]}) == r[1]
+    assert next_practice_word(cluster, {r[0], r[2]}) == r[1]  # a gap is filled first: file order, skipping only learned words
+    assert next_practice_word(cluster, set(r)) is None
+    assert next_practice_word(cluster, {cluster.daily.word}) == r[0]  # the daily word being learned does not move it
+
+
+def test_the_next_practice_word_is_never_the_daily_word_and_short_clusters_end_sooner():  # TC-C16
+    from dataclasses import replace
+
+    short = replace(CLUSTERS[0], related=CLUSTERS[0].related[:2])
+    r = [x.entry.word for x in short.related]
+    assert [next_practice_word(short, set(r[:i])) for i in range(3)] == [r[0], r[1], None]
+    assert all(next_practice_word(c, set()) != c.daily.word for c in CLUSTERS)

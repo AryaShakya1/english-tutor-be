@@ -2,35 +2,38 @@
 
 Every call that changes a game locks its row (SELECT ... FOR UPDATE), so two simultaneous requests
 can never exceed 6 guesses, double-apply a hint, or credit XP twice. Lock order is game then player;
-start_game locks the player first but only touches games of earlier days, so they cannot deadlock.
+start_game takes its game locks (dropping yesterday's unfinished daily game) before it locks the player.
+
+Which word a game gets comes from the day's cluster (app/data/clusters.json): the daily word is the cluster's daily
+word, a practice word is its next unlearned related word. A player can start at most DAILY_LIMIT games per Nepal day.
 """
-import random as _random
 import uuid
-from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
+from datetime import datetime
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.db.models import Game, LearnedWord, Player
 from app.domain.progression import FinishResult, finish_game
+from app.domain.relations import Relation, relation_for
 from app.domain.rules import (
+    DAILY_LIMIT,
     MAX_GUESSES,
     MAX_PAID_HINTS,
     WORD_LENGTH,
     Mark,
     Mode,
-    daily_index,
     free_hint_positions,
     next_hint_index,
+    next_practice_word,
     normalize_guess,
-    practice_index,
     reveal_letters,
     score_guess,
 )
-from app.domain.words import TOTAL_WORDS, WORDS, WordEntry, entry_for, is_allowed_guess
+from app.domain.words import TOTAL_WORDS, WordEntry, cluster_day, cluster_for_day, cluster_of, entry_for, is_allowed_guess
 from app.services.errors import GameError
-from app.services.player_service import apply_stats, lock_player, stats_of
+from app.services.player_service import DailyLimit, apply_stats, daily_limit_of, games_started_on, lock_player, stats_of
 
 
 @dataclass(frozen=True)
@@ -43,6 +46,13 @@ class Clue:
 class Row:
     guess: str
     marks: list[Mark]
+
+
+@dataclass(frozen=True)
+class EntryView(WordEntry):
+    """A finished game's entry: the dictionary entry plus how the word relates to its cluster."""
+
+    relation: Relation | None = None
 
 
 @dataclass(frozen=True)
@@ -59,13 +69,14 @@ class GameView:
     can_buy_hint: bool
     done: bool
     won: bool
-    entry: WordEntry | None
+    entry: EntryView | None
 
 
 @dataclass(frozen=True)
 class GameOutcome:
     view: GameView
     result: FinishResult | None  # set only by the guess that ends the game
+    daily_limit: DailyLimit | None  # set with the result: what the day's limit allows now
 
 
 def _entry(game: Game) -> WordEntry:
@@ -78,7 +89,8 @@ def _shown(answer: str, guesses: list[str], bought: list[int]) -> list[int]:
     return sorted({*free_hint_positions(answer, guesses), *bought})
 
 
-def view_of(game: Game) -> GameView:
+def view_of(game: Game, relation: Relation | None = None) -> GameView:
+    """The player's view of a game. `relation` is only used once the game is over, and is worked out by `_view`."""
     entry = _entry(game)
     answer, guesses, bought = game.word, list(game.guesses), list(game.bought)
     done = game.status in ("won", "lost")
@@ -94,8 +106,22 @@ def view_of(game: Game) -> GameView:
         can_buy_hint=not done and len(bought) < MAX_PAID_HINTS and next_hint_index(answer, guesses, shown) is not None,
         done=done,
         won=game.won,
-        entry=entry if done else None,
+        entry=EntryView(**{f.name: getattr(entry, f.name) for f in fields(WordEntry)}, relation=relation) if done else None,
     )
+
+
+def _learned(session: Session, player: Player) -> set[str]:
+    return set(session.scalars(select(LearnedWord.word).where(LearnedWord.player_id == player.id)))
+
+
+def _view(session: Session, player: Player, game: Game, today: int) -> GameView:
+    """view_of, with the finished word's relation to its cluster (told only as far as the leak rule allows)."""
+    relation = None
+    if game.status in ("won", "lost"):
+        cluster = cluster_of(game.word)
+        if cluster is not None:
+            relation = relation_for(cluster, game.word, _learned(session, player), past=cluster_day(cluster) < today)
+    return view_of(game, relation)
 
 
 def start_game(
@@ -105,35 +131,60 @@ def start_game(
     today: int,
     *,
     remember: bool = True,
-    random: Callable[[], float] = _random.random,
 ) -> GameView:
-    """Today's daily game, or the unfinished practice game, created if there is none; resumed otherwise."""
+    """Today's daily game, or the unfinished practice game, created if there is none; resumed otherwise.
+
+    Resuming never counts against the daily limit. A new game does: at DAILY_LIMIT it is refused. A refusal is raised
+    before the new game is written, so it leaves no game behind.
+    """
     if mode not in ("daily", "practice"):
         raise GameError("bad-request", 'mode must be "daily" or "practice".')
-    player = lock_player(session, player.id)  # serialises game creation per player
     if mode == "daily":
-        # An unfinished game from an earlier day is dropped: no XP, no streak change, no learned word.
+        # An unfinished game from an earlier day is dropped: no XP, no streak change, no learned word. This takes game
+        # row locks, so it runs before the player lock: guesses lock a game and then the player, and the other order
+        # could deadlock with a guess sent at the moment the Nepal day changes.
         session.execute(
             update(Game)
             .where(Game.player_id == player.id, Game.mode == "daily", Game.status == "in_progress", Game.day < today)
             .values(status="abandoned")
         )
+    player = lock_player(session, player.id)  # serialises game creation per player
+    if mode == "daily":
         game = session.scalar(select(Game).where(Game.player_id == player.id, Game.mode == "daily", Game.day == today))
-        if game is None:
-            game = Game(player_id=player.id, mode="daily", day=today, word=WORDS[daily_index(today, TOTAL_WORDS)].word)
     else:
         game = session.scalar(
             select(Game).where(Game.player_id == player.id, Game.mode == "practice", Game.status == "in_progress")
         )
-        if game is None:
-            learned = list(session.scalars(select(LearnedWord.word).where(LearnedWord.player_id == player.id)))
-            index = practice_index(TOTAL_WORDS, daily_index(today, TOTAL_WORDS), learned, WORDS, random)
-            game = Game(player_id=player.id, mode="practice", day=None, word=WORDS[index].word)
-    session.add(game)
+    if game is None:
+        game = _new_game(session, player, mode, today)
+        session.add(game)
     if remember:
         player.last_mode = mode
     session.flush()
-    return view_of(game)
+    return _view(session, player, game, today)
+
+
+def _new_game(session: Session, player: Player, mode: str, today: int) -> Game:
+    if games_started_on(session, player.id, today) >= DAILY_LIMIT:
+        raise GameError("daily-limit", f"You've played your {DAILY_LIMIT} words today.")
+    cluster = cluster_for_day(today)
+    if cluster is None:
+        raise GameError("not-scheduled", "New words are coming.")
+    learned = _learned(session, player)
+    if mode == "daily":
+        word = cluster.daily.word if cluster.daily.word not in learned else None
+    else:
+        word = next_practice_word(cluster, learned)
+    if word is None:
+        raise GameError("no-new-words", "You've finished today's words.")
+    return Game(
+        player_id=player.id,
+        mode=mode,
+        day=today if mode == "daily" else None,
+        word=word,
+        started_day=today,
+        cluster_id=cluster.id,
+    )
 
 
 def _lock_game(session: Session, player: Player, game_id: uuid.UUID, today: int) -> Game:
@@ -145,8 +196,13 @@ def _lock_game(session: Session, player: Player, game_id: uuid.UUID, today: int)
     return game
 
 
-def submit_guess(session: Session, player: Player, game_id: uuid.UUID, raw_guess: object, today: int) -> GameOutcome:
-    """Checks one guess. When it ends the game, also settles XP, streak, learned words and badges."""
+def submit_guess(
+    session: Session, player: Player, game_id: uuid.UUID, raw_guess: object, today: int, now: datetime | None = None
+) -> GameOutcome:
+    """Checks one guess. When it ends the game, also settles XP, streak, learned words and badges.
+
+    `now` is the request's clock: it becomes the time the word was learned (the database clock when not given).
+    """
     game = _lock_game(session, player, game_id, today)
     if game.status == "won":
         raise GameError("bad-request", "The game was already won.")
@@ -163,9 +219,10 @@ def submit_guess(session: Session, player: Player, game_id: uuid.UUID, raw_guess
     result: FinishResult | None = None
     if won or len(game.guesses) >= MAX_GUESSES:
         game.status, game.won = ("won" if won else "lost"), won
-        result = _settle(session, player, game, today)
+        result = _settle(session, player, game, today, now)
     session.flush()
-    return GameOutcome(view_of(game), result)
+    limit = daily_limit_of(session, player, today) if result is not None else None
+    return GameOutcome(_view(session, player, game, today), result, limit)
 
 
 def buy_hint(session: Session, player: Player, game_id: uuid.UUID, today: int) -> GameView:
@@ -177,10 +234,10 @@ def buy_hint(session: Session, player: Player, game_id: uuid.UUID, today: int) -
         if index is not None:
             game.bought = [*bought, index]
             session.flush()
-    return view_of(game)
+    return _view(session, player, game, today)
 
 
-def _settle(session: Session, player: Player, game: Game, today: int) -> FinishResult:
+def _settle(session: Session, player: Player, game: Game, today: int, now: datetime | None) -> FinishResult:
     locked = lock_player(session, player.id)
     old = stats_of(session, locked)
     result = finish_game(
@@ -193,6 +250,6 @@ def _settle(session: Session, player: Player, game: Game, today: int) -> FinishR
         total=TOTAL_WORDS,
         hints=len(game.bought),
     )
-    apply_stats(session, locked, old, result.stats)
+    apply_stats(session, locked, old, result.stats, now)
     locked.intro_seen = True
     return result

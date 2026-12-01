@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Response
 from fastapi.responses import JSONResponse
 
 from app.api.deps import current_player
+from app.config import get_settings
 from app.domain.words import entry_for
 from app.services.speech import CLIPS, SpeechError, Synthesizer, get_synthesizer
 
@@ -23,6 +24,9 @@ def _error(code: str, message: str, status: int) -> JSONResponse:
 
 @router.get("/api/speech", dependencies=[Depends(current_player)])
 def speech(word: str | None = None, clip: str | None = None, synth: Synthesizer = Depends(get_synthesizer)):
+    # Switched off with AUDIO_ENABLED=false: refuse before anything can reach (or be billed by) the speech service.
+    if not get_settings().audio_enabled:
+        return _error("not-configured", "Speech is switched off.", 503)
     entry = entry_for(word or "")
     if entry is None or clip not in CLIPS:
         return _error("bad-request", "Unknown word or clip.", 400)

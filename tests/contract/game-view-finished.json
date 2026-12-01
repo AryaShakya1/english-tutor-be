@@ -39,13 +39,21 @@
     "synonyms": [
       "worth",
       "value"
-    ]
+    ],
+    "relation": {
+      "theme": "Skill and ability",
+      "type": null,
+      "note": null,
+      "dailyWord": "merit",
+      "learnedInCluster": [],
+      "remaining": 4
+    }
   },
   "result": {
     "stats": {
       "streak": 1,
       "best": 1,
-      "lastWinDay": 20597,
+      "lastPlayedDay": 20597,
       "played": 1,
       "wins": 1,
       "learned": [
@@ -72,6 +80,12 @@
         "desc": "Learn your first word"
       }
     ],
-    "levelUp": false
+    "levelUp": false,
+    "dailyLimit": {
+      "max": 5,
+      "used": 1,
+      "resetsAt": "2026-11-24T18:15:00Z",
+      "wordsLeftToday": 4
+    }
   }
 }

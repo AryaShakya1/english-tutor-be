@@ -74,13 +74,93 @@ def test_0003_adds_a_nullable_picture_and_keeps_every_existing_user(engine):  # 
 
 def test_downgrading_0003_drops_the_picture_and_nothing_else(engine):  # TC-S05
     cfg = alembic_config()
-    command.downgrade(cfg, "-1")
+    command.downgrade(cfg, "0002")
     try:
         assert picture_column(engine) is None
         assert tables(engine) == TABLES  # every table is still there
     finally:
         command.upgrade(cfg, "head")
     assert picture_column(engine) is not None
+
+
+def index_names(engine, table: str) -> set[str]:
+    return {i["name"] for i in inspect(engine).get_indexes(table)}
+
+
+def test_0004_backfills_learned_at_started_day_and_last_played_day_and_keeps_progress(engine):  # TC-C37
+    cfg = alembic_config()
+    user_id, player_id = uuid.uuid4(), uuid.uuid4()
+    won_game, open_game = uuid.uuid4(), uuid.uuid4()
+    started = datetime(2026, 11, 30, 18, 30, tzinfo=UTC)  # 00:15 on 1 December in Nepal, day number 20788
+    command.downgrade(cfg, "0003")
+    try:
+        assert {"learned_at"} & columns(engine, "learned_words") == set()  # the schema as it was before
+        assert "started_day" not in columns(engine, "games") and "last_win_day" in columns(engine, "players")
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'old@example.com')"), {"id": user_id})
+            conn.execute(
+                text("INSERT INTO players (id, user_id, streak, best, last_win_day) VALUES (:p, :u, 4, 7, 20000)"),
+                {"p": player_id, "u": user_id},
+            )
+            conn.execute(
+                text("INSERT INTO games (id, player_id, mode, day, word, status, won, created_at) VALUES (:g, :p, 'daily', 20788, 'merit', 'won', true, :t)"),
+                {"g": won_game, "p": player_id, "t": started},
+            )
+            conn.execute(
+                text("INSERT INTO games (id, player_id, mode, day, word, status, created_at) VALUES (:g, :p, 'daily', 20787, 'grant', 'in_progress', :t)"),
+                {"g": open_game, "p": player_id, "t": started - timedelta(days=1, hours=9)},
+            )
+            conn.execute(text("INSERT INTO learned_words (player_id, word) VALUES (:p, 'merit'), (:p, 'adapt')"), {"p": player_id})
+    finally:
+        command.upgrade(cfg, "head")  # the migration under test; also leaves the shared test database migrated
+    assert "last_win_day" not in columns(engine, "players") and "last_played_day" in columns(engine, "players")
+    assert {"learned_at"} <= columns(engine, "learned_words") and {"started_day", "cluster_id"} <= columns(engine, "games")
+    assert "ix_games_player_started_day" in index_names(engine, "games")
+    with engine.connect() as conn:
+        learned = dict(conn.execute(text("SELECT word, learned_at FROM learned_words WHERE player_id = :p"), {"p": player_id}).all())
+        assert learned["merit"] == started  # from the player's finished game for that word
+        assert abs((learned["adapt"] - datetime.now(UTC)).total_seconds()) < 120  # no game: the time of the migration
+        days = dict(conn.execute(text("SELECT id, started_day FROM games WHERE player_id = :p"), {"p": player_id}).all())
+        assert days[won_game] == 20788  # 18:30 UTC is already the next day in Nepal
+        assert days[open_game] == 20786  # 09:30 UTC on 29 November is 15:15 in Nepal: still the 29th
+        assert conn.execute(text("SELECT cluster_id FROM games WHERE id = :g"), {"g": won_game}).scalar() is None
+        row = conn.execute(text("SELECT streak, best, last_played_day FROM players WHERE id = :p"), {"p": player_id}).one()
+        assert tuple(row) == (4, 7, 20000)  # the streak and best streak are kept; last_win_day became last_played_day
+        nullable = {c["name"]: c["nullable"] for c in inspect(engine).get_columns("learned_words")}
+        assert nullable["learned_at"] is False
+        assert {c["name"]: c["nullable"] for c in inspect(engine).get_columns("games")}["started_day"] is False
+
+
+def test_new_rows_get_a_learned_at_and_a_started_day_by_default(session):  # TC-C37
+    p = new_player(session)
+    session.add(LearnedWord(player_id=p.id, word="merit"))
+    g = Game(player_id=p.id, mode="practice", word="grant")
+    session.add(g)
+    session.commit()
+    session.refresh(g)
+    learned = session.query(LearnedWord).filter_by(player_id=p.id).one()
+    assert learned.learned_at is not None
+    nepal_today = int((datetime.now(UTC) + timedelta(hours=5, minutes=45)).timestamp() // 86400)
+    assert g.started_day in (nepal_today, nepal_today - 1)  # equal unless midnight passed between the two reads
+
+
+def test_downgrading_0004_restores_last_win_day_and_drops_the_new_columns(engine):  # TC-C37
+    cfg = alembic_config()
+    user_id, player_id = uuid.uuid4(), uuid.uuid4()
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'down@example.com')"), {"id": user_id})
+        conn.execute(text("INSERT INTO players (id, user_id, streak, best, last_played_day) VALUES (:p, :u, 3, 3, 77)"), {"p": player_id, "u": user_id})
+    command.downgrade(cfg, "0003")
+    try:
+        assert "last_win_day" in columns(engine, "players") and "last_played_day" not in columns(engine, "players")
+        assert "learned_at" not in columns(engine, "learned_words")
+        assert not {"started_day", "cluster_id"} & columns(engine, "games")
+        assert "ix_games_player_started_day" not in index_names(engine, "games")
+        with engine.connect() as conn:
+            assert tuple(conn.execute(text("SELECT streak, best, last_win_day FROM players WHERE id = :p"), {"p": player_id}).one()) == (3, 3, 77)
+    finally:
+        command.upgrade(cfg, "head")
+    assert "last_played_day" in columns(engine, "players")
 
 
 def test_0002_clears_anonymous_players_and_adds_the_auth_tables(engine):  # TC-A53
@@ -139,7 +219,7 @@ def test_new_player_has_zeroed_stats(session):
     session.commit()
     session.refresh(p)
     assert (p.xp, p.streak, p.best, p.played, p.wins, p.intro_seen) == (0, 0, 0, 0, 0, False)
-    assert p.last_win_day is None and p.last_mode is None and p.created_at is not None
+    assert p.last_played_day is None and p.last_mode is None and p.created_at is not None
 
 
 def test_learned_words_and_badges_are_unique_per_player_and_keep_order(session):

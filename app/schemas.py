@@ -1,9 +1,9 @@
 """Wire shapes. JSON is camelCase, like the frontend's existing types; Python stays snake_case."""
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 
@@ -47,6 +47,40 @@ class EntryOut(Wire):
     synonyms: list[str]
 
 
+class RelationOut(Wire):
+    theme: str
+    type: str | None  # how this word relates to the daily word; null for the daily word itself
+    note: str | None  # one line about that link; null until the daily word is learned
+    daily_word: str | None  # null until the daily word is learned
+    learned_in_cluster: list[str]  # the related words already learned
+    remaining: int  # how many related words are still to learn: a count, never the words
+
+
+class FinishedEntryOut(EntryOut):
+    relation: RelationOut | None = None
+
+
+class DailyLimitOut(Wire):
+    max: int
+    used: int
+    resets_at: datetime
+    words_left_today: int
+
+
+class LearnedWordOut(EntryOut):
+    learned_at: datetime
+    relation: RelationOut | None = None
+
+
+class LearnedOut(Wire):
+    range: str
+    from_date: date | None = Field(alias="from")  # the first Nepal date of the range; null for "all"
+    to_date: date = Field(alias="to")
+    count: int
+    streak: int
+    words: list[LearnedWordOut]
+
+
 class ClueOut(Wire):
     pos: str
     meaning: str
@@ -74,7 +108,7 @@ class LevelOut(Wire):
 class StatsOut(Wire):
     streak: int
     best: int
-    last_win_day: int | None
+    last_played_day: int | None
     played: int
     wins: int
     learned: list[str]
@@ -89,6 +123,7 @@ class FinishResultOut(Wire):
     hint_cost: int
     unlocked: list[BadgeOut]
     level_up: bool
+    daily_limit: DailyLimitOut
 
 
 class GameViewOut(Wire):
@@ -102,7 +137,7 @@ class GameViewOut(Wire):
     can_buy_hint: bool
     done: bool
     won: bool
-    entry: EntryOut | None
+    entry: FinishedEntryOut | None
 
 
 class GuessOut(GameViewOut):
@@ -137,3 +172,4 @@ class MeOut(Wire):
     intro_seen: bool
     has_saved_practice: bool
     resume_mode: str
+    daily_limit: DailyLimitOut

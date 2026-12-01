@@ -26,7 +26,7 @@ def test_every_clip_is_written_for_every_word(tmp_path):
     fake = Fake()
     assert run([], tmp_path, fake, sleep=quiet, log=quiet) == 0
     files = {p.name for p in tmp_path.iterdir()}
-    assert files == {clip_file(w.word, c) for w in WORDS for c in CLIPS} and len(files) == 51 * 3
+    assert files == {clip_file(w.word, c) for w in WORDS for c in CLIPS} and len(files) == len(WORDS) * 3
     adapt = next(w for w in WORDS if w.word == "adapt")
     assert (tmp_path / "adapt-word.mp3").read_bytes() == b"word:adapt"
     assert (tmp_path / "adapt-slow.mp3").read_bytes() == b"slow:adapt"

@@ -5,6 +5,7 @@ import pytest
 from app.config import Settings
 from app.domain.words import WORDS
 from app.services.speech import ElevenLabsSynthesizer, SpeechError, get_synthesizer
+from tests.conftest import sign_in_new_user
 
 VIVID = next(w for w in WORDS if w.word == "vivid")
 
@@ -83,3 +84,29 @@ def test_upstream_failure_is_502_and_the_next_request_retries(client, use, caplo
     assert "nope" not in first.text
     second = client.get("/api/speech", params={"word": "adapt", "clip": "word"})
     assert second.status_code == 200 and second.content == b"mp3"
+
+
+# ---------------------------------------------------------------- the audio switch (TC-F05, TC-F06)
+
+
+def test_the_route_refuses_while_audio_is_switched_off_and_never_reaches_the_speech_service(client, use, settings_env):  # TC-F05
+    fake = use(FakeSynth())
+    settings_env(audio_enabled=False)
+    for clip in ("word", "example"):
+        res = client.get("/api/speech", params={"word": "adapt", "clip": clip})
+        assert res.status_code == 503
+        assert res.json() == {"error": "not-configured", "message": "Speech is switched off."}
+    assert fake.calls == []  # nothing was synthesised, so nothing was spent
+
+
+def test_switched_off_still_asks_for_a_session_first_and_switched_on_works_as_before(client, use, settings_env):  # TC-F06
+    fake = use(FakeSynth())
+    settings_env(audio_enabled=False)
+    del client.headers["Cookie"]
+    res = client.get("/api/speech", params={"word": "adapt", "clip": "word"})
+    assert res.status_code == 401 and res.json()["error"] == "unauthorized"  # signed out: 401, not 503
+    settings_env(audio_enabled=True)
+    client.headers.update(sign_in_new_user().headers)
+    ok = client.get("/api/speech", params={"word": "adapt", "clip": "word"})
+    assert ok.status_code == 200 and ok.content == b"\x01\x02\x03"
+    assert fake.calls == [("adapt", "word")]

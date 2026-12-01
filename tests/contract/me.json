@@ -8,11 +8,11 @@
   },
   "today": 20597,
   "nextDailyAt": "2026-11-24T18:15:00Z",
-  "total": 51,
+  "total": 55,
   "stats": {
     "streak": 1,
     "best": 1,
-    "lastWinDay": 20597,
+    "lastPlayedDay": 20597,
     "played": 1,
     "wins": 1,
     "learned": [
@@ -40,5 +40,11 @@
   "lastMode": "daily",
   "introSeen": true,
   "hasSavedPractice": false,
-  "resumeMode": "daily"
+  "resumeMode": "daily",
+  "dailyLimit": {
+    "max": 5,
+    "used": 1,
+    "resetsAt": "2026-11-24T18:15:00Z",
+    "wordsLeftToday": 4
+  }
 }

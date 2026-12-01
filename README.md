@@ -35,6 +35,7 @@ serves plain HTTP on port 8000 and has to sit behind HTTPS, because the session 
 | `ACCESS_TOKEN_TTL_SECONDS` | no | Default `900`. |
 | `REFRESH_TOKEN_TTL_DAYS` | no | Default `30`. |
 | `ELEVENLABS_API_KEY` | no | Only for the speech fallback when a clip is missing from the frontend's `public/audio`. Empty: those words just have no audio. |
+| `AUDIO_ENABLED` | no | The audio switch. `false` (also `0`, `no`, `off`, any case) makes `GET /api/speech` answer 503 and ElevenLabs is never called. Unset or blank means on. `.env.example` ships it as `false`, which is not the default: delete the line or set `true` to turn audio on. The frontend has its own switch. |
 
 Rollout, in this order:
 
@@ -48,8 +49,7 @@ Rollout, in this order:
 3. **Release the frontend** (see `english-tutor/README.md`), with `BACKEND_URL` pointing at this service.
 
 The browser never calls this service directly: the frontend's Next.js server forwards `/api/*` to it. Expose port 8000 to
-the frontend only. There is no separate health endpoint; `GET /api/me` answers 401 when the service is up and nobody is
-signed in.
+the frontend only. Health check: `GET /api/health` (no session needed).
 
 ## Test it
 

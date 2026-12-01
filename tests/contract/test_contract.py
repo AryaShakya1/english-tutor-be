@@ -5,10 +5,12 @@ backend are checked against them. If the API changes shape, this test fails firs
 here, then copy them to the frontend.
 """
 import json
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app.services.google_identity import GoogleClaims, get_id_token_verifier
-from tests.api.conftest import DAILY_WORD, PASSWORD, guess, login, me, post, signup, start, wrong_words
+from app.domain.words import WORDS, cluster_for_day
+from tests.api.conftest import DAILY_WORD, PASSWORD, TODAY, guess, login, me, post, signup, start, wrong_words
 from tests.conftest import sign_in_new_user
 
 FIXTURES = Path(__file__).parent
@@ -73,6 +75,47 @@ def test_me(client):  # TC-A41
     gid = start(client, who.headers).json()["gameId"]
     assert guess(client, who.headers, gid, DAILY_WORD).json()["won"] is True
     assert_same_shape(me(client, who.headers).json(), fixture("me.json"))
+
+
+def test_learned_list(client, headers):  # TC-C38
+    # a related word learned after the daily word, so the list holds both forms of the relation block
+    gid = start(client, headers).json()["gameId"]
+    assert guess(client, headers, gid, DAILY_WORD).json()["won"] is True
+    practice = start(client, headers, "practice").json()
+    related = cluster_for_day(TODAY).related[0].entry.word
+    assert guess(client, headers, practice["gameId"], related).json()["won"] is True
+    body = client.get("/api/learned?range=week", headers=headers).json()
+    assert body["count"] == 2
+    assert_same_shape(body, fixture("learned.json"))
+
+
+def test_the_new_error_bodies_are_409(client, headers, clock):  # TC-C38
+    for mode in ["daily", "practice", "practice", "practice", "practice"]:
+        game = start(client, headers, mode).json()
+        answer = next(w.word for w in WORDS if w.meaning == game["clue"]["meaning"])
+        guess(client, headers, game["gameId"], answer)
+    limit = start(client, headers, "practice")
+    assert limit.status_code == 409
+    assert_same_shape(limit.json(), fixture("error-daily-limit.json"))
+    assert limit.json()["error"] == fixture("error-daily-limit.json")["error"]
+    clock.set(datetime(2026, 11, 1, 6, 0, tzinfo=UTC))  # before the first cluster
+    nothing = start(client, headers, "daily")
+    assert nothing.status_code == 409
+    assert_same_shape(nothing.json(), fixture("error-not-scheduled.json"))
+    assert nothing.json()["error"] == fixture("error-not-scheduled.json")["error"]
+
+
+def test_no_new_words_body(client, signed_in, engine):  # TC-C38
+    # a player who already learned every related word (progress from before this change): practice has nothing left
+    from sqlalchemy import text
+
+    with engine.begin() as conn:
+        for r in cluster_for_day(TODAY).related:
+            conn.execute(text("INSERT INTO learned_words (player_id, word) VALUES (:p, :w)"), {"p": signed_in.player_id, "w": r.entry.word})
+    res = start(client, signed_in.headers, "practice")
+    assert res.status_code == 409
+    assert_same_shape(res.json(), fixture("error-no-new-words.json"))
+    assert res.json()["error"] == "no-new-words"
 
 
 def test_error_bodies(client, headers):

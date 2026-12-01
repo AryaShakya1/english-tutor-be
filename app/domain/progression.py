@@ -9,7 +9,7 @@ from app.domain.rules import HINT_AFTER, HINT_COST, MAX_GUESSES, Mode
 class Stats:
     streak: int = 0
     best: int = 0
-    last_win_day: int | None = None
+    last_played_day: int | None = None  # the Nepal day of the last finished word, win or loss
     played: int = 0
     wins: int = 0
     learned: tuple[str, ...] = ()
@@ -51,24 +51,33 @@ class FinishResult:
     level_up: bool = False
 
 
-def record_daily(stats: Stats | None, *, day: int, won: bool, word: str) -> Stats:
-    """Streak and learned-word bookkeeping after a finished daily game."""
+def record_finish(stats: Stats | None, *, day: int, won: bool, word: str, mode: Mode = "daily") -> Stats:
+    """Streak and learned-word bookkeeping after a finished word of any kind, on Nepal day `day`.
+
+    The first finished word of a day adds 1 to the streak if the day before also had one, and otherwise starts it at 1.
+    More words the same day change nothing, and a loss never resets the streak. Played and wins still count daily games
+    only.
+    """
     s = stats or Stats()
-    played = s.played + 1
-    if won:
-        streak = s.streak + 1 if s.last_win_day == day - 1 else 1
-        s = replace(s, wins=s.wins + 1, streak=streak, last_win_day=day, best=max(s.best, streak))
+    last = s.last_played_day
+    if last is not None and day <= last:
+        streak = s.streak  # today is already counted
+    elif last == day - 1:
+        streak = s.streak + 1
     else:
-        s = replace(s, streak=0)
+        streak = 1
+    s = replace(s, streak=streak, best=max(s.best, streak), last_played_day=max(day, last or day))
+    if mode == "daily":
+        s = replace(s, played=s.played + 1, wins=s.wins + (1 if won else 0))
     learned = s.learned if word in s.learned else (*s.learned, word)
-    return replace(s, played=played, learned=learned)
+    return replace(s, learned=learned)
 
 
 def live_streak(stats: Stats | None, today: int) -> int:
-    """A streak is only alive if the last win was today or yesterday."""
-    if stats is None or stats.last_win_day is None:
+    """A streak is only alive if a word was finished today or yesterday."""
+    if stats is None or stats.last_played_day is None:
         return 0
-    return stats.streak if today - stats.last_win_day <= 1 else 0
+    return stats.streak if today - stats.last_played_day <= 1 else 0
 
 
 LEVELS: tuple[tuple[int, str], ...] = (
@@ -137,13 +146,8 @@ def finish_game(
     total: int,
     hints: int = 0,
 ) -> FinishResult:
-    """Everything that changes when a game ends: streak (daily only), learned words, XP, new badges, level-up."""
-    if mode == "daily":
-        nxt = record_daily(stats, day=day, won=won, word=word)
-    else:
-        nxt = stats or Stats()
-        if word not in nxt.learned:
-            nxt = replace(nxt, learned=(*nxt.learned, word))
+    """Everything that changes when a game ends: streak, learned words, XP, new badges, level-up."""
+    nxt = record_finish(stats, day=day, won=won, word=word, mode=mode)
     before = level_for(nxt.xp)
     gained = xp_for(mode=mode, won=won, tries=tries, streak=nxt.streak, hints=hints)
     hint_cost = xp_for(mode=mode, won=won, tries=tries, streak=nxt.streak) - gained

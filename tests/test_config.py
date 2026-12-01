@@ -24,3 +24,35 @@ def test_auth_settings_have_the_documented_defaults(monkeypatch):
     assert s.jwt_secret == "" and s.google_client_id == ""
     assert s.access_token_ttl_seconds == 900 and s.refresh_token_ttl_days == 30
     assert s.cookie_secure is True
+
+
+# ---------------------------------------------------------------- the audio switch (TC-F04, TC-F08)
+
+
+@pytest.mark.parametrize("value", ["false", "False", "0", "no", "OFF"])
+def test_audio_is_off_for_the_off_values(settings_env, value):  # TC-F04
+    settings_env(audio_enabled=value)
+    from app.config import get_settings
+
+    assert get_settings().audio_enabled is False
+
+
+@pytest.mark.parametrize("value", ["true", "True", "1", "yes", "on", "", "   "])  # a blank line is the same as no line
+def test_audio_is_on_for_the_on_values(settings_env, value):  # TC-F04
+    settings_env(audio_enabled=value)
+    from app.config import get_settings
+
+    assert get_settings().audio_enabled is True
+
+
+def test_audio_is_on_when_the_variable_is_unset(monkeypatch):  # TC-F04
+    monkeypatch.delenv("AUDIO_ENABLED", raising=False)
+    assert Settings(_env_file=None).audio_enabled is True
+
+
+def test_the_example_env_file_ships_with_audio_off_and_says_what_it_does():  # TC-F08
+    from pathlib import Path
+
+    lines = (Path(__file__).resolve().parent.parent / ".env.example").read_text(encoding="utf-8").splitlines()
+    i = lines.index("AUDIO_ENABLED=false")
+    assert lines[i - 1].startswith("#") and any("ElevenLabs is never called" in line for line in lines[max(0, i - 6) : i])
