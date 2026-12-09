@@ -101,8 +101,21 @@ def _start_session(
             user_agent=(user_agent or None) and user_agent[:255],
         )
     )
+    _sync_account(user, now)
     session.flush()
     return AuthResult(user, user.player, tokens.issue_access_token(user.id, now), raw)
+
+
+def _sync_account(user: User, now: datetime) -> None:
+    """Whenever a session starts or renews: remember when, and make the role match SUPER_ADMIN_EMAILS."""
+    user.last_login_at = now
+    listed = user.email.lower() in get_settings().super_admin_set
+    # Only a VERIFIED address can be promoted: a password sign-up is never verified, so anyone could otherwise register
+    # a listed address before its owner does. Google sign-in (which proves the address) verifies it. Demotion needs no flag.
+    if listed and user.email_verified and user.role != "super_admin":
+        user.role = "super_admin"
+    elif not listed and user.role == "super_admin":
+        user.role = "user"
 
 
 def _revoke_family(session: Session, family_id: uuid.UUID, now: datetime) -> None:

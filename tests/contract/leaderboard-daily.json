@@ -1,0 +1,109 @@
+{
+  "range": "daily",
+  "teamId": "3f1d6c0e-8a52-4d7b-9c1e-5a2b7d9e4f10",
+  "teamName": "Study Group",
+  "from": "2026-12-02",
+  "to": "2026-12-02",
+  "entries": [
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "name": "Ann",
+      "isYou": false,
+      "isCreator": false,
+      "rank": 1,
+      "status": "finished",
+      "won": true,
+      "guesses": 2,
+      "finishedAt": "2026-12-02T06:05:00Z",
+      "daysSolved": null,
+      "daysPlayed": null,
+      "totalGuesses": null,
+      "lastSolvedAt": null,
+      "picture": "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c",
+      "marks": [
+        [
+          "miss",
+          "near",
+          "miss",
+          "miss",
+          "miss"
+        ],
+        [
+          "hit",
+          "hit",
+          "hit",
+          "hit",
+          "hit"
+        ]
+      ],
+      "dayResults": null
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "name": "Ann",
+      "isYou": false,
+      "isCreator": false,
+      "rank": null,
+      "status": "playing",
+      "won": null,
+      "guesses": null,
+      "finishedAt": null,
+      "daysSolved": null,
+      "daysPlayed": null,
+      "totalGuesses": null,
+      "lastSolvedAt": null,
+      "picture": null,
+      "marks": null,
+      "dayResults": null
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "name": "Ann",
+      "isYou": false,
+      "isCreator": false,
+      "rank": 1,
+      "status": "finished",
+      "won": true,
+      "guesses": 2,
+      "finishedAt": "2026-12-02T06:05:00Z",
+      "daysSolved": null,
+      "daysPlayed": null,
+      "totalGuesses": null,
+      "lastSolvedAt": null,
+      "picture": null,
+      "marks": [
+        [
+          "miss",
+          "near",
+          "miss",
+          "miss",
+          "miss"
+        ],
+        [
+          "hit",
+          "hit",
+          "hit",
+          "hit",
+          "hit"
+        ]
+      ],
+      "dayResults": null
+    }
+  ],
+  "summary": {
+    "members": 3,
+    "played": 1,
+    "solved": 1,
+    "averageGuesses": 2.0,
+    "distribution": [
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "days": null
+  }
+}

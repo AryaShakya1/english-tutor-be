@@ -15,7 +15,8 @@ from tests.conftest import alembic_config
 
 GAME_TABLES = {"players", "learned_words", "player_badges", "games"}
 AUTH_TABLES = {"users", "auth_identities", "refresh_tokens", "auth_attempts"}
-TABLES = GAME_TABLES | AUTH_TABLES
+TEAM_TABLES = {"teams", "team_members", "team_invites"}
+TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES
 
 
 def tables(engine) -> set[str]:
@@ -49,6 +50,30 @@ def test_downgrading_0002_removes_the_auth_tables_and_player_user_id(engine):  #
     assert tables(engine) == TABLES and "user_id" in columns(engine, "players")
 
 
+def test_0005_adds_teams_and_keeps_every_existing_user_and_game(engine):  # TC-A04
+    cfg = alembic_config()
+    user_id, player_id = uuid.uuid4(), uuid.uuid4()
+    command.downgrade(cfg, "0004")
+    try:
+        assert tables(engine) == TABLES - TEAM_TABLES
+        assert not {"last_login_at", "solo_chosen"} & columns(engine, "users") and "finished_at" not in columns(engine, "games")
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'old@example.com')"), {"id": user_id})
+            conn.execute(text("INSERT INTO players (id, user_id) VALUES (:p, :u)"), {"p": player_id, "u": user_id})
+            conn.execute(
+                text("INSERT INTO games (id, player_id, mode, day, word, status, won) VALUES (:g, :p, 'daily', 20000, 'merit', 'won', true)"),
+                {"g": uuid.uuid4(), "p": player_id},
+            )
+    finally:
+        command.upgrade(cfg, "head")
+    assert tables(engine) == TABLES
+    with engine.connect() as conn:
+        row = conn.execute(text("SELECT last_login_at, solo_chosen, role FROM users")).one()
+        assert (row.last_login_at, row.solo_chosen, row.role) == (None, False, "user")
+        assert conn.execute(text("SELECT finished_at FROM games")).scalar() is None  # old games are not backfilled
+        assert conn.execute(text("SELECT count(*) FROM games")).scalar() == 1
+
+
 def picture_column(engine):
     return next((c for c in inspect(engine).get_columns("users") if c["name"] == "picture"), None)
 
@@ -77,7 +102,7 @@ def test_downgrading_0003_drops_the_picture_and_nothing_else(engine):  # TC-S05
     command.downgrade(cfg, "0002")
     try:
         assert picture_column(engine) is None
-        assert tables(engine) == TABLES  # every table is still there
+        assert tables(engine) == TABLES - TEAM_TABLES  # every table from before teams is still there
     finally:
         command.upgrade(cfg, "head")
     assert picture_column(engine) is not None

@@ -40,7 +40,7 @@ def test_signup_makes_the_user_player_and_session(client, engine):  # TC-A01
     assert res.status_code == 200
     body = res.json()
     assert set(body) == {"user"}  # no token of any kind in the body
-    assert set(body["user"]) == {"id", "email", "name", "provider", "picture"}
+    assert set(body["user"]) == {"id", "email", "name", "provider", "picture", "role"}
     assert body["user"]["picture"] is None  # a password user has no picture  (TC-S10)
     assert (body["user"]["email"], body["user"]["name"], body["user"]["provider"]) == ("asha@example.com", "Asha", "password")
     assert set(set_cookies(res)) == {"access_token", "refresh_token"}
