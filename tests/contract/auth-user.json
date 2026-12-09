@@ -4,6 +4,7 @@
     "email": "asha@example.com",
     "name": "Asha",
     "provider": "google",
-    "picture": "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c"
+    "picture": "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c",
+    "role": "user"
   }
 }

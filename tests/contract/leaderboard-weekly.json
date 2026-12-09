@@ -1,0 +1,131 @@
+{
+  "range": "weekly",
+  "teamId": "3f1d6c0e-8a52-4d7b-9c1e-5a2b7d9e4f10",
+  "teamName": "Study Group",
+  "from": "2026-11-30",
+  "to": "2026-12-06",
+  "entries": [
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "name": "Ann",
+      "isYou": false,
+      "isCreator": false,
+      "rank": 1,
+      "status": null,
+      "won": null,
+      "guesses": null,
+      "finishedAt": null,
+      "daysSolved": 1,
+      "daysPlayed": 1,
+      "totalGuesses": 3,
+      "lastSolvedAt": "2026-12-02T06:05:00Z",
+      "picture": "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c",
+      "marks": null,
+      "dayResults": [
+        null,
+        null,
+        "won",
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "name": "Ann",
+      "isYou": false,
+      "isCreator": false,
+      "rank": null,
+      "status": null,
+      "won": null,
+      "guesses": null,
+      "finishedAt": null,
+      "daysSolved": 0,
+      "daysPlayed": 0,
+      "totalGuesses": 0,
+      "lastSolvedAt": null,
+      "picture": null,
+      "marks": null,
+      "dayResults": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ]
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "name": "Ann",
+      "isYou": false,
+      "isCreator": false,
+      "rank": 1,
+      "status": null,
+      "won": null,
+      "guesses": null,
+      "finishedAt": null,
+      "daysSolved": 1,
+      "daysPlayed": 1,
+      "totalGuesses": 3,
+      "lastSolvedAt": "2026-12-02T06:05:00Z",
+      "picture": null,
+      "marks": null,
+      "dayResults": [
+        null,
+        null,
+        "won",
+        null,
+        null,
+        null,
+        null
+      ]
+    }
+  ],
+  "summary": {
+    "members": 3,
+    "played": 1,
+    "solved": 1,
+    "averageGuesses": null,
+    "distribution": null,
+    "days": [
+      {
+        "date": "2026-11-30",
+        "solved": 0,
+        "played": 0
+      },
+      {
+        "date": "2026-11-30",
+        "solved": 0,
+        "played": 0
+      },
+      {
+        "date": "2026-11-30",
+        "solved": 0,
+        "played": 0
+      },
+      {
+        "date": "2026-11-30",
+        "solved": 0,
+        "played": 0
+      },
+      {
+        "date": "2026-11-30",
+        "solved": 0,
+        "played": 0
+      },
+      {
+        "date": "2026-11-30",
+        "solved": 0,
+        "played": 0
+      },
+      {
+        "date": "2026-11-30",
+        "solved": 0,
+        "played": 0
+      }
+    ]
+  }
+}

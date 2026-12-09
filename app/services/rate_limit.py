@@ -24,6 +24,8 @@ class Rule:
 LOGIN_FAILURES_PER_EMAIL = Rule("login-email", 5, timedelta(minutes=15))
 ATTEMPTS_PER_IP = Rule("auth-ip", 20, timedelta(minutes=15))
 SIGNUPS_PER_IP = Rule("signup-ip", 10, timedelta(hours=1))
+JOINS_PER_USER = Rule("join-user", 10, timedelta(minutes=15))
+JOINS_PER_IP = Rule("join-ip", 30, timedelta(minutes=15))
 
 
 def _window_start(rule: Rule, now: datetime) -> datetime:

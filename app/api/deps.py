@@ -55,6 +55,14 @@ def current_user(
     return user
 
 
+def require_super_admin(user: User = Depends(current_user)) -> User:
+    """Only a super admin. The role is read from the database on every request, never from the token, so taking
+    someone off SUPER_ADMIN_EMAILS (and their next session renewal) ends their access without waiting for a token to expire."""
+    if user.role != "super_admin":
+        raise GameError("forbidden", "You do not have access to this page.")
+    return user
+
+
 def current_player(user: User = Depends(current_user)) -> Player:
     """The player (progress) of the signed-in user. Every game, word and stats route depends on this."""
     if user.player is None:

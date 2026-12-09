@@ -44,7 +44,7 @@ def test_a_first_google_sign_in_makes_a_verified_account_without_a_password(clie
     use_verifier(client, GITA)
     res = google(client)
     assert res.status_code == 200
-    assert res.json() == {"user": {"id": scalar(engine, "SELECT id::text FROM users"), "email": "gita@example.com", "name": "Gita", "provider": "google", "picture": PHOTO}}
+    assert res.json() == {"user": {"id": scalar(engine, "SELECT id::text FROM users"), "email": "gita@example.com", "name": "Gita", "provider": "google", "picture": PHOTO, "role": "user"}}
     assert set(set_cookies(res)) == {"access_token", "refresh_token"}
     row = scalar(engine, "SELECT (email_verified, password_hash IS NULL)::text FROM users")
     assert row == "(t,t)"  # verified, and no password

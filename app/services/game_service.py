@@ -9,7 +9,7 @@ word, a practice word is its next unlearned related word. A player can start at 
 """
 import uuid
 from dataclasses import dataclass, fields
-from datetime import datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
@@ -219,6 +219,7 @@ def submit_guess(
     result: FinishResult | None = None
     if won or len(game.guesses) >= MAX_GUESSES:
         game.status, game.won = ("won" if won else "lost"), won
+        game.finished_at = now or datetime.now(UTC)
         result = _settle(session, player, game, today, now)
     session.flush()
     limit = daily_limit_of(session, player, today) if result is not None else None

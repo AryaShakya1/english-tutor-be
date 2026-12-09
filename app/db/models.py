@@ -36,6 +36,8 @@ class User(Base):
     picture: Mapped[str | None] = mapped_column(String(2048), nullable=True)  # a Google profile picture's https link
     role: Mapped[str] = mapped_column(String(16), default="user", server_default="user")
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last session start or renewal
+    solo_chosen: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))  # picked "play solo" on the chooser
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     player: Mapped["Player"] = relationship(back_populates="user", uselist=False, passive_deletes=True)
@@ -155,6 +157,7 @@ class Game(Base):
     status: Mapped[str] = mapped_column(String(16), default="in_progress", server_default="in_progress")
     won: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # null until won/lost, and for old games
 
     __table_args__ = (
         CheckConstraint("mode IN ('daily', 'practice')", name="ck_games_mode"),
@@ -173,3 +176,51 @@ class Game(Base):
             postgresql_where=text("mode = 'practice' AND status = 'in_progress'"),
         ),
     )
+
+
+class Team(Base):
+    """A group of up to 12 players. `name_key` is the trimmed, case-folded name: the app-wide uniqueness check."""
+
+    __tablename__ = "teams"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    name: Mapped[str] = mapped_column(String(40))
+    name_key: Mapped[str] = mapped_column(String(160), unique=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    members: Mapped[list["TeamMember"]] = relationship(cascade="all, delete-orphan", passive_deletes=True)
+
+
+class TeamMember(Base):
+    __tablename__ = "team_members"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    team_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"), index=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    role: Mapped[str] = mapped_column(String(16), default="member", server_default="member")  # creator | member
+    is_default: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
+    joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("team_id", "user_id", name="uq_team_members_team_user"),
+        CheckConstraint("role IN ('creator', 'member')", name="ck_team_members_role"),
+        # A user has at most one default team.
+        Index("uq_team_members_one_default", "user_id", unique=True, postgresql_where=text("is_default")),
+    )
+
+
+class TeamInvite(Base):
+    """A single-use join code. Only the SHA-256 of the code is stored."""
+
+    __tablename__ = "team_invites"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    team_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"), index=True)
+    created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    used_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

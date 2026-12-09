@@ -13,6 +13,7 @@ from app.domain.clock import next_daily_at, npt_day_number
 from app.domain.progression import BADGES, Badge, Level, Stats, level_for, live_streak
 from app.domain.rules import DAILY_LIMIT, Mode
 from app.domain.words import TOTAL_WORDS, cluster_for_day
+from app.services import team_service
 
 
 def create_player_for_user(session: Session, user: User) -> Player:
@@ -97,6 +98,9 @@ class Me:
     has_saved_practice: bool
     resume_mode: Mode  # which game the app should open on load
     daily_limit: DailyLimit
+    teams: list  # TeamSummary, default first
+    default_team_id: uuid.UUID | None
+    solo_chosen: bool
 
 
 def me_view(session: Session, player: Player, now: datetime) -> Me:
@@ -114,6 +118,7 @@ def me_view(session: Session, player: Player, now: datetime) -> Me:
     # the player last chose.
     resume: Mode = "practice" if (player.last_mode == "practice" and daily_done and has_practice) else "daily"
     live = replace(stats, streak=live_streak(stats, today))
+    teams = team_service.teams_of(session, player.user)
     return Me(
         user=player.user,
         today=today,
@@ -127,4 +132,7 @@ def me_view(session: Session, player: Player, now: datetime) -> Me:
         has_saved_practice=bool(has_practice),
         resume_mode=resume,
         daily_limit=daily_limit_of(session, player, today, set(stats.learned)),
+        teams=teams,
+        default_team_id=next((t.id for t in teams if t.is_default), None),
+        solo_chosen=player.user.solo_chosen,
     )

@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     # Run uvicorn with --no-proxy-headers (the Dockerfile does): by default it rewrites the socket address from the
     # header whenever the peer is 127.0.0.1, which would make even 0 caller-controlled on a single host.
     trusted_proxy_hops: int = 0
+    # Comma-separated emails that are super admins. The only way to become one: the role is synced when a session
+    # starts or renews (listed -> super_admin, no longer listed -> user).
+    super_admin_emails: str = ""
+
+    @property
+    def super_admin_set(self) -> frozenset[str]:
+        return frozenset(e.strip().lower() for e in self.super_admin_emails.split(",") if e.strip())
 
     @field_validator("audio_enabled", mode="before")
     @classmethod

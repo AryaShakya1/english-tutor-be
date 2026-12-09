@@ -74,6 +74,7 @@ def test_me(client):  # TC-A41
     # me.json is a player who has won a game (a win day, a learned word, a badge), so play one first.
     gid = start(client, who.headers).json()["gameId"]
     assert guess(client, who.headers, gid, DAILY_WORD).json()["won"] is True
+    client.post("/api/teams", json={"name": "Study Group"}, headers=who.headers)  # so the team fields have values
     assert_same_shape(me(client, who.headers).json(), fixture("me.json"))
 
 
@@ -161,3 +162,56 @@ def test_account_error_bodies(client, make_client, settings_env):
         limited = login(client, password="wrong password", ip=f"10.0.0.{i}")
     assert limited.status_code == 429
     assert_same_shape(limited.json(), fixture("error-rate-limited.json"))
+
+
+# ---------------------------------------------------------------- teams and the admin dashboard
+
+
+def test_team_invite_and_board_shapes(client):
+    from tests.api.test_boards import board, play, team_of
+
+    owner = sign_in_new_user(name="Owner", picture="https://lh3.googleusercontent.com/a/ACg8ocK=s96-c")
+    team_id, (ann, bob) = team_of(client, owner, "Ann", "Bob")
+    play(client, owner)  # the viewer has finished, so the grids of others are sent
+    play(client, ann, wrong=1)
+    start(client, bob.headers)  # started, not finished: "playing"
+    made = client.post(f"/api/teams/{team_id}/invites", headers=owner.headers)
+    assert_same_shape(made.json(), fixture("invite.json"))
+    joined = client.post("/api/teams/join", json={"code": made.json()["code"]}, headers=sign_in_new_user().headers)
+    assert_same_shape(joined.json(), fixture("team.json"))
+    assert_same_shape(board(client, owner, team_id), fixture("leaderboard-daily.json"))
+    assert_same_shape(board(client, owner, team_id, "weekly"), fixture("leaderboard-weekly.json"))
+
+
+def test_team_error_bodies(client, headers):
+    from tests.api.test_teams import make_team
+
+    for n in range(3):
+        make_team(client, headers, f"Team number {n}")
+    limit = client.post("/api/teams", json={"name": "One too many"}, headers=headers)
+    assert (limit.status_code, limit.json()["error"]) == (409, "team-limit")
+    assert_same_shape(limit.json(), fixture("error-team-limit.json"))
+    owner = sign_in_new_user().headers
+    team_id = make_team(client, owner, "Elsewhere")
+    code = client.post(f"/api/teams/{team_id}/invites", headers=owner).json()["code"]
+    from datetime import timedelta
+    client.app.state.now = lambda: datetime(2026, 12, 2, 6, 0, tzinfo=UTC) + timedelta(minutes=5)
+    expired = client.post("/api/teams/join", json={"code": code}, headers=sign_in_new_user().headers)
+    assert expired.json()["error"] == "invite-expired"
+    assert_same_shape(expired.json(), fixture("error-invite-expired.json"))
+
+
+def test_admin_shapes(client, make_client, settings_env):
+    from tests.api.test_boards import play, team_of
+
+    settings_env(super_admin_emails="boss@example.com")
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    play(client, ann, wrong=1)
+    from tests.api.test_admin import google_client
+
+    admin = google_client(make_client, email="boss@example.com")
+    assert_same_shape(admin.get("/api/admin/overview").json(), fixture("admin-overview.json"))
+    assert_same_shape(admin.get("/api/admin/teams").json(), fixture("admin-teams.json"))
+    assert_same_shape(admin.get(f"/api/admin/teams/{team_id}").json(), fixture("admin-team.json"))
+    assert_same_shape(admin.get(f"/api/admin/teams/{team_id}/members/{ann.user_id}/history").json(), fixture("admin-history.json"))

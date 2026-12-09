@@ -69,7 +69,7 @@ def test_me_names_the_user_and_how_they_sign_in(client, engine):  # TC-A40
         )
         s.commit()
     body = me(client, by_password.headers).json()
-    assert body["user"] == {"id": str(by_password.user_id), "email": "asha@example.com", "name": "Asha", "provider": "password", "picture": None}
+    assert body["user"] == {"id": str(by_password.user_id), "email": "asha@example.com", "name": "Asha", "provider": "password", "picture": None, "role": "user"}
     assert me(client, by_google.headers).json()["user"]["provider"] == "google"
     # everything /api/me returned before is still there
     assert {
@@ -82,4 +82,4 @@ def test_me_returns_the_picture_for_a_google_user_and_null_for_a_password_user(c
     by_google = sign_in_new_user("gita@example.com", name="Gita Rai", picture="https://lh3.googleusercontent.com/a/ACg8ocK=s96-c")
     assert me(client, by_google.headers).json()["user"]["picture"] == "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c"
     assert me(client, by_password.headers).json()["user"]["picture"] is None
-    assert set(me(client, by_google.headers).json()["user"]) == {"id", "email", "name", "provider", "picture"}
+    assert set(me(client, by_google.headers).json()["user"]) == {"id", "email", "name", "provider", "picture", "role"}

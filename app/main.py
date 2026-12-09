@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api import auth, games, me, speech, words
+from app.api import admin, auth, games, me, speech, teams, words
 from app.config import get_settings
 from app.services.errors import STATUS, GameError
 
@@ -56,6 +56,8 @@ def create_app(now: Callable[[], datetime] | None = None) -> FastAPI:
 
     app.include_router(auth.router)
     app.include_router(me.router)
+    app.include_router(teams.router)
+    app.include_router(admin.router)
     app.include_router(games.router)
     app.include_router(words.router)
     app.include_router(speech.router)
