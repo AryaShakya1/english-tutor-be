@@ -85,6 +85,66 @@ Backups: the data lives in the `pgdata` volume. Turn on the Droplet's backups, a
 here would be copied into the next image. Run compose from a directory with the same name each time (the `pgdata` volume
 is named after it), and never run `down -v` in production: it deletes the database.
 
+### Continuous deployment (GitHub Actions to the Droplet)
+
+`.github/workflows/ci.yml` has two jobs. `test` runs `pytest` on every pull request to `main` (and again on each push to
+`main`). `deploy` runs only for a push to `main`, only after `test` passes, and not when the push changes only `*.md` or
+`docs/`. It SSHes into the Droplet with a key that can run nothing but `deploy/deploy-entry.sh`, which pulls `main` and
+runs `deploy/deploy.sh`: back up the database to `~/backups` (newest 5 kept), build the image, `alembic upgrade head`,
+restart the api, wait for `/api/health`. A failed build or migration stops the deploy and the old api keeps running.
+`deploy.sh` only touches this checkout's compose project, so other apps on the server are left alone. The frontend
+repository's workflow uses the same entry script and key (it runs `ssh … english-tutor`), so this setup is done once for
+both.
+
+One-time setup. Do it before the first merge, or the first `deploy` run fails on a missing secret (and changes nothing).
+
+1. On the Droplet, as the user that owns the checkouts and pm2 (the deploy user): copy `deploy/deploy-entry.sh` to
+   `/var/www/english_tutor/deploy-entry.sh` (outside the checkouts) and `chmod 755` it. Copy it again whenever it changes.
+   It expects the checkouts at `/var/www/english_tutor/english-tutor-be` and `.../english-tutor`, both on `main`, with a
+   `git pull` that works without a prompt. For other folders, prefix the command in step 3 with
+   `BACKEND_DIR=/path ` (and `FRONTEND_DIR=/path `). The compose project is named after the backend folder, so it must be
+   the folder the running containers came from.
+2. `mkdir -p ~/backups`.
+3. On your own machine, make a key used only for this: `ssh-keygen -t ed25519 -N "" -C github-deploy -f ~/.ssh/english_tutor_deploy`.
+   Add the public half to `~/.ssh/authorized_keys` on the Droplet as one line, so it can run only the entry script:
+
+   ```
+   command="/var/www/english_tutor/deploy-entry.sh",no-port-forwarding,no-agent-forwarding,no-pty,no-X11-forwarding ssh-ed25519 AAAA... github-deploy
+   ```
+
+4. Get the Droplet's host key and check its fingerprint against the server before trusting it: `ssh-keyscan -t ed25519 <droplet-ip>`
+   on your machine, and `ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub` on the Droplet. The two must match.
+5. In this repository's Settings, Secrets and variables, Actions, add four repository secrets: `DEPLOY_HOST` (the Droplet's
+   address), `DEPLOY_USER` (that user), `DEPLOY_SSH_KEY` (the private key file's contents) and `DEPLOY_KNOWN_HOSTS` (the
+   `ssh-keyscan` line from step 4). The frontend repository needs the same four.
+6. Check the key: `ssh -i ~/.ssh/english_tutor_deploy <deploy-user>@<droplet-ip> english-tutor-be` runs a deploy, and the same
+   command with any other word (for example `id`) is refused.
+
+PATH: a forced command runs in a non-interactive shell, which does not read `~/.bashrc`. If `docker`, `node`, `npm` or
+`pm2` come from nvm or a user prefix, put them on the path inside the `command=` string, for example
+`command="PATH=/home/<deploy-user>/.nvm/versions/node/<version>/bin:/usr/local/bin:/usr/bin:/bin /var/www/english_tutor/deploy-entry.sh"`.
+The deploy scripts stop with a clear message when `pm2`, `npm` or `curl` is missing.
+
+Frontend prerequisites (the first frontend deploy is manual; the pipeline only updates it afterwards): in the `english-tutor`
+checkout create `.env.local` (`BACKEND_URL=http://127.0.0.1:8000`, plus `NEXT_PUBLIC_*` as needed; both are fixed at build
+time), run `npm ci && npm run build`, start it once with `pm2 start "npm start -- -H 127.0.0.1 -p 3100" --name frontend`
+and run `pm2 save`. The deploy script then stops, rebuilds and restarts only the pm2 entry named `frontend`, which is
+down while it builds; if `npm ci` or the build breaks the files it serves, the restart will crash-loop until the next
+good deploy.
+
+The server pulls whatever `main` is at that moment, not the exact commit that passed `test`. If two merges land close
+together, the first deploy can ship the second commit before its tests finish. A fix that passes the tested commit to the
+entry script is possible; until then, keep `main` protected so only reviewed, tested pull requests reach it.
+
+Protect `main` (a repository admin does this once, in Settings, Rules, Rulesets): require a pull request before merging,
+require the status check `test`, block force pushes, restrict deletions. Without it a direct push to `main` would deploy.
+GitHub does not offer rulesets on a private repository of a free personal account, so `english-tutor` (private) cannot be
+protected that way: its `deploy` job therefore runs only for commits that came from a merged pull request, and a direct
+push never deploys.
+
+Rolling back: revert the pull request on `main`; the revert deploys the previous code. Migrations are not reversed.
+The dumps in `~/backups` are plain SQL from `pg_dump`.
+
 ## Test it
 
 ```bash

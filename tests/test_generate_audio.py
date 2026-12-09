@@ -1,4 +1,6 @@
 """scripts/generate_audio.py with a fake synthesizer and a temp directory (TC-058)."""
+from pathlib import Path
+
 import pytest
 
 from app.domain.words import WORDS
@@ -75,6 +77,7 @@ def test_a_refused_key_stops_everything_without_retrying(tmp_path, status):
 
 
 def test_the_default_output_is_the_frontend_audio_folder():
-    from scripts.generate_audio import DEFAULT_OUT
+    import scripts.generate_audio as mod
 
-    assert DEFAULT_OUT.parts[-4:] == ("packages", "english-tutor", "public", "audio")
+    repo_root = Path(mod.__file__).resolve().parent.parent
+    assert mod.DEFAULT_OUT == repo_root.parent / "english-tutor" / "public" / "audio"
