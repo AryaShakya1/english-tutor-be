@@ -215,3 +215,30 @@ def test_admin_shapes(client, make_client, settings_env):
     assert_same_shape(admin.get("/api/admin/teams").json(), fixture("admin-teams.json"))
     assert_same_shape(admin.get(f"/api/admin/teams/{team_id}").json(), fixture("admin-team.json"))
     assert_same_shape(admin.get(f"/api/admin/teams/{team_id}/members/{ann.user_id}/history").json(), fixture("admin-history.json"))
+
+
+def test_admin_player_shapes(client, make_client, settings_env):
+    from tests.api.test_admin import google_client
+    from tests.api.test_boards import play, team_of
+
+    settings_env(super_admin_emails="boss@example.com")
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    gid = play(client, ann, wrong=1)
+    solo = sign_in_new_user(name="Pema")
+    admin = google_client(make_client, email="boss@example.com")
+    got = admin.get("/api/admin/players").json()
+    expected = fixture("admin-players.json")
+    assert_same_shape(got["players"], expected["players"])
+    assert got["nextCursor"] is None  # one page here; the fixture's cursor shows the string shape
+    assert isinstance(expected["nextCursor"], str)
+    games = fixture("admin-player-games.json")
+    assert_same_shape(admin.get(f"/api/admin/players/{ann.user_id}/games").json(), {**games, "games": games["games"][:1]})
+    start(client, solo.headers, "practice")  # an unfinished game with no events: the other shape
+    from sqlalchemy import text as sql
+    from app.db.session import get_engine
+
+    with get_engine().begin() as conn:
+        conn.execute(sql("DELETE FROM game_events WHERE game_id = :g"), {"g": gid})
+    old = admin.get(f"/api/admin/players/{ann.user_id}/games").json()["games"][0]
+    assert_same_shape(old, {**games["games"][1], "finishedAt": "2026-12-02T06:00:00Z", "day": 20597, "mode": "daily", "status": "won", "won": True})
