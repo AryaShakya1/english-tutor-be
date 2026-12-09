@@ -1,0 +1,57 @@
+# Production stack for a single Droplet. Do not use docker-compose.yml in production: it publishes Postgres on a host
+# port with a well-known password, and Docker's published ports bypass ufw.
+#
+#   docker compose -f docker-compose.prod.yml up -d db
+#   docker compose -f docker-compose.prod.yml build api
+#   docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head   # migrations are never automatic
+#   docker compose -f docker-compose.prod.yml up -d api
+#
+# POSTGRES_PASSWORD and the rest of the settings come from .env (see .env.example). DATABASE_URL must use host "db"
+# and the same password: postgresql+psycopg://english_tutor:<password>@db:5432/english_tutor
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: english_tutor
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: english_tutor
+    # No "ports:" on purpose: Postgres is reachable only from the api container, over the compose network.
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U english_tutor"]
+      interval: 5s
+      retries: 10
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  api:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    depends_on:
+      db:
+        condition: service_healthy
+    # Loopback only: the Next.js frontend on the same host reaches it at http://127.0.0.1:8000.
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      # The slim image has no curl, so use the Python standard library.
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  pgdata:

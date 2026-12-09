@@ -51,6 +51,40 @@ Rollout, in this order:
 The browser never calls this service directly: the frontend's Next.js server forwards `/api/*` to it. Expose port 8000 to
 the frontend only. Health check: `GET /api/health` (no session needed).
 
+### Single Droplet (Docker Compose)
+
+`docker-compose.prod.yml` runs this service and its Postgres on one host. Use it instead of `docker-compose.yml`, which
+publishes Postgres on a host port with a well-known password (Docker's published ports bypass `ufw`). Here Postgres has no
+published port, and the API listens on `127.0.0.1:8000` only, for a frontend on the same host.
+
+In `.env` (copy `.env.example`), on top of the table above:
+
+- `POSTGRES_PASSWORD`: a strong password, letters and digits only (a `$` is interpolated by compose and a `@` or `/`
+  breaks the URL). Compose refuses to start without it. Postgres applies it only when the `pgdata` volume is first
+  created, so changing it later does not change the database's password.
+- `DATABASE_URL=postgresql+psycopg://english_tutor:<POSTGRES_PASSWORD>@db:5432/english_tutor`: host `db` and the same
+  password.
+- `COOKIE_SECURE=true` and `TRUSTED_PROXY_HOPS=1` (one proxy such as Caddy in front of Next.js).
+
+First deploy:
+
+```bash
+docker compose -f docker-compose.prod.yml up -d db
+docker compose -f docker-compose.prod.yml build api
+docker compose -f docker-compose.prod.yml run --rm api alembic upgrade head   # never automatic
+docker compose -f docker-compose.prod.yml up -d api
+curl http://127.0.0.1:8000/api/health
+```
+
+Update: `git pull`, then repeat the last three `docker compose` commands (build, migrate, up). Release the backend before
+the frontend.
+
+Backups: the data lives in the `pgdata` volume. Turn on the Droplet's backups, and take a dump before a migration:
+`docker compose -f docker-compose.prod.yml exec -T db pg_dump -U english_tutor english_tutor > ~/backups/english_tutor-$(date +%F).sql`
+(create `~/backups` first). Keep dumps outside this checkout: the checkout is the Docker build context, so a dump left
+here would be copied into the next image. Run compose from a directory with the same name each time (the `pgdata` volume
+is named after it), and never run `down -v` in production: it deletes the database.
+
 ## Test it
 
 ```bash
