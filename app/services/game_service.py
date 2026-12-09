@@ -14,7 +14,7 @@ from datetime import UTC, datetime
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.db.models import Game, LearnedWord, Player
+from app.db.models import Game, GameEvent, LearnedWord, Player
 from app.domain.progression import FinishResult, finish_game
 from app.domain.relations import Relation, relation_for
 from app.domain.rules import (
@@ -215,6 +215,7 @@ def submit_guess(
         raise GameError("not-a-word", f'"{guess}" is not in the word list.')
 
     game.guesses = [*game.guesses, guess]  # a new list, so the change is saved
+    session.add(GameEvent(game_id=game.id, kind="guess", value=guess, created_at=now or datetime.now(UTC)))
     won = guess == game.word
     result: FinishResult | None = None
     if won or len(game.guesses) >= MAX_GUESSES:
@@ -226,7 +227,7 @@ def submit_guess(
     return GameOutcome(_view(session, player, game, today), result, limit)
 
 
-def buy_hint(session: Session, player: Player, game_id: uuid.UUID, today: int) -> GameView:
+def buy_hint(session: Session, player: Player, game_id: uuid.UUID, today: int, now: datetime | None = None) -> GameView:
     """Reveals one more letter. Does nothing (and costs nothing) when the game is over or no hint is left."""
     game = _lock_game(session, player, game_id, today)
     guesses, bought = list(game.guesses), list(game.bought)
@@ -234,6 +235,7 @@ def buy_hint(session: Session, player: Player, game_id: uuid.UUID, today: int) -
         index = next_hint_index(game.word, guesses, _shown(game.word, guesses, bought))
         if index is not None:
             game.bought = [*bought, index]
+            session.add(GameEvent(game_id=game.id, kind="hint", value=str(index), created_at=now or datetime.now(UTC)))
             session.flush()
     return _view(session, player, game, today)
 

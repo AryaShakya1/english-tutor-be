@@ -178,6 +178,23 @@ class Game(Base):
     )
 
 
+class GameEvent(Base):
+    """One accepted guess or bought hint, with when it happened. Read only by the super-admin timeline."""
+
+    __tablename__ = "game_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)  # also the order of events that share a time
+    game_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("games.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(16))  # "guess" or "hint"
+    value: Mapped[str] = mapped_column(String(16))  # the guess, or the letter position a hint revealed
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("kind IN ('guess', 'hint')", name="ck_game_events_kind"),
+        Index("ix_game_events_game_created", "game_id", "created_at"),
+    )
+
+
 class Team(Base):
     """A group of up to 12 players. `name_key` is the trimmed, case-folded name: the app-wide uniqueness check."""
 

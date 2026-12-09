@@ -1,0 +1,71 @@
+{
+  "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+  "email": "pema@example.com",
+  "name": "Pema",
+  "games": [
+    {
+      "gameId": "b1c2d3e4-0000-4000-8000-000000000002",
+      "mode": "daily",
+      "day": 20597,
+      "word": "merit",
+      "status": "won",
+      "won": true,
+      "startedAt": "2026-12-02T06:00:00Z",
+      "finishedAt": "2026-12-02T06:01:30Z",
+      "timed": true,
+      "totalSeconds": 90,
+      "guesses": [
+        "ocean",
+        "merit"
+      ],
+      "steps": [
+        {
+          "kind": "guess",
+          "value": "ocean",
+          "marks": [
+            "miss",
+            "miss",
+            "near",
+            "miss",
+            "miss"
+          ],
+          "secondsSincePrevious": 30
+        },
+        {
+          "kind": "hint",
+          "value": "2",
+          "marks": null,
+          "secondsSincePrevious": 20
+        },
+        {
+          "kind": "guess",
+          "value": "merit",
+          "marks": [
+            "hit",
+            "hit",
+            "hit",
+            "hit",
+            "hit"
+          ],
+          "secondsSincePrevious": 40
+        }
+      ]
+    },
+    {
+      "gameId": "b1c2d3e4-0000-4000-8000-000000000003",
+      "mode": "practice",
+      "day": null,
+      "word": "niche",
+      "status": "in_progress",
+      "won": false,
+      "startedAt": "2026-12-01T06:00:00Z",
+      "finishedAt": null,
+      "timed": false,
+      "totalSeconds": null,
+      "guesses": [
+        "study"
+      ],
+      "steps": []
+    }
+  ]
+}

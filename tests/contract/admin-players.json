@@ -1,0 +1,56 @@
+{
+  "players": [
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "email": "pema@example.com",
+      "name": "Pema",
+      "teams": [
+        "Study Group"
+      ],
+      "gamesPlayed": 3,
+      "lastPlayedAt": "2026-12-02T06:05:00Z",
+      "lastLoginAt": "2026-12-02T06:00:00Z"
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b12",
+      "email": "solo@example.com",
+      "name": null,
+      "teams": [],
+      "gamesPlayed": 0,
+      "lastPlayedAt": null,
+      "lastLoginAt": null
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b13",
+      "email": "never@example.com",
+      "name": "Asha",
+      "teams": [
+        "Study Group"
+      ],
+      "gamesPlayed": 0,
+      "lastPlayedAt": null,
+      "lastLoginAt": null
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b14",
+      "email": "nologin@example.com",
+      "name": "Asha",
+      "teams": [
+        "Study Group"
+      ],
+      "gamesPlayed": 2,
+      "lastPlayedAt": "2026-12-02T06:05:00Z",
+      "lastLoginAt": null
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b15",
+      "email": "boss@example.com",
+      "name": "Asha",
+      "teams": [],
+      "gamesPlayed": 0,
+      "lastPlayedAt": null,
+      "lastLoginAt": "2026-12-02T06:00:00Z"
+    }
+  ],
+  "nextCursor": "2026-12-02T06:05:00+00:00|7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11"
+}

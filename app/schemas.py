@@ -298,6 +298,50 @@ class AdminHistoryOut(Wire):
     games: list[AdminGameOut]
 
 
+class AdminPlayerOut(Wire):
+    user_id: uuid.UUID
+    email: str
+    name: str | None
+    teams: list[str]  # empty: plays solo
+    games_played: int
+    last_played_at: datetime | None
+    last_login_at: datetime | None
+
+
+class AdminPlayersOut(Wire):
+    players: list[AdminPlayerOut]
+    next_cursor: str | None
+
+
+class AdminStepOut(Wire):
+    kind: str  # "guess" or "hint"
+    value: str
+    marks: list[str] | None
+    seconds_since_previous: int
+
+
+class AdminPlayerGameOut(Wire):
+    game_id: uuid.UUID
+    mode: str
+    day: int | None
+    word: str
+    status: str
+    won: bool
+    started_at: datetime
+    finished_at: datetime | None
+    timed: bool
+    total_seconds: int | None
+    guesses: list[str]
+    steps: list[AdminStepOut]
+
+
+class AdminPlayerGamesOut(Wire):
+    user_id: uuid.UUID
+    email: str
+    name: str | None
+    games: list[AdminPlayerGameOut]
+
+
 class MeOut(Wire):
     user: UserOut
     today: int

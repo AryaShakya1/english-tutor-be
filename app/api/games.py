@@ -67,7 +67,8 @@ def hint(
     player: Player = Depends(current_player),
     session: Session = Depends(get_session),
     today: int = Depends(get_today),
+    now: datetime = Depends(get_now),
 ):
-    view = game_service.buy_hint(session, player, _game_id(game_id), today)
+    view = game_service.buy_hint(session, player, _game_id(game_id), today, now)
     session.commit()
     return GameViewOut.model_validate(view)

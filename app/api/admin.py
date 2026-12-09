@@ -8,7 +8,8 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_now, get_today, require_same_origin, require_super_admin
 from app.db.session import get_session
 from app.schemas import (
-    AdminGameOut, AdminHistoryOut, AdminMemberOut, AdminOverviewOut, AdminTeamOut, AdminTeamRowOut, AdminTeamsOut,
+    AdminGameOut, AdminHistoryOut, AdminMemberOut, AdminOverviewOut, AdminPlayerGameOut, AdminPlayerGamesOut, AdminPlayerOut,
+    AdminPlayersOut, AdminStepOut, AdminTeamOut, AdminTeamRowOut, AdminTeamsOut,
 )
 from app.services import admin_service
 from app.services.errors import GameError
@@ -47,3 +48,32 @@ def history(team_id: str, user_id: str, session: Session = Depends(get_session))
         for g in h.games
     ]
     return AdminHistoryOut(user_id=h.user_id, email=h.email, games=games)
+
+
+@router.get("/players", response_model=AdminPlayersOut)
+def players(
+    q: str | None = Query(None, max_length=100),
+    solo: bool = False,
+    cursor: str | None = Query(None, max_length=100),
+    session: Session = Depends(get_session),
+):
+    page = admin_service.players_page(session, q, solo, cursor)
+    return AdminPlayersOut(players=[AdminPlayerOut.model_validate(p) for p in page.players], next_cursor=page.next_cursor)
+
+
+@router.get("/players/{user_id}/games", response_model=AdminPlayerGamesOut)
+def player_games(user_id: str, session: Session = Depends(get_session)):
+    try:
+        uid = uuid.UUID(user_id)
+    except ValueError:
+        raise GameError("unknown-team", "That person does not exist.") from None
+    d = admin_service.player_games(session, uid)
+    games = [
+        AdminPlayerGameOut(
+            game_id=pg.game.id, mode=pg.game.mode, day=pg.game.day, word=pg.game.word, status=pg.game.status, won=pg.game.won,
+            started_at=pg.game.created_at, finished_at=pg.game.finished_at, timed=pg.timed, total_seconds=pg.total_seconds,
+            guesses=list(pg.game.guesses), steps=[AdminStepOut.model_validate(st) for st in pg.steps],
+        )
+        for pg in d.games
+    ]
+    return AdminPlayerGamesOut(user_id=d.user_id, email=d.email, name=d.name, games=games)

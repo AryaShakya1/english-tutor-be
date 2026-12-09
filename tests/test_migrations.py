@@ -16,7 +16,8 @@ from tests.conftest import alembic_config
 GAME_TABLES = {"players", "learned_words", "player_badges", "games"}
 AUTH_TABLES = {"users", "auth_identities", "refresh_tokens", "auth_attempts"}
 TEAM_TABLES = {"teams", "team_members", "team_invites"}
-TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES
+EVENT_TABLES = {"game_events"}
+TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES
 
 
 def tables(engine) -> set[str]:
@@ -55,7 +56,7 @@ def test_0005_adds_teams_and_keeps_every_existing_user_and_game(engine):  # TC-A
     user_id, player_id = uuid.uuid4(), uuid.uuid4()
     command.downgrade(cfg, "0004")
     try:
-        assert tables(engine) == TABLES - TEAM_TABLES
+        assert tables(engine) == TABLES - TEAM_TABLES - EVENT_TABLES
         assert not {"last_login_at", "solo_chosen"} & columns(engine, "users") and "finished_at" not in columns(engine, "games")
         with engine.begin() as conn:
             conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'old@example.com')"), {"id": user_id})
@@ -102,7 +103,7 @@ def test_downgrading_0003_drops_the_picture_and_nothing_else(engine):  # TC-S05
     command.downgrade(cfg, "0002")
     try:
         assert picture_column(engine) is None
-        assert tables(engine) == TABLES - TEAM_TABLES  # every table from before teams is still there
+        assert tables(engine) == TABLES - TEAM_TABLES - EVENT_TABLES  # every table from before teams is still there
     finally:
         command.upgrade(cfg, "head")
     assert picture_column(engine) is not None
@@ -456,3 +457,15 @@ def test_deleting_a_user_removes_everything_that_belongs_to_them(session, engine
         expected = 1 if t == "players" else 0
         assert session.execute(text(f"SELECT count(*) FROM {t}")).scalar() == expected, t
     assert session.get(Player, other.id) is not None
+
+
+def test_0006_adds_game_events_and_downgrade_removes_only_them(engine):  # TC-001
+    cfg = alembic_config()
+    assert columns(engine, "game_events") == {"id", "game_id", "kind", "value", "created_at"}
+    assert any(i["column_names"] == ["game_id", "created_at"] for i in inspect(engine).get_indexes("game_events"))
+    command.downgrade(cfg, "0005")
+    try:
+        assert tables(engine) == TABLES - EVENT_TABLES
+    finally:
+        command.upgrade(cfg, "head")
+    assert "game_events" in tables(engine)
