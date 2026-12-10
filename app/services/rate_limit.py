@@ -26,6 +26,11 @@ ATTEMPTS_PER_IP = Rule("auth-ip", 20, timedelta(minutes=15))
 SIGNUPS_PER_IP = Rule("signup-ip", 10, timedelta(hours=1))
 JOINS_PER_USER = Rule("join-user", 10, timedelta(minutes=15))
 JOINS_PER_IP = Rule("join-ip", 30, timedelta(minutes=15))
+# Invite emails: a team cannot be used to flood anyone, and one inbox cannot be flooded from many teams.
+EMAIL_INVITES_PER_TEAM = Rule("email-invite-team", 20, timedelta(days=1))
+EMAIL_INVITES_PER_ADDRESS = Rule("email-invite-addr", 5, timedelta(days=1))
+# Per sender too: deleting and re-creating teams must not reset the team allowance.
+EMAIL_INVITES_PER_USER = Rule("email-invite-user", 30, timedelta(days=1))
 
 
 def _window_start(rule: Rule, now: datetime) -> datetime:

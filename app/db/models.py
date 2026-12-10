@@ -228,14 +228,24 @@ class TeamMember(Base):
 
 
 class TeamInvite(Base):
-    """A single-use join code. Only the SHA-256 of the code is stored."""
+    """A single-use way into a team: a short join code (kind 'code') or a link emailed to one address (kind 'email').
+    Only the keyed hash of the code or token is stored."""
 
     __tablename__ = "team_invites"
+    __table_args__ = (
+        # One live email invite per team and address; the service revokes an older unused one before inserting.
+        Index(
+            "uq_team_invites_live_email", "team_id", "email", unique=True,
+            postgresql_where=text("kind = 'email' AND used_at IS NULL AND revoked_at IS NULL"),
+        ),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
     team_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"), index=True)
     created_by: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
+    kind: Mapped[str] = mapped_column(String(10), server_default="code")
+    email: Mapped[str | None] = mapped_column(String(320), nullable=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     used_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)

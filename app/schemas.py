@@ -181,6 +181,26 @@ class InviteOut(Wire):
     expires_in_seconds: int  # by the SERVER's clock, so the countdown does not depend on the browser's clock
 
 
+class EmailInviteOut(Wire):
+    invite_id: uuid.UUID
+    email: str
+    expires_at: datetime  # by the server's clock; the link itself is only ever in the email
+    expires_in_seconds: int  # time left by the server's clock, so the page never needs its own
+
+
+class EmailInvitesOut(Wire):
+    invites: list[EmailInviteOut]
+
+
+class InvitePreviewOut(Wire):
+    team_name: str
+    inviter_name: str | None
+    member_count: int
+    max_members: int
+    expires_at: datetime
+    expires_in_seconds: int  # by the SERVER's clock, so the page's wording does not depend on the browser's clock
+
+
 class BoardEntryOut(Wire):
     user_id: uuid.UUID
     name: str
@@ -231,6 +251,10 @@ class CreateTeamIn(Wire):
 
 class JoinTeamIn(Wire):
     code: Any = None
+
+
+class EmailInviteIn(Wire):
+    email: Any = None
 
 
 class DefaultTeamIn(Wire):
