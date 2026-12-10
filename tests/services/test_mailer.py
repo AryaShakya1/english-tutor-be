@@ -1,6 +1,7 @@
 """The invite email and the Resend client against a fake HTTP transport (TC-009, TC-066)."""
 import json
 import logging
+import smtplib
 
 import httpx
 import pytest
@@ -11,6 +12,7 @@ from app.services.mailer import (
     MailError,
     NullMailer,
     ResendMailer,
+    SmtpMailer,
     build_invite_message,
     get_mailer,
     invite_link,
@@ -128,6 +130,80 @@ def test_get_mailer_is_real_when_configured_and_null_when_not(settings_env):  # 
         get_mailer.cache_clear()
         settings_env(**{k.upper(): v for k, v in CONFIGURED.items()})
         assert isinstance(get_mailer(), ResendMailer) and get_mailer().configured
+    finally:
+        get_mailer.cache_clear()
+        get_settings.cache_clear()
+
+
+# ---------------------------------------------------------------- SMTP (Gmail with an app password, or any server)
+
+SMTP = dict(smtp_host="smtp.example.com", smtp_user="me@example.com", smtp_password="app-password-1", app_base_url="https://app.example")
+
+
+class FakeServer:
+    def __init__(self, fail=None):
+        self.fail, self.logins, self.sent = fail, [], []
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def login(self, user, password):
+        if self.fail:
+            raise self.fail
+        self.logins.append((user, password))
+
+    def send_message(self, mail):
+        self.sent.append(mail)
+
+
+def smtp(server, **overrides) -> SmtpMailer:
+    return SmtpMailer(Settings(_env_file=None, **(SMTP | overrides)), connect=lambda: server)
+
+
+def test_smtp_sends_one_multipart_message_from_the_login_address_by_default():
+    server = FakeServer()
+    smtp(server).send_invite("sam@example.com", message())
+    assert server.logins == [("me@example.com", "app-password-1")]
+    (mail,) = server.sent
+    assert mail["To"] == "sam@example.com" and mail["From"] == "me@example.com" and mail["Subject"] == message().subject
+    assert LINK in mail.get_body(("plain",)).get_content() and LINK in mail.get_body(("html",)).get_content()
+
+
+def test_smtp_uses_mail_from_when_it_is_set():
+    server = FakeServer()
+    smtp(server, mail_from="Daily Word <me@example.com>").send_invite("sam@example.com", message())
+    assert server.sent[0]["From"] == "Daily Word <me@example.com>"
+
+
+@pytest.mark.parametrize("missing", ["smtp_host", "smtp_user", "smtp_password", "app_base_url"])
+def test_smtp_is_off_unless_everything_is_set(missing):
+    m = smtp(FakeServer(), **{missing: ""})
+    assert m.configured is False
+    with pytest.raises(MailError):
+        m.send_invite("sam@example.com", message())
+
+
+@pytest.mark.parametrize("error", [smtplib.SMTPAuthenticationError(535, b"bad login me@example.com app-password-1"), ConnectionRefusedError("no route")])
+def test_smtp_failures_become_mail_errors_and_log_neither_the_reply_nor_the_password(error, caplog):
+    with caplog.at_level(logging.DEBUG), pytest.raises(MailError) as e:
+        smtp(FakeServer(fail=error)).send_invite("sam@example.com", message())
+    shown = caplog.text + str(e.value)
+    assert "app-password-1" not in shown and "sam@example.com" not in shown and LINK not in shown
+
+
+def test_get_mailer_picks_smtp_when_only_smtp_is_set_and_resend_when_both(settings_env):
+    from app.config import get_settings
+
+    get_mailer.cache_clear()
+    try:
+        settings_env(RESEND_API_KEY="", MAIL_FROM="", **{k.upper(): v for k, v in SMTP.items()})
+        assert isinstance(get_mailer(), SmtpMailer)
+        get_mailer.cache_clear()
+        settings_env(RESEND_API_KEY="re_test", MAIL_FROM="Daily Word <invites@example.com>")
+        assert isinstance(get_mailer(), ResendMailer)
     finally:
         get_mailer.cache_clear()
         get_settings.cache_clear()
