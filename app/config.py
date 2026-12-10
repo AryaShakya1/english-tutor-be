@@ -37,6 +37,12 @@ class Settings(BaseSettings):
     resend_api_key: str = ""
     # The sender shown on invite emails, e.g. "Daily Word <invites@your-domain>"; the domain must be verified in Resend.
     mail_from: str = ""
+    # Or send through any SMTP server instead (e.g. Gmail with an app password: smtp.gmail.com, your address, the app password).
+    # Resend wins when both are set. MAIL_FROM defaults to SMTP_USER; Gmail only sends as the account that signed in.
+    smtp_host: str = ""
+    smtp_port: int = 587  # 587 starts TLS on the open connection; 465 is TLS from the start
+    smtp_user: str = ""
+    smtp_password: str = ""
     # The public origin of the website, no trailing slash: invite emails link to <app_base_url>/invite/<token>.
     app_base_url: str = ""
 
