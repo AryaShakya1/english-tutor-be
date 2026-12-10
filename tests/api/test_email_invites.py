@@ -22,6 +22,7 @@ SAM = "sam@example.com"
 
 class RecordingMailer:
     configured = True
+    name = "test"
 
     def __init__(self, engine=None):
         self.sent: list[tuple[str, object]] = []

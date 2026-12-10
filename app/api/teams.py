@@ -20,7 +20,7 @@ from app.schemas import (
 )
 from app.services import leaderboard_service, team_service
 from app.services.errors import GameError
-from app.services.mailer import Mailer, build_invite_message, get_mailer, invite_link
+from app.services.mailer import Mailer, MailError, build_invite_message, get_mailer, invite_link
 
 log = logging.getLogger("english_tutor")
 
@@ -113,7 +113,7 @@ def create_email_invite(
     try:
         mailer.send_invite(invite.email, message)
     except Exception as e:  # MailError, or anything else: either way nobody holds the link
-        log.warning("Invite email could not be sent: %s", type(e).__name__)  # the message never holds the link
+        log.warning("Invite email could not be sent via %s: %s", mailer.name, e if isinstance(e, MailError) else type(e).__name__)  # never holds the link
         team_service.revoke_after_failed_send(session, invite.id, now)
         session.commit()
         raise GameError("email-failed", "We could not send that email. No invite was made. Please try again.") from None

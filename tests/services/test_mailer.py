@@ -13,6 +13,7 @@ from app.services.mailer import (
     NullMailer,
     ResendMailer,
     SmtpMailer,
+    describe_mail,
     build_invite_message,
     get_mailer,
     invite_link,
@@ -85,12 +86,12 @@ def test_the_request_goes_to_resend_with_the_key_sender_recipient_and_both_bodie
 
 
 @pytest.mark.parametrize("status", [400, 401, 403, 422, 429, 500, 503])
-def test_an_error_answer_raises_mail_error_and_logs_the_status_but_not_the_link(status, caplog):
+def test_an_error_answer_raises_mail_error_that_names_the_status_but_never_the_link(status, caplog):
     caplog.set_level(logging.DEBUG)
-    with pytest.raises(MailError):
+    with pytest.raises(MailError) as e:
         mailer(lambda r: httpx.Response(status, json={"message": f"echo {LINK}"})).send_invite("sam@example.com", message())
-    assert f"HTTP {status}" in caplog.text
-    assert "SECRET-TOKEN" not in caplog.text
+    assert f"HTTP {status}" in str(e.value)
+    assert "SECRET-TOKEN" not in str(e.value) + caplog.text
 
 
 def test_a_network_failure_raises_mail_error():
@@ -207,3 +208,55 @@ def test_get_mailer_picks_smtp_when_only_smtp_is_set_and_resend_when_both(settin
     finally:
         get_mailer.cache_clear()
         get_settings.cache_clear()
+
+
+# ---------------------------------------------------------------- what the log says
+
+
+def test_resend_failures_log_resends_own_reason_without_the_key_the_address_or_the_link():
+    body = {"name": "validation_error", "message": f"The gmail.com domain is not verified. re_test sam@example.com {LINK}"}
+    with pytest.raises(MailError) as e:
+        mailer(lambda r: httpx.Response(403, json=body)).send_invite("sam@example.com", message())
+    shown = str(e.value)
+    assert "HTTP 403" in shown and "validation_error" in shown and "domain is not verified" in shown
+    assert "re_test" not in shown and "sam@example.com" not in shown and "SECRET-TOKEN" not in shown
+
+
+def test_resend_failures_without_a_json_body_still_say_the_status():
+    with pytest.raises(MailError) as e:
+        mailer(lambda r: httpx.Response(502, text="<html>bad gateway</html>")).send_invite("sam@example.com", message())
+    assert "HTTP 502" in str(e.value)
+
+
+def test_smtp_failures_log_the_servers_reply_without_the_password_login_or_address():
+    reply = b"5.7.8 Username and Password not accepted for me@example.com app-password-1 sam@example.com"
+    with pytest.raises(MailError) as e:
+        smtp(FakeServer(fail=smtplib.SMTPAuthenticationError(535, reply))).send_invite("sam@example.com", message())
+    shown = str(e.value)
+    assert "SMTPAuthenticationError 535" in shown and "Username and Password not accepted" in shown and "smtp.example.com:587" in shown
+    assert "app-password-1" not in shown and "me@example.com" not in shown and "sam@example.com" not in shown
+
+
+def test_a_network_failure_says_what_went_wrong():
+    with pytest.raises(MailError) as e:
+        smtp(FakeServer(fail=ConnectionRefusedError(111, "Connection refused"))).send_invite("sam@example.com", message())
+    assert "ConnectionRefusedError" in str(e.value) and "Connection refused" in str(e.value)
+
+
+@pytest.mark.parametrize(
+    ("values", "expected"),
+    [
+        (dict(), ["OFF", "RESEND_API_KEY, MAIL_FROM, APP_BASE_URL", "SMTP_HOST, SMTP_USER, SMTP_PASSWORD, APP_BASE_URL"]),
+        (CONFIGURED | SMTP, ["using RESEND", "SMTP_* settings are ignored", "empty it"]),
+        (CONFIGURED, ["using RESEND"]),
+        (SMTP, ["using SMTP via smtp.example.com:587"]),
+        (SMTP | dict(smtp_password=""), ["OFF", "SMTP is missing: SMTP_PASSWORD"]),
+    ],
+)
+def test_the_startup_line_names_the_provider_or_the_missing_settings_and_no_values(values, expected, caplog):
+    with caplog.at_level(logging.INFO, logger="english_tutor"):
+        describe_mail(Settings(_env_file=None, **values))
+    for part in expected:
+        assert part in caplog.text
+    for secret in ("re_test", "app-password-1", "me@example.com", "invites@example.com"):
+        assert secret not in caplog.text
