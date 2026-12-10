@@ -1,12 +1,15 @@
-"""Invite emails, sent through Resend. The API key stays on the server.
+"""Invite emails, sent through Resend or any SMTP server. Keys and passwords stay on the server.
 
 `Mailer` is the only thing the invite code knows about: tests swap it for a recording fake, and another provider is
 a new class with the same two members. Nothing here writes the invite link or the message body to a log: the link
 holds the secret token.
 """
 import logging
+import smtplib
+import ssl
 from dataclasses import dataclass
 from functools import lru_cache
+from email.message import EmailMessage
 from html import escape
 from typing import Protocol
 
@@ -100,6 +103,41 @@ class ResendMailer:
             raise MailError(f"Resend returned HTTP {res.status_code}.")
 
 
+class SmtpMailer:
+    """Any SMTP server (Gmail with an app password works). The password stays on the server and is never logged."""
+
+    def __init__(self, settings: Settings, connect=None):
+        self._host, self._port = settings.smtp_host, settings.smtp_port
+        self._user, self._password = settings.smtp_user, settings.smtp_password
+        self._from = settings.mail_from or settings.smtp_user
+        self._connect = connect or self._open
+        self.configured = bool(self._host and self._user and self._password and settings.app_base_url)
+
+    def _open(self):
+        context = ssl.create_default_context()
+        if self._port == 465:
+            return smtplib.SMTP_SSL(self._host, self._port, timeout=TIMEOUT_S, context=context)
+        server = smtplib.SMTP(self._host, self._port, timeout=TIMEOUT_S)
+        server.starttls(context=context)
+        return server
+
+    def send_invite(self, to: str, message: InviteMessage) -> None:
+        if not self.configured:
+            raise MailError("Email is not configured.")
+        mail = EmailMessage()
+        mail["From"], mail["To"], mail["Subject"] = self._from, to, message.subject  # the subject is already one line
+        mail.set_content(message.text)
+        mail.add_alternative(message.html, subtype="html")
+        try:
+            with self._connect() as server:
+                server.login(self._user, self._password)
+                server.send_message(mail)
+        except (smtplib.SMTPException, OSError) as e:
+            # The server's reply can echo the address or login; log the kind of failure only.
+            log.error("SMTP email failed: %s", type(e).__name__)
+            raise MailError(f"SMTP send failed: {type(e).__name__}.") from e
+
+
 class NullMailer:
     """Used when email is not configured."""
 
@@ -113,5 +151,7 @@ class NullMailer:
 def get_mailer() -> Mailer:
     """FastAPI dependency; tests override it with a fake. Cached, so change the settings and clear get_settings AND this."""
     settings = get_settings()
-    mailer = ResendMailer(settings)
-    return mailer if mailer.configured else NullMailer()
+    for mailer in (ResendMailer(settings), SmtpMailer(settings)):
+        if mailer.configured:
+            return mailer
+    return NullMailer()

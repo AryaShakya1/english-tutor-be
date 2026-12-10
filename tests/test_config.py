@@ -79,5 +79,5 @@ def test_the_example_env_file_documents_the_email_settings():  # TC-066
     from pathlib import Path
 
     text = (Path(__file__).resolve().parent.parent / ".env.example").read_text(encoding="utf-8")
-    for name in ("RESEND_API_KEY=", "MAIL_FROM=", "APP_BASE_URL="):
+    for name in ("RESEND_API_KEY=", "MAIL_FROM=", "APP_BASE_URL=", "SMTP_HOST=", "SMTP_USER=", "SMTP_PASSWORD="):
         assert f"\n{name}" in text
