@@ -5,6 +5,7 @@ a new class with the same two members. Nothing here writes the invite link or th
 holds the secret token.
 """
 import logging
+import re
 import smtplib
 import ssl
 from dataclasses import dataclass
@@ -26,6 +27,16 @@ INVITE_DAYS = 3  # how long an emailed invite lasts; the email says so, team_ser
 
 class MailError(Exception):
     """The email could not be sent. The message is for the log, never for the player."""
+
+
+def _safe(text: object, *secrets: str, limit: int = 200) -> str:
+    """A provider's words for the log: one line, short, with the invite link and any secret or address taken out."""
+    out = " ".join(str(text).split())
+    out = re.sub(r"\S*/invite/\S+", "<link>", out)
+    for secret in secrets:
+        if secret:
+            out = out.replace(secret, "<hidden>")
+    return out[:limit]
 
 
 @dataclass(frozen=True)
@@ -71,6 +82,7 @@ def build_invite_message(inviter_name: str | None, team_name: str, link: str) ->
 
 
 class Mailer(Protocol):
+    name: str  # "resend", "smtp" or "off": only for the log
     configured: bool  # false: nothing can be sent, so the invite endpoint answers 503 before it stores anything
 
     def send_invite(self, to: str, message: InviteMessage) -> None:
@@ -80,6 +92,7 @@ class Mailer(Protocol):
 
 class ResendMailer:
     def __init__(self, settings: Settings, client: httpx.Client | None = None):
+        self.name = "resend"
         self._key = settings.resend_api_key
         self._from = settings.mail_from
         self._client = client or httpx.Client(timeout=TIMEOUT_S)
@@ -96,17 +109,25 @@ class ResendMailer:
                 json={"from": self._from, "to": [to], "subject": message.subject, "html": message.html, "text": message.text},
             )
         except httpx.HTTPError as e:
-            raise MailError(f"Resend request failed: {type(e).__name__}.") from e
+            raise MailError(f"Resend could not be reached ({type(e).__name__}: {_safe(e, self._key)}).") from e
         if res.status_code >= 300:
-            # The body can echo the request; log the status only.
-            log.error("Resend email failed: HTTP %s", res.status_code)
-            raise MailError(f"Resend returned HTTP {res.status_code}.")
+            raise MailError(f"Resend refused the email: HTTP {res.status_code}{self._why(res, to)}")
+
+    def _why(self, res: httpx.Response, to: str) -> str:
+        """Resend's own reason (its error `name` and `message`), cut short and scrubbed. Never the request."""
+        try:
+            body = res.json()
+            reason = f"{body.get('name', '')}: {body.get('message', '')}".strip(": ")
+        except (ValueError, AttributeError):
+            reason = ""
+        return f" - {_safe(reason, self._key, to)}" if reason else ""
 
 
 class SmtpMailer:
     """Any SMTP server (Gmail with an app password works). The password stays on the server and is never logged."""
 
     def __init__(self, settings: Settings, connect=None):
+        self.name = "smtp"
         self._host, self._port = settings.smtp_host, settings.smtp_port
         self._user, self._password = settings.smtp_user, settings.smtp_password
         self._from = settings.mail_from or settings.smtp_user
@@ -133,18 +154,47 @@ class SmtpMailer:
                 server.login(self._user, self._password)
                 server.send_message(mail)
         except (smtplib.SMTPException, OSError) as e:
-            # The server's reply can echo the address or login; log the kind of failure only.
-            log.error("SMTP email failed: %s", type(e).__name__)
-            raise MailError(f"SMTP send failed: {type(e).__name__}.") from e
+            raise MailError(f"SMTP server {self._host}:{self._port} refused or could not be reached: {self._why(e, to)}") from e
+
+    def _why(self, e: Exception, to: str) -> str:
+        """The kind of failure and the server's own words, scrubbed of the password, the login and the recipient."""
+        if isinstance(e, smtplib.SMTPResponseException):
+            reply = e.smtp_error.decode(errors="replace") if isinstance(e.smtp_error, bytes) else e.smtp_error
+            return f"{type(e).__name__} {e.smtp_code} {_safe(reply, self._password, self._user, to)}"
+        return f"{type(e).__name__} {_safe(e, self._password, self._user, to)}".strip()
 
 
 class NullMailer:
     """Used when email is not configured."""
 
     configured = False
+    name = "off"
 
     def send_invite(self, to: str, message: InviteMessage) -> None:
         raise MailError("Email is not configured.")
+
+
+def _missing(settings: Settings, names: dict[str, str]) -> str:
+    return ", ".join(env for env, field in names.items() if not getattr(settings, field))
+
+
+def describe_mail(settings: Settings) -> None:
+    """One log line at startup that says which provider sends invites, or exactly which settings are missing.
+    Setting NAMES only, never a value."""
+    resend = ResendMailer(settings)
+    smtp = SmtpMailer(settings)
+    if resend.configured and smtp.configured:
+        log.warning("Invite email: using RESEND. The SMTP_* settings are ignored while RESEND_API_KEY is set; empty it to use SMTP.")
+    elif resend.configured:
+        log.warning("Invite email: using RESEND (sender domain must be verified in Resend).")
+    elif smtp.configured:
+        log.warning("Invite email: using SMTP via %s:%s.", settings.smtp_host, settings.smtp_port)
+    else:
+        log.warning(
+            "Invite email is OFF. Resend is missing: %s. SMTP is missing: %s.",
+            _missing(settings, {"RESEND_API_KEY": "resend_api_key", "MAIL_FROM": "mail_from", "APP_BASE_URL": "app_base_url"}) or "nothing",
+            _missing(settings, {"SMTP_HOST": "smtp_host", "SMTP_USER": "smtp_user", "SMTP_PASSWORD": "smtp_password", "APP_BASE_URL": "app_base_url"}) or "nothing",
+        )
 
 
 @lru_cache

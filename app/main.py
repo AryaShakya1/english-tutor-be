@@ -10,6 +10,7 @@ from fastapi.responses import JSONResponse
 from app.api import admin, auth, games, invites, me, speech, teams, words
 from app.config import get_settings
 from app.services.errors import STATUS, GameError
+from app.services.mailer import describe_mail
 
 log = logging.getLogger("english_tutor")
 
@@ -25,6 +26,7 @@ def create_app(now: Callable[[], datetime] | None = None) -> FastAPI:
         raise RuntimeError(
             "JWT_SECRET is not set or is shorter than 32 characters. Put a long random value in .env (see .env.example) before starting."
         )
+    describe_mail(get_settings())
     app = FastAPI(title="Daily Word API")
     app.state.now = now or (lambda: datetime.now(UTC))
 
