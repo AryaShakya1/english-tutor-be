@@ -469,3 +469,80 @@ def test_0006_adds_game_events_and_downgrade_removes_only_them(engine):  # TC-00
     finally:
         command.upgrade(cfg, "head")
     assert "game_events" in tables(engine)
+
+
+# ---------------------------------------------------------------- 0007: email invites (TC-065)
+
+
+def _seed_team(conn) -> tuple[uuid.UUID, uuid.UUID]:
+    user_id, team_id = uuid.uuid4(), uuid.uuid4()
+    conn.execute(text("INSERT INTO users (id, email) VALUES (:id, :email)"), {"id": user_id, "email": f"{user_id.hex}@example.com"})
+    conn.execute(
+        text("INSERT INTO teams (id, name, name_key, created_by) VALUES (:t, 'Wizards', :key, :u)"),
+        {"t": team_id, "key": f"wizards-{team_id.hex}", "u": user_id},
+    )
+    return user_id, team_id
+
+
+def _insert_invite(conn, team_id, user_id, *, kind=None, email=None, used=False, revoked=False) -> None:
+    columns = "id, team_id, created_by, token_hash, expires_at, used_at, revoked_at" + (", kind, email" if kind else "")
+    values = ":id, :t, :u, :h, now() + interval '3 days', " + ("now()" if used else "NULL") + ", " + ("now()" if revoked else "NULL")
+    params = {"id": uuid.uuid4(), "t": team_id, "u": user_id, "h": uuid.uuid4().hex + uuid.uuid4().hex}
+    if kind:
+        values += ", :kind, :email"
+        params |= {"kind": kind, "email": email}
+    conn.execute(text(f"INSERT INTO team_invites ({columns}) VALUES ({values})"), params)
+
+
+def test_0007_turns_every_existing_invite_into_a_code(engine):  # TC-065
+    cfg = alembic_config()
+    command.downgrade(cfg, "0006")
+    try:
+        assert not {"kind", "email"} & columns(engine, "team_invites")
+        with engine.begin() as conn:
+            user_id, team_id = _seed_team(conn)
+            _insert_invite(conn, team_id, user_id)
+    finally:
+        command.upgrade(cfg, "head")
+    assert {"kind", "email"} <= columns(engine, "team_invites")
+    with engine.connect() as conn:
+        row = conn.execute(text("SELECT kind, email FROM team_invites")).one()
+    assert (row.kind, row.email) == ("code", None)
+
+
+def test_0007_downgrade_drops_email_invites_but_keeps_codes(engine):  # TC-065
+    cfg = alembic_config()
+    with engine.begin() as conn:
+        user_id, team_id = _seed_team(conn)
+        _insert_invite(conn, team_id, user_id)
+        _insert_invite(conn, team_id, user_id, kind="email", email="sam@example.com")
+    command.downgrade(cfg, "0006")
+    try:
+        with engine.connect() as conn:
+            assert conn.execute(text("SELECT count(*) FROM team_invites")).scalar() == 1
+    finally:
+        command.upgrade(cfg, "head")
+
+
+def test_only_one_live_email_invite_per_team_and_address(engine):  # TC-065
+    with engine.begin() as conn:
+        user_id, team_id = _seed_team(conn)
+        _, other_team = _seed_team(conn)
+        _insert_invite(conn, team_id, user_id, kind="email", email="sam@example.com")
+        _insert_invite(conn, other_team, user_id, kind="email", email="sam@example.com")  # another team: fine
+        _insert_invite(conn, team_id, user_id, kind="email", email="lee@example.com")  # another address: fine
+        _insert_invite(conn, team_id, user_id)  # codes have no address and never collide
+        _insert_invite(conn, team_id, user_id)
+    with pytest.raises(IntegrityError):
+        with engine.begin() as conn:
+            _insert_invite(conn, team_id, user_id, kind="email", email="sam@example.com")
+
+
+def test_a_used_or_revoked_email_invite_does_not_block_a_new_one(engine):  # TC-065
+    with engine.begin() as conn:
+        user_id, team_id = _seed_team(conn)
+        _insert_invite(conn, team_id, user_id, kind="email", email="sam@example.com", used=True)
+        _insert_invite(conn, team_id, user_id, kind="email", email="sam@example.com", revoked=True)
+        _insert_invite(conn, team_id, user_id, kind="email", email="sam@example.com")
+        count = conn.execute(text("SELECT count(*) FROM team_invites WHERE email = 'sam@example.com'")).scalar()
+    assert count == 3

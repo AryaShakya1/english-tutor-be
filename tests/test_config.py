@@ -56,3 +56,28 @@ def test_the_example_env_file_ships_with_audio_off_and_says_what_it_does():  # T
     lines = (Path(__file__).resolve().parent.parent / ".env.example").read_text(encoding="utf-8").splitlines()
     i = lines.index("AUDIO_ENABLED=false")
     assert lines[i - 1].startswith("#") and any("ElevenLabs is never called" in line for line in lines[max(0, i - 6) : i])
+
+
+# ---------------------------------------------------------------- email invites (TC-066)
+
+
+def test_email_settings_default_to_off(monkeypatch):  # TC-066
+    for name in ("RESEND_API_KEY", "MAIL_FROM", "APP_BASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    s = Settings(_env_file=None)
+    assert (s.resend_api_key, s.mail_from, s.app_base_url) == ("", "", "")
+
+
+def test_the_app_starts_without_email_settings(monkeypatch, settings_cache):  # TC-066
+    monkeypatch.setenv("JWT_SECRET", "x" * 32)
+    for name in ("RESEND_API_KEY", "MAIL_FROM", "APP_BASE_URL"):
+        monkeypatch.delenv(name, raising=False)
+    assert create_app() is not None
+
+
+def test_the_example_env_file_documents_the_email_settings():  # TC-066
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parent.parent / ".env.example").read_text(encoding="utf-8")
+    for name in ("RESEND_API_KEY=", "MAIL_FROM=", "APP_BASE_URL="):
+        assert f"\n{name}" in text

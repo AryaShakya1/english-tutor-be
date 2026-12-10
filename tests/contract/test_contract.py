@@ -9,6 +9,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from app.services.google_identity import GoogleClaims, get_id_token_verifier
+from app.services.mailer import NullMailer, get_mailer
 from app.domain.words import WORDS, cluster_for_day
 from tests.api.conftest import DAILY_WORD, PASSWORD, TODAY, guess, login, me, post, signup, start, wrong_words
 from tests.conftest import sign_in_new_user
@@ -242,3 +243,39 @@ def test_admin_player_shapes(client, make_client, settings_env):
         conn.execute(sql("DELETE FROM game_events WHERE game_id = :g"), {"g": gid})
     old = admin.get(f"/api/admin/players/{ann.user_id}/games").json()["games"][0]
     assert_same_shape(old, {**games["games"][1], "finishedAt": "2026-12-02T06:00:00Z", "day": 20597, "mode": "daily", "status": "won", "won": True})
+
+
+# ---------------------------------------------------------------- emailed invites
+
+
+def test_email_invite_shapes(client, engine):
+    from tests.api.test_email_invites import RecordingMailer, accept, pending, preview, send
+    from tests.api.test_teams import make_team
+
+    mailer = RecordingMailer()
+    client.app.dependency_overrides[get_mailer] = lambda: mailer
+    owner = sign_in_new_user(name="Asha").headers
+    team_id = make_team(client, owner, "Word Wizards")
+    created = send(client, owner, team_id)
+    assert_same_shape(created.json(), fixture("email-invite-created.json"))
+    assert_same_shape(pending(client, owner, team_id).json(), fixture("email-invites-list.json"))
+    sam = sign_in_new_user(email="sam@example.com").headers
+    assert_same_shape(preview(client, sam, mailer.token()).json(), fixture("invite-preview.json"))
+    assert accept(client, sam, mailer.token()).status_code == 200
+
+
+def test_email_invite_error_bodies(client, headers):
+    from tests.api.test_email_invites import RecordingMailer, preview, send
+    from tests.api.test_teams import make_team
+
+    mailer = RecordingMailer()
+    client.app.dependency_overrides[get_mailer] = lambda: mailer
+    team_id = make_team(client, headers, "Word Wizards")
+    send(client, headers, team_id)
+    wrong = preview(client, sign_in_new_user(email="eve@example.com").headers, mailer.token())
+    assert (wrong.status_code, wrong.json()["error"]) == (403, "invite-wrong-account")
+    assert_same_shape(wrong.json(), fixture("error-invite-wrong-account.json"))
+    client.app.dependency_overrides[get_mailer] = lambda: NullMailer()
+    off = send(client, headers, team_id)
+    assert (off.status_code, off.json()["error"]) == (503, "email-unavailable")
+    assert_same_shape(off.json(), fixture("error-email-unavailable.json"))

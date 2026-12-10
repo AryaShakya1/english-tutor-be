@@ -31,11 +31,16 @@ MAX_TEAMS_PER_USER = 3
 MAX_MEMBERS = 12
 MAX_LIVE_INVITES = 10
 INVITE_TTL = timedelta(minutes=3)
+EMAIL_INVITE_TTL = timedelta(days=3)
 NAME_MIN, NAME_MAX = 3, 40
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I/L: unambiguous when read aloud or copied by hand
 CODE_LENGTH = 6
 _ALLOWED_PUNCTUATION = " .,'&!?()-_"
 _CODE_SHAPE = re.compile(f"^[{CODE_ALPHABET}]{{{CODE_LENGTH}}}$")
+# The same address rule as sign-up (auth_service), repeated because auth_service imports player_service, which imports this module.
+_EMAIL_SHAPE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MAX_EMAIL = 320
+_TOKEN_SHAPE = re.compile(r"^[A-Za-z0-9_-]{20,100}$")  # token_urlsafe(32) is 43 characters; anything else is not ours
 
 
 @dataclass(frozen=True)
@@ -89,6 +94,15 @@ def _lock_user_if_any(session: Session, user_id: uuid.UUID) -> None:
 def _lock_team(session: Session, team_id: uuid.UUID) -> Team | None:
     stmt = select(Team).where(Team.id == team_id).with_for_update().execution_options(populate_existing=True)
     return session.execute(stmt).scalar_one_or_none()
+
+
+@dataclass(frozen=True)
+class InvitePreview:
+    team_name: str
+    inviter_name: str | None
+    member_count: int
+    expires_at: datetime
+    max_members: int = MAX_MEMBERS
 
 
 def _parse_team_id(raw: str) -> uuid.UUID:
@@ -307,6 +321,12 @@ def join_team(session: Session, user: User, raw_code: object, now: datetime, ip:
         raise GameError("invite-used", "That invite code was already used. Ask for a new one.")
     if invite.expires_at <= now:
         raise GameError("invite-expired", "That invite code has expired. Ask for a new one.")
+    return _enter_team(session, user, team, invite, now)
+
+
+def _enter_team(session: Session, user: User, team: Team, invite: TeamInvite, now: datetime) -> TeamSummary:
+    """The rest of a join, shared by codes and emailed links. The user, team and invite rows are already locked and the
+    invite is known to be live; a refusal here leaves the invite unused."""
     if _membership(session, team.id, user.id) is not None:
         raise GameError("already-member", "You are already in this team.")
     if _count_memberships(session, user.id) >= MAX_TEAMS_PER_USER:
@@ -320,3 +340,148 @@ def join_team(session: Session, user: User, raw_code: object, now: datetime, ip:
     )
     session.flush()
     return summary_of(session, user, team.id)
+
+
+# ---------------------------------------------------------------- email invites (a link sent to one address, 3 days)
+
+
+def _clean_email(raw: object) -> str:
+    if not isinstance(raw, str) or len(raw.strip()) > MAX_EMAIL or not _EMAIL_SHAPE.match(raw.strip()):
+        raise GameError("bad-request", "Enter a valid email address.")
+    return raw.strip().lower()
+
+
+def _count_live_invites(session: Session, team_id: uuid.UUID, now: datetime) -> int:
+    return session.scalar(
+        select(func.count()).select_from(TeamInvite).where(
+            TeamInvite.team_id == team_id, TeamInvite.used_at.is_(None), TeamInvite.revoked_at.is_(None), TeamInvite.expires_at > now
+        )
+    ) or 0
+
+
+def _count_send(session: Session, rule: rate_limit.Rule, key: str, now: datetime) -> None:
+    """Counts one send and commits the count at once (a later refusal would otherwise roll it back)."""
+    if rate_limit.hit(session, rule, key, now) > rule.limit:
+        session.commit()
+        raise GameError("rate-limited", "You have sent a lot of invites. Try again tomorrow.")
+    session.commit()
+
+
+def create_email_invite(session: Session, user: User, raw_team_id: str, raw_email: object, now: datetime) -> tuple[TeamInvite, str, str]:
+    """A new emailed invite: (invite, the secret token, the team's name). Only the token's keyed hash is stored; the token
+    exists in this return value alone and goes straight into the email. Sending is the caller's job, after the commit."""
+    email = _clean_email(raw_email)
+    team, member = member_team(session, user, raw_team_id)
+    _require_creator(member)  # before counting, so a non-creator cannot use up the team's allowance
+    _count_send(session, rate_limit.EMAIL_INVITES_PER_USER, str(user.id), now)
+    _count_send(session, rate_limit.EMAIL_INVITES_PER_TEAM, str(team.id), now)
+    _count_send(session, rate_limit.EMAIL_INVITES_PER_ADDRESS, email, now)
+
+    team, member = member_team(session, user, raw_team_id, lock=True)  # the commits above released every lock: look again
+    _require_creator(member)
+    if _count_members(session, team.id) >= MAX_MEMBERS:
+        raise GameError("team-full", f"The team already has {MAX_MEMBERS} members.")
+    invited = session.scalar(select(User.id).where(User.email == email))
+    if invited is not None and _membership(session, team.id, invited) is not None:
+        raise GameError("already-member", "That person is already in this team.")
+
+    # Inviting an address again replaces its earlier invite, expired or not (the unique index counts it as live until revoked).
+    session.execute(
+        update(TeamInvite)
+        .where(TeamInvite.team_id == team.id, TeamInvite.kind == "email", TeamInvite.email == email,
+               TeamInvite.used_at.is_(None), TeamInvite.revoked_at.is_(None))
+        .values(revoked_at=now)
+    )
+    session.flush()
+    if _count_live_invites(session, team.id, now) >= MAX_LIVE_INVITES:
+        raise GameError("invite-limit", f"The team already has {MAX_LIVE_INVITES} open invites. Cancel one first.")
+    token = secrets.token_urlsafe(32)
+    invite = TeamInvite(
+        team_id=team.id, created_by=user.id, token_hash=hash_code(token), kind="email", email=email,
+        expires_at=now + EMAIL_INVITE_TTL, created_at=now,
+    )
+    session.add(invite)
+    session.flush()
+    return invite, token, team.name
+
+
+def revoke_after_failed_send(session: Session, invite_id: uuid.UUID, now: datetime) -> None:
+    """The email could not be sent: the invite must not stay live with nobody holding its link."""
+    session.execute(update(TeamInvite).where(TeamInvite.id == invite_id, TeamInvite.used_at.is_(None)).values(revoked_at=now))
+    session.flush()
+
+
+def list_email_invites(session: Session, user: User, raw_team_id: str, now: datetime) -> list[TeamInvite]:
+    """The creator's open email invites, oldest first. Used, cancelled and expired ones are not listed."""
+    team, member = member_team(session, user, raw_team_id)
+    _require_creator(member)
+    return list(
+        session.scalars(
+            select(TeamInvite).where(
+                TeamInvite.team_id == team.id, TeamInvite.kind == "email", TeamInvite.used_at.is_(None),
+                TeamInvite.revoked_at.is_(None), TeamInvite.expires_at > now,
+            ).order_by(TeamInvite.created_at, TeamInvite.id)
+        )
+    )
+
+
+def _invalid_link() -> GameError:
+    return GameError("invite-invalid", "This invite link is not valid. Check the link in your email, or ask for a new invite.")
+
+
+def _find_email_invite(session: Session, token: str) -> TeamInvite:
+    if not isinstance(token, str) or not _TOKEN_SHAPE.match(token):
+        raise _invalid_link()
+    invite = session.scalar(select(TeamInvite).where(TeamInvite.token_hash == hash_code(token), TeamInvite.kind == "email"))
+    if invite is None:
+        raise _invalid_link()
+    return invite
+
+
+def _require_open_for(invite: TeamInvite, user: User, now: datetime) -> None:
+    """Why this person cannot use this invite right now, as an error; returns when they can."""
+    if invite.revoked_at is not None:
+        raise GameError("invite-revoked", "This invite was cancelled. Ask the team creator for a new one.")
+    if invite.used_at is not None:
+        raise GameError("invite-used", "This invite was already used. Each invite works once. Ask the team creator for a new one.")
+    if invite.expires_at <= now:
+        raise GameError("invite-expired", "This invite has expired. Invites last 3 days. Ask the team creator to send a new one.")
+    if invite.email != user.email.lower():
+        raise GameError(
+            "invite-wrong-account",
+            "This invite was sent to a different email address. Log out and sign in with the address that received it.",
+        )
+
+
+def preview_email_invite(session: Session, user: User, token: str, now: datetime) -> InvitePreview:
+    invite = _find_email_invite(session, token)
+    _require_open_for(invite, user, now)
+    if _membership(session, invite.team_id, user.id) is not None:
+        raise GameError("already-member", "You are already in this team.")
+    team = session.get(Team, invite.team_id)
+    inviter = session.get(User, invite.created_by)
+    return InvitePreview(
+        team_name=team.name, inviter_name=inviter.name if inviter else None,
+        member_count=_count_members(session, team.id), expires_at=invite.expires_at,
+    )
+
+
+def accept_email_invite(session: Session, user: User, token: str, now: datetime, ip: str) -> TeamSummary:
+    # Every attempt counts, right or wrong, and is committed before anything can raise (like join codes).
+    rate_limit.check_and_hit(session, rate_limit.JOINS_PER_USER, str(user.id), now)
+    session.commit()
+    rate_limit.check_and_hit(session, rate_limit.JOINS_PER_IP, ip, now)
+    session.commit()
+
+    found = _find_email_invite(session, token)
+    _lock_user(session, user.id)
+    team = _lock_team(session, found.team_id)
+    if team is None:
+        raise _invalid_link()
+    invite = session.execute(
+        select(TeamInvite).where(TeamInvite.id == found.id).with_for_update().execution_options(populate_existing=True)
+    ).scalar_one_or_none()
+    if invite is None:
+        raise _invalid_link()
+    _require_open_for(invite, user, now)
+    return _enter_team(session, user, team, invite, now)

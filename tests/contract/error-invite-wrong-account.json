@@ -1,0 +1,4 @@
+{
+  "error": "invite-wrong-account",
+  "message": "This invite was sent to a different email address. Log out and sign in with the address that received it."
+}

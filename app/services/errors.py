@@ -5,6 +5,7 @@ Code = Literal[
     "daily-limit", "no-new-words", "not-scheduled",
     "unknown-team", "invite-invalid", "invite-expired", "invite-used", "invite-revoked", "invite-limit",
     "already-member", "team-limit", "team-full", "name-taken", "team-not-empty", "creator-cannot-leave",
+    "invite-wrong-account", "email-unavailable", "email-failed",
 ]
 
 # HTTP status for each error code; the API layer maps with this.
@@ -12,6 +13,7 @@ STATUS: dict[str, int] = {
     "bad-request": 400,
     "unauthorized": 401,
     "forbidden": 403,
+    "invite-wrong-account": 403,
     "unknown-puzzle": 404,
     "email-taken": 409,
     "daily-limit": 409,
@@ -31,6 +33,8 @@ STATUS: dict[str, int] = {
     "creator-cannot-leave": 409,
     "not-a-word": 422,
     "rate-limited": 429,
+    "email-failed": 502,
+    "email-unavailable": 503,
 }
 
 

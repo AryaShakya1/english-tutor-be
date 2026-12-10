@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
-from app.api import admin, auth, games, me, speech, teams, words
+from app.api import admin, auth, games, invites, me, speech, teams, words
 from app.config import get_settings
 from app.services.errors import STATUS, GameError
 
@@ -38,7 +38,9 @@ def create_app(now: Callable[[], datetime] | None = None) -> FastAPI:
     async def game_error(request: Request, exc: GameError):
         if exc.code in ("unauthorized", "forbidden", "rate-limited"):
             # What was refused and why, never the credentials: no body, header or cookie value is logged.
-            log.info("Refused %s %s: %s", request.method, request.url.path, exc.code)
+            # The route's template, not the URL: /api/invites/{token} must not put a live secret in the log.
+            route = request.scope.get("route")
+            log.info("Refused %s %s: %s", request.method, getattr(route, "path", request.url.path), exc.code)
         return JSONResponse(error_body(exc.code, exc.message), status_code=STATUS[exc.code])
 
     @app.exception_handler(RequestValidationError)
@@ -57,6 +59,7 @@ def create_app(now: Callable[[], datetime] | None = None) -> FastAPI:
     app.include_router(auth.router)
     app.include_router(me.router)
     app.include_router(teams.router)
+    app.include_router(invites.router)
     app.include_router(admin.router)
     app.include_router(games.router)
     app.include_router(words.router)
