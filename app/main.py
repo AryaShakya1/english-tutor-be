@@ -27,7 +27,7 @@ def create_app(now: Callable[[], datetime] | None = None) -> FastAPI:
             "JWT_SECRET is not set or is shorter than 32 characters. Put a long random value in .env (see .env.example) before starting."
         )
     describe_mail(get_settings())
-    app = FastAPI(title="Daily Word API")
+    app = FastAPI(title="Cluelly API")
     app.state.now = now or (lambda: datetime.now(UTC))
 
     @app.middleware("http")

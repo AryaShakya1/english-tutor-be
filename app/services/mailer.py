@@ -58,24 +58,24 @@ def build_invite_message(inviter_name: str | None, team_name: str, link: str) ->
     """Subject, plain text and HTML. Names are the players' own words: the HTML escapes them, and the subject is one line."""
     who = _one_line(inviter_name or "") or "Someone"
     team = _one_line(team_name)
-    subject = f"{who} invited you to join {team} on Daily Word"
+    subject = f"{who} invited you to join {team} on Cluelly"
     lasts = f"The link works for {INVITE_DAYS} days and only once."
     text = (
-        f"{who} invited you to join the team {team} on Daily Word, the daily word game.\n\n"
+        f"{who} invited you to join the team {team} on Cluelly, the clue-by-clue word game for a sharper mind.\n\n"
         f"Accept the invite: {link}\n\n"
         "The link opens the site. Sign in with this email address and tap Accept invite.\n"
         f"{lasts}\n\n"
         "Didn't expect this? Ignore this email. Nothing happens unless you accept.\n"
     )
     html = (
-        '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5;color:#2a2622">'
-        f"<p><b>{escape(who)}</b> invited you to join the team <b>{escape(team)}</b> on Daily Word, the daily word game.</p>"
-        f'<p><a href="{escape(link, quote=True)}" style="display:inline-block;padding:12px 18px;background:#7a4a2c;'
+        '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5;color:#1e3347">'
+        f"<p><b>{escape(who)}</b> invited you to join the team <b>{escape(team)}</b> on Cluelly, the clue-by-clue word game for a sharper mind.</p>"
+        f'<p><a href="{escape(link, quote=True)}" style="display:inline-block;padding:12px 18px;background:#1e3347;'
         'color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600">Accept the invite</a></p>'
-        '<p style="font-size:14px;color:#665e55">The button opens the site. Sign in with this email address and tap '
+        '<p style="font-size:14px;color:#556a7b">The button opens the site. Sign in with this email address and tap '
         f"<b>Accept invite</b>. {escape(lasts)}</p>"
-        f'<p style="font-size:14px;color:#665e55">Button not working? Paste this into your browser:<br>{escape(link)}</p>'
-        '<p style="font-size:14px;color:#665e55">Didn&rsquo;t expect this? Ignore this email. Nothing happens unless you accept.</p>'
+        f'<p style="font-size:14px;color:#556a7b">Button not working? Paste this into your browser:<br>{escape(link)}</p>'
+        '<p style="font-size:14px;color:#556a7b">Didn&rsquo;t expect this? Ignore this email. Nothing happens unless you accept.</p>'
         "</div>"
     )
     return InviteMessage(subject, text, html)
