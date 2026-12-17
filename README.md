@@ -36,6 +36,10 @@ serves plain HTTP on port 8000 and has to sit behind HTTPS, because the session 
 | `REFRESH_TOKEN_TTL_DAYS` | no | Default `30`. |
 | `ELEVENLABS_API_KEY` | no | Only for the speech fallback when a clip is missing from the frontend's `public/audio`. Empty: those words just have no audio. |
 | `AUDIO_ENABLED` | no | The audio switch. `false` (also `0`, `no`, `off`, any case) makes `GET /api/speech` answer 503 and ElevenLabs is never called. Unset or blank means on. `.env.example` ships it as `false`, which is not the default: delete the line or set `true` to turn audio on. The frontend has its own switch. |
+| `RESEND_API_KEY` | for email invites | A Resend API key with Sending access. Empty (and no `SMTP_*`) turns email invites off: the invite endpoint answers 503 `email-unavailable` and the 3-minute join codes still work. Server environment only, never in git. See [Email invites with Resend](#email-invites-with-resend). |
+| `MAIL_FROM` | for email invites | The sender, e.g. `Cluelly <invites@mail.your-domain.com>`. Its domain must show Verified in Resend. Empty turns email invites off when Resend is the provider. |
+| `APP_BASE_URL` | for email invites | The public address of the website people open (the frontend), no trailing slash, e.g. `https://www.your-domain.com`. Invite links are `<APP_BASE_URL>/invite/<token>`. Not the backend address. Empty turns email invites off. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | no | Send invite emails through any SMTP server instead of Resend. Ignored while `RESEND_API_KEY` is set. |
 
 Rollout, in this order:
 
@@ -144,6 +148,88 @@ push never deploys.
 
 Rolling back: revert the pull request on `main`; the revert deploys the previous code. Migrations are not reversed.
 The dumps in `~/backups` are plain SQL from `pg_dump`.
+
+## Email invites with Resend
+
+A team creator can invite someone by email. The person gets a link, `<APP_BASE_URL>/invite/<token>`, that works for
+3 days and once. The code is already in place; it stays off until the steps below are done. While it is off, the invite
+endpoint answers 503 `email-unavailable` and the 3-minute join codes keep working. Below, `your-domain.com` is the domain
+you bought. Send from a subdomain (`mail.your-domain.com`): its DNS records stay separate from your website and any other
+mail on the root domain.
+
+1. **Create a Resend account** at [resend.com](https://resend.com).
+2. **Add the sending domain.** In Resend, Domains, Add Domain, enter `mail.your-domain.com`. Pick the region closest to
+   your players.
+3. **Add the DNS records at your domain registrar.** Resend lists them on the domain's Records tab: a DKIM `TXT`
+   record (name starts with `resend._domainkey`) and the SPF records (an `MX` and a `TXT` on a `send` name). Copy them
+   exactly as shown. Your registrar may want the name without the domain part, or with it; if it appends the domain
+   itself, do not repeat it. A `CNAME` record must not be proxied (on Cloudflare, set it to "DNS only", the grey cloud).
+   Optional but recommended: a `_dmarc` `TXT` record, for example `v=DMARC1; p=none;`, so mailbox providers can see your policy.
+4. **Verify.** Click Verify DNS Records. The status goes from Pending to **Verified**, usually within minutes, sometimes
+   hours. Resend gives up after 72 hours (Failed): fix the records and verify again. Sending from a domain that is not
+   verified yet is refused with a 403, so wait for Verified before step 8.
+5. **Create an API key.** Resend, API Keys, Create API Key, permission **Sending access** (it can only send email), and
+   optionally restrict it to the `mail.your-domain.com` domain. Copy it now; Resend shows it once.
+6. **Set the three variables** in the environment of the backend (on the Droplet: the `.env` that
+   `docker-compose.prod.yml` reads; locally: your gitignored `.env`):
+
+   ```
+   RESEND_API_KEY=<the key from step 5>
+   MAIL_FROM="Cluelly <invites@mail.your-domain.com>"
+   APP_BASE_URL=https://www.your-domain.com
+   ```
+
+   `APP_BASE_URL` is the address of the website, not of this API. Quote `MAIL_FROM`: it contains spaces and `<>`. The key
+   goes only in the server's environment. Never put it in git, in `.env.example`, or in the frontend.
+7. **Apply it.** A variable change needs no migration, only a restart of the api. On the Droplet:
+
+   ```bash
+   docker compose -f docker-compose.prod.yml up -d api
+   curl http://127.0.0.1:8000/api/health
+   docker compose -f docker-compose.prod.yml logs api | grep "Invite email"
+   ```
+
+   The log line must say `Invite email: using RESEND`. If it says `Invite email is OFF`, it lists the missing variable
+   names (never their values). If you also set `SMTP_*`, Resend wins while `RESEND_API_KEY` is set. A merge to `main` that
+   changes only `*.md` or `docs/` does not deploy, so this step is manual.
+8. **Send a test email** before inviting anyone. On the Droplet, from the checkout (the image must contain the script,
+   so run it only after the deploy that includes it has built the image; `up -d api` alone does not rebuild):
+
+   ```bash
+   docker compose -f docker-compose.prod.yml run --rm api python -m scripts.send_test_invite you@example.com
+   ```
+
+   On your own machine, use a disposable environment so the live `.venv` is not touched
+   (`UV_PROJECT_ENVIRONMENT` points at a scratch directory):
+
+   ```bash
+   UV_PROJECT_ENVIRONMENT=/tmp/resend-check uv run python -m scripts.send_test_invite you@example.com
+   ```
+
+   It sends one email with the real settings, from `.env` or the environment, to the address you type, and prints which
+   provider sent it. The link inside is a dummy. It makes no invite and never touches the database, but the email is
+   real, so type only an address you own. Check the inbox and the spam folder.
+9. **Try it for real.** In the app, create a team, invite a second address, open the link from that email while signed in
+   with that address, and accept.
+
+### If it does not work
+
+| You see | Cause and fix |
+|---|---|
+| `Invite email is OFF` in the log, or 503 `email-unavailable` in the app | One of `RESEND_API_KEY`, `MAIL_FROM` or `APP_BASE_URL` is empty in the environment the api started with. The log line names which. Fix it, then `up -d api`. |
+| `HTTP 403` from Resend (`validation_error`) | The `MAIL_FROM` domain is not verified, or it is not the domain you verified (`mail.your-domain.com`, not `your-domain.com`). Check the status on Resend's Domains page. |
+| `HTTP 401` from Resend | The key is wrong, was deleted, or has a stray space or quote. Create a new key and update `.env`. |
+| `HTTP 422` from Resend | `MAIL_FROM` is not a valid sender. Use `Name <address@domain>` and quote it in `.env`. |
+| `HTTP 429` from Resend | Too many sends at once (the default limit is 10 requests a second). Wait and try again. |
+| 502 `email-failed` in the app | Resend refused or could not be reached. The invite was cancelled so no dead link stays live. The api log has the reason, scrubbed of the key and the address. Fix the cause and invite again. |
+| The email arrives in spam | Check the domain is Verified, add the DMARC record from step 3, and send a few real invites; new domains build a reputation slowly. |
+| The link opens the wrong site | `APP_BASE_URL` points at the wrong place. It must be the website, with `https://` and no trailing slash. |
+
+### Rotating the key
+
+If the key may have leaked: create a new key in Resend (Sending access, same domain), put it in the server's `.env`,
+run `docker compose -f docker-compose.prod.yml up -d api`, send a test email (step 8), then delete the old key in
+Resend. Rotating loses nothing: invites already sent stay valid, because the link holds its own token, not the key.
 
 ## Test it
 
