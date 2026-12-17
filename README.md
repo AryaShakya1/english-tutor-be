@@ -1,6 +1,6 @@
 # english-tutor-be
 
-FastAPI backend for Daily Word (the `english-tutor` frontend). It owns all game logic and player progress: the daily
+FastAPI backend for Cluelly (the `english-tutor` frontend). It owns all game logic and player progress: the daily
 word (rolls over at midnight Nepal time, UTC+5:45), practice words, guess scoring, hints, XP, streaks, levels, badges,
 saved games, dictionary entries and the ElevenLabs speech fallback. The answer never leaves the backend before a game
 ends. Players have accounts: email and password, or Google sign-in. A session is two HttpOnly cookies (a 15-minute

@@ -1,4 +1,4 @@
-"""Daily Word rules: pure functions with no database, HTTP or clock access.
+"""Cluelly rules: pure functions with no database, HTTP or clock access.
 
 Ported from the original browser/server code (english-tutor src/lib/wordgame.ts),
 so the same inputs give the same marks, hints and daily word as before.

@@ -35,7 +35,7 @@ class Settings(BaseSettings):
     super_admin_emails: str = ""
     # Invite emails go out through Resend. Without a key the feature answers 503 and join codes keep working.
     resend_api_key: str = ""
-    # The sender shown on invite emails, e.g. "Daily Word <invites@your-domain>"; the domain must be verified in Resend.
+    # The sender shown on invite emails, e.g. "Cluelly <invites@your-domain>"; the domain must be verified in Resend.
     mail_from: str = ""
     # Or send through any SMTP server instead (e.g. Gmail with an app password: smtp.gmail.com, your address, the app password).
     # Resend wins when both are set. MAIL_FROM defaults to SMTP_USER; Gmail only sends as the account that signed in.

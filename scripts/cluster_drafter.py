@@ -42,7 +42,7 @@ class ClusterDrafter(Protocol):
         ...
 
 
-_SYSTEM = """You write vocabulary entries for Daily Word, a 5-letter word game for English learners preparing for IELTS \
+_SYSTEM = """You write vocabulary entries for Cluelly, a 5-letter word game for English learners preparing for IELTS \
 Speaking and visa interviews. A cluster is one day's set: a daily word and four related practice words that share a theme.
 
 Rules for every word:

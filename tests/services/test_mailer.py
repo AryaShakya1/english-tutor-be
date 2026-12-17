@@ -19,7 +19,7 @@ from app.services.mailer import (
     invite_link,
 )
 
-CONFIGURED = dict(resend_api_key="re_test", mail_from="Daily Word <invites@example.com>", app_base_url="https://app.example")
+CONFIGURED = dict(resend_api_key="re_test", mail_from="Cluelly <invites@example.com>", app_base_url="https://app.example")
 LINK = "https://app.example/invite/SECRET-TOKEN_1"
 
 
@@ -37,11 +37,26 @@ def message() -> InviteMessage:
 
 def test_the_message_names_the_inviter_and_team_and_carries_the_link_and_the_limits():  # TC-009
     m = message()
-    assert m.subject == "Asha invited you to join Word Wizards on Daily Word"
+    assert m.subject == "Asha invited you to join Word Wizards on Cluelly"
     for body in (m.text, m.html):
         assert LINK in body and "Asha" in body and "Word Wizards" in body
         assert "3 days" in body and "once" in body
     assert f'href="{LINK}"' in m.html
+
+
+def test_the_bodies_say_cluelly_and_never_daily_word():  # TC-065
+    m = message()
+    for body in (m.subject, m.text, m.html):
+        assert "Cluelly" in body and "Daily" + " Word" not in body  # split, so the branding scan does not match this file
+
+
+def test_the_html_uses_the_cluelly_colours_inline_and_none_of_the_old_ones():  # TC-066
+    html = message().html
+    assert "background:#1e3347" in html and "color:#ffffff" in html
+    assert "color:#1e3347" in html and "color:#556a7b" in html
+    for old in ("#7a4a2c", "#2a2622", "#665e55"):
+        assert old not in html
+    assert "var(" not in html  # an email client has no CSS variables
 
 
 def test_names_are_escaped_in_the_html_and_cannot_break_the_subject():  # TC-009
@@ -81,7 +96,7 @@ def test_the_request_goes_to_resend_with_the_key_sender_recipient_and_both_bodie
     assert req.method == "POST" and str(req.url) == "https://api.resend.com/emails"
     assert req.headers["authorization"] == "Bearer re_test"
     body = json.loads(req.content)
-    assert body["from"] == "Daily Word <invites@example.com>" and body["to"] == ["sam@example.com"]
+    assert body["from"] == "Cluelly <invites@example.com>" and body["to"] == ["sam@example.com"]
     assert body["subject"] == message().subject and LINK in body["html"] and LINK in body["text"]
 
 
@@ -175,8 +190,8 @@ def test_smtp_sends_one_multipart_message_from_the_login_address_by_default():
 
 def test_smtp_uses_mail_from_when_it_is_set():
     server = FakeServer()
-    smtp(server, mail_from="Daily Word <me@example.com>").send_invite("sam@example.com", message())
-    assert server.sent[0]["From"] == "Daily Word <me@example.com>"
+    smtp(server, mail_from="Cluelly <me@example.com>").send_invite("sam@example.com", message())
+    assert server.sent[0]["From"] == "Cluelly <me@example.com>"
 
 
 @pytest.mark.parametrize("missing", ["smtp_host", "smtp_user", "smtp_password", "app_base_url"])
@@ -203,7 +218,7 @@ def test_get_mailer_picks_smtp_when_only_smtp_is_set_and_resend_when_both(settin
         settings_env(RESEND_API_KEY="", MAIL_FROM="", **{k.upper(): v for k, v in SMTP.items()})
         assert isinstance(get_mailer(), SmtpMailer)
         get_mailer.cache_clear()
-        settings_env(RESEND_API_KEY="re_test", MAIL_FROM="Daily Word <invites@example.com>")
+        settings_env(RESEND_API_KEY="re_test", MAIL_FROM="Cluelly <invites@example.com>")
         assert isinstance(get_mailer(), ResendMailer)
     finally:
         get_mailer.cache_clear()

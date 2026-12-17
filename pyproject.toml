@@ -1,7 +1,7 @@
 [project]
 name = "english-tutor-be"
 version = "0.1.0"
-description = "Backend for Daily Word: game rules, daily word, player progress."
+description = "Backend for Cluelly: game rules, daily word, player progress."
 requires-python = ">=3.12"
 dependencies = [
   "fastapi>=0.115",
