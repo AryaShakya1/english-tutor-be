@@ -96,7 +96,7 @@ def test_the_creator_sends_an_invite_and_the_response_never_holds_the_secret(cli
     team_id = make_team(client, headers)
     res = send(client, headers, team_id, "  Sam@Example.COM ")
     body = res.json()
-    assert res.status_code == 200 and set(body) == {"inviteId", "email", "expiresAt", "expiresInSeconds"} and body["email"] == SAM
+    assert res.status_code == 200 and set(body) == {"inviteId", "email", "expiresAt", "expiresInSeconds", "sentBy"} and body["email"] == SAM
     assert datetime.fromisoformat(body["expiresAt"]) == DEFAULT_NOW + timedelta(days=3) and body["expiresInSeconds"] == 3 * 86400
     token = mailer.token()
     assert token not in res.text and mailer.sent[0][0] == SAM
@@ -114,12 +114,30 @@ def test_the_email_is_sent_once_after_the_invite_is_committed(client, headers, m
     assert "3 days" in message.text and "/invite/" in message.html
 
 
-def test_a_plain_member_cannot_invite(client, headers, mailer, engine):  # TC-002
+def test_a_plain_member_sends_an_invite_and_the_invitee_joins_through_it(client, headers, mailer, engine):  # TC-004, TC-005
     team_id = make_team(client, headers)
-    lee = add_member(client, headers, team_id)
+    lee = sign_in_new_user(name="Lee")
+    assert join(client, lee.headers, invite(client, headers, team_id).json()["code"]).status_code == 200
     res = send(client, lee.headers, team_id)
-    assert res.status_code == 403 and error(res) == "forbidden"
-    assert mailer.sent == [] and live_rows(engine) == 0
+    assert res.status_code == 200 and [to for to, _ in mailer.sent] == [SAM]
+    with engine.connect() as conn:
+        row = conn.execute(text("SELECT kind, created_by FROM team_invites WHERE kind = 'email'")).one()
+    assert (row.kind, row.created_by) == ("email", lee.user_id)
+    sam = sign_in_new_user(email=SAM)
+    body = preview(client, sam.headers, mailer.token()).json()
+    assert body["inviterName"] == "Lee" and SAM not in str(body) and "lee" not in body["inviterName"].lower().replace("lee", "")
+    assert accept(client, sam.headers, mailer.token()).status_code == 200
+
+
+def test_outsiders_refused_calls_use_up_none_of_the_teams_allowance(client, headers, mailer):  # TC-011, TC-019
+    team_id = make_team(client, headers)
+    outsider = sign_in_new_user().headers
+    for n in range(25):  # past every limit: 5 per address, 20 per team, 30 per sender
+        res = send(client, outsider, team_id, f"p{n}@example.com")
+        assert res.status_code == 404 and error(res) == "unknown-team"
+    assert pending(client, outsider, team_id).status_code == 404
+    assert mailer.sent == []
+    assert send(client, headers, team_id).status_code == 200
 
 
 def test_someone_outside_the_team_gets_unknown_team_and_a_stranger_gets_401(client, headers, mailer):  # TC-003
@@ -294,27 +312,184 @@ def test_the_creator_sees_only_open_email_invites(client, headers, mailer, clock
     client.delete(f"/api/teams/{team_id}/invites/{gone_id}", headers=headers)
     listed = pending(client, headers, team_id).json()["invites"]
     assert sorted(i["email"] for i in listed) == ["a@example.com", "b@example.com"]  # the frozen clock gives them one timestamp
-    assert set(listed[0]) == {"inviteId", "email", "expiresAt", "expiresInSeconds"} and all(mailer.token(i) not in str(listed) for i in range(len(mailer.sent)))
+    assert set(listed[0]) == {"inviteId", "email", "expiresAt", "expiresInSeconds", "sentBy"} and all(mailer.token(i) not in str(listed) for i in range(len(mailer.sent)))
     clock.set(DEFAULT_NOW + timedelta(days=3))
     assert pending(client, headers, team_id).json() == {"invites": []}
 
 
-def test_only_the_creator_may_list_and_a_stranger_gets_nothing(client, headers, mailer):  # TC-021
+def test_a_member_lists_only_their_own_pending_invites_and_the_creator_lists_all(client, headers, mailer):  # TC-006, TC-007
     team_id = make_team(client, headers)
-    lee = add_member(client, headers, team_id)
-    assert pending(client, lee.headers, team_id).status_code == 403
+    m1, m2 = add_member(client, headers, team_id), add_member(client, headers, team_id)
+    send(client, m1.headers, team_id, "a@example.com")
+    send(client, m2.headers, team_id, "b@example.com")
+    send(client, headers, team_id, "c@example.com")
+    emails = lambda who: [i["email"] for i in pending(client, who, team_id).json()["invites"]]  # noqa: E731
+    assert emails(m1.headers) == ["a@example.com"] and emails(m2.headers) == ["b@example.com"]
+    assert sorted(emails(headers)) == ["a@example.com", "b@example.com", "c@example.com"]  # one frozen timestamp: no order to rely on
     assert pending(client, sign_in_new_user().headers, team_id).status_code == 404
 
 
-def test_cancelling_an_invite_kills_its_link_and_a_member_cannot_cancel(client, headers, mailer):  # TC-022
+def test_cancelling_an_invite_kills_its_link_and_a_member_cancels_only_their_own(client, headers, mailer):  # TC-008, TC-009, TC-010
     team_id, token = invited(client, headers, mailer)
     invite_id = pending(client, headers, team_id).json()["invites"][0]["inviteId"]
     lee = add_member(client, headers, team_id)
-    assert client.delete(f"/api/teams/{team_id}/invites/{invite_id}", headers=lee.headers).status_code == 403
+    res = client.delete(f"/api/teams/{team_id}/invites/{invite_id}", headers=lee.headers)
+    assert (res.status_code, error(res)) == (404, "invite-invalid")  # the creator's invite is not Lee's to cancel
+    sam = sign_in_new_user(email=SAM)
+    assert preview(client, sam.headers, token).status_code == 200
     assert client.delete(f"/api/teams/{team_id}/invites/{invite_id}", headers=headers).status_code == 200
-    res = preview(client, sign_in_new_user(email=SAM).headers, token)
+    res = preview(client, sam.headers, token)
     assert res.status_code == 409 and error(res) == "invite-revoked"
     assert pending(client, headers, team_id).json() == {"invites": []}
+    send(client, lee.headers, team_id, "lee-sent@example.com")
+    own_id = pending(client, lee.headers, team_id).json()["invites"][0]["inviteId"]
+    assert client.delete(f"/api/teams/{team_id}/invites/{own_id}", headers=lee.headers).status_code == 200
+    assert pending(client, headers, team_id).json() == {"invites": []}
+
+
+def test_members_invites_share_the_teams_caps_and_limits(client, headers, mailer):  # TC-017, TC-018
+    team_id = make_team(client, headers)
+    lee = add_member(client, headers, team_id)
+    for n in range(5):
+        assert send(client, headers, team_id, f"c{n}@example.com").status_code == 200
+        assert send(client, lee.headers, team_id, f"m{n}@example.com").status_code == 200
+    for who in (headers, lee.headers):  # ten live invites between them
+        res = send(client, who, team_id, "one-more@example.com")
+        assert res.status_code == 409 and error(res) == "invite-limit"
+    team_two = make_team(client, headers, "Second Team")
+    ben = add_member(client, headers, team_two)
+    statuses = [send(client, ben.headers, team_two, f"b{n}@example.com").status_code for n in range(11)]
+    assert statuses[:10] == [200] * 10 and statuses[10] == 409
+    for n in range(10):  # the teams' 20 a day: the first team has had 11 tries, the second 11 (refusals count)
+        send(client, headers, team_id, f"x{n}@example.com")
+    res = send(client, lee.headers, team_id, "late@example.com")
+    assert res.status_code == 429 and error(res) == "rate-limited"
+
+
+def test_a_second_member_inviting_the_same_address_replaces_the_first_members_invite(client, headers, mailer, engine):  # TC-030
+    team_id = make_team(client, headers)
+    m1, m2 = add_member(client, headers, team_id), add_member(client, headers, team_id)
+    assert send(client, m1.headers, team_id).status_code == 200
+    first = mailer.token()
+    assert send(client, m2.headers, team_id).status_code == 200
+    second = mailer.token()
+    assert [i["email"] for i in pending(client, m1.headers, team_id).json()["invites"]] == []
+    assert [i["email"] for i in pending(client, m2.headers, team_id).json()["invites"]] == [SAM]
+    assert live_rows(engine) == 1
+    sam = sign_in_new_user(email=SAM)
+    assert error(accept(client, sam.headers, first)) == "invite-revoked"
+    assert accept(client, sam.headers, second).status_code == 200
+
+
+# ---------------------------------------------------------------- who sent it (FR-9) and what refusals say (FR-13)
+
+
+def test_each_pending_invite_says_who_sent_it_by_name_or_a_neutral_label_never_an_email(client, headers, mailer):  # TC-020
+    team_id = make_team(client, headers)
+    asha = sign_in_new_user(name="Asha", email="asha.secret@example.com")
+    nameless = sign_in_new_user(email="nameless.secret@example.com")
+    for person in (asha, nameless):
+        assert join(client, person.headers, invite(client, headers, team_id).json()["code"]).status_code == 200
+    created = send(client, asha.headers, team_id, "a@example.com").json()
+    send(client, nameless.headers, team_id, "b@example.com")
+    assert created["sentBy"] == "Asha"
+    listed = pending(client, headers, team_id)
+    by_email = {i["email"]: i["sentBy"] for i in listed.json()["invites"]}
+    assert by_email == {"a@example.com": "Asha", "b@example.com": f"Player {str(nameless.user_id)[:4]}"}
+    assert "secret" not in listed.text and "secret" not in str(created)  # no part of any sender's address
+    assert pending(client, asha.headers, team_id).json()["invites"][0]["sentBy"] == "Asha"
+
+
+def test_refused_links_tell_people_to_ask_whoever_invited_them_not_the_creator(client, headers, mailer, clock):  # TC-028
+    team_id, token = invited(client, headers, mailer)
+    sam = sign_in_new_user(email=SAM).headers
+    clock.set(DEFAULT_NOW + timedelta(days=3))
+    expired = preview(client, sam, token)
+    clock.set(DEFAULT_NOW)
+    invite_id = pending(client, headers, team_id).json()["invites"][0]["inviteId"]
+    client.delete(f"/api/teams/{team_id}/invites/{invite_id}", headers=headers)
+    revoked = preview(client, sam, token)
+    team_two, token_two = invited(client, headers, mailer, email="used@example.com", name="Other Team")
+    accept(client, sign_in_new_user(email="used@example.com").headers, token_two)
+    used = accept(client, sam, token_two)
+    for res, code in ((expired, "invite-expired"), (revoked, "invite-revoked"), (used, "invite-used")):
+        assert (res.status_code, error(res)) == (409, code)
+        assert "person who invited you" in res.json()["message"] and "creator" not in res.json()["message"]
+
+
+# ---------------------------------------------------------------- a member's invites end with their membership (FR-7)
+
+
+def _two_live_invites_by(client, member, team_id, mailer):
+    """A live code and a live email invite by `member`; returns (code, email token)."""
+    code = invite(client, member.headers, team_id).json()["code"]
+    assert send(client, member.headers, team_id).status_code == 200
+    return code, mailer.token()
+
+
+def _assert_dead(client, code, token):
+    res = join(client, sign_in_new_user().headers, code)
+    assert (res.status_code, error(res)) == (409, "invite-revoked")
+    res = accept(client, sign_in_new_user(email=SAM).headers, token)
+    assert (res.status_code, error(res)) == (409, "invite-revoked")
+
+
+def test_leaving_cancels_the_leavers_live_invites_and_nobody_elses(client, headers, mailer, engine):  # TC-014
+    team_id = make_team(client, headers)
+    lee, kim = add_member(client, headers, team_id), add_member(client, headers, team_id)
+    kims_code = invite(client, kim.headers, team_id).json()["code"]
+    creators = send(client, headers, team_id, "creator-sent@example.com").status_code == 200
+    lees_code, lees_token = _two_live_invites_by(client, lee, team_id, mailer)
+    assert creators and client.post(f"/api/teams/{team_id}/leave", headers=lee.headers).status_code == 200
+    _assert_dead(client, lees_code, lees_token)
+    assert live_rows(engine, f"created_by = '{kim.user_id}'") == 1 and live_rows(engine, f"created_by = '{lee.user_id}'") == 0
+    assert live_rows(engine, "kind = 'email' AND email = 'creator-sent@example.com'") == 1
+    assert join(client, sign_in_new_user().headers, kims_code).status_code == 200
+
+
+def test_removal_cancels_the_removed_members_invites_in_that_team_only(client, headers, mailer, engine):  # TC-015
+    team_id, other_team = make_team(client, headers), make_team(client, headers, "Other Team")
+    lee = add_member(client, headers, team_id)
+    assert join(client, lee.headers, invite(client, headers, other_team).json()["code"]).status_code == 200
+    elsewhere = invite(client, lee.headers, other_team).json()["code"]
+    code, token = _two_live_invites_by(client, lee, team_id, mailer)
+    assert client.delete(f"/api/teams/{team_id}/members/{lee.user_id}", headers=headers).status_code == 200
+    _assert_dead(client, code, token)
+    assert live_rows(engine, f"created_by = '{lee.user_id}'") == 1  # the code in the other team lives on
+    assert join(client, sign_in_new_user().headers, elsewhere).status_code == 200
+
+
+def test_a_leave_that_fails_halfway_cancels_nothing(client, headers, mailer, engine, monkeypatch):  # TC-016
+    team_id = make_team(client, headers)
+    lee = add_member(client, headers, team_id)
+    code, token = _two_live_invites_by(client, lee, team_id, mailer)
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("the database went away")
+
+    monkeypatch.setattr(team_service, "_ensure_default", boom)
+    assert client.post(f"/api/teams/{team_id}/leave", headers=lee.headers).status_code == 500
+    monkeypatch.undo()
+    assert live_rows(engine, f"created_by = '{lee.user_id}'") == 2  # the revocation was rolled back with the failed leave
+    assert preview(client, sign_in_new_user(email=SAM).headers, token).status_code == 200
+    assert join(client, sign_in_new_user().headers, code).status_code == 200
+
+
+def test_inviting_while_leaving_never_leaves_a_live_invite_behind(client, make_client, headers, mailer, engine):  # TC-016
+    team_id = make_team(client, headers)
+    clients = [make_client(), make_client()]
+    for _ in range(8):  # a race: repeat it, so a lock-order mistake shows up as a deadlock (500) rather than by luck
+        lee = add_member(client, headers, team_id)
+        barrier = threading.Barrier(2)
+
+        def go(i):
+            barrier.wait()
+            return invite(clients[0], lee.headers, team_id) if i == 0 else clients[1].post(f"/api/teams/{team_id}/leave", headers=lee.headers)
+
+        with ThreadPoolExecutor(2) as pool:
+            made, left = list(pool.map(go, range(2)))
+        assert left.status_code == 200 and made.status_code in (200, 404)  # the invite came first, or the leave did
+        assert live_rows(engine, f"created_by = '{lee.user_id}'") == 0
 
 
 # ---------------------------------------------------------------- looking at and accepting (FR-11 to FR-16)

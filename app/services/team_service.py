@@ -30,7 +30,7 @@ from app.services.errors import GameError
 MAX_TEAMS_PER_USER = 3
 MAX_MEMBERS = 12
 MAX_LIVE_INVITES = 10
-INVITE_TTL = timedelta(minutes=3)
+INVITE_TTL = timedelta(minutes=10)
 EMAIL_INVITE_TTL = timedelta(days=3)
 NAME_MIN, NAME_MAX = 3, 40
 CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"  # no 0/O, 1/I/L: unambiguous when read aloud or copied by hand
@@ -143,6 +143,12 @@ def _require_creator(member: TeamMember) -> None:
         raise GameError("forbidden", "Only the person who created the team can do that.")
 
 
+def _invite_scope(member: TeamMember) -> str:
+    """Whose invites this member may list and cancel: every invite in the team for the creator, only their own otherwise.
+    Making an invite needs no rights beyond being in the team (`member_team` already answers 404 to everyone else)."""
+    return "all" if member.role == "creator" else "own"
+
+
 def _ensure_default(session: Session, user_id: uuid.UUID) -> None:
     """After a user loses a team: if they have teams left and none is the default, the oldest becomes it."""
     if _has_default(session, user_id):
@@ -210,7 +216,16 @@ def delete_team(session: Session, user: User, raw_team_id: str) -> None:
     _ensure_default(session, user.id)
 
 
-def leave_team(session: Session, user: User, raw_team_id: str) -> None:
+def _revoke_live_invites_of(session: Session, team_id: uuid.UUID, user_id: uuid.UUID, now: datetime) -> None:
+    """Whoever leaves or is removed takes their unused invites with them, so nobody joins on a former member's say-so."""
+    session.execute(
+        update(TeamInvite)
+        .where(TeamInvite.team_id == team_id, TeamInvite.created_by == user_id, TeamInvite.used_at.is_(None), TeamInvite.revoked_at.is_(None))
+        .values(revoked_at=now)
+    )
+
+
+def leave_team(session: Session, user: User, raw_team_id: str, now: datetime) -> None:
     _lock_user(session, user.id)
     team, member = member_team(session, user, raw_team_id, lock=True)
     if member.role == "creator":
@@ -218,12 +233,13 @@ def leave_team(session: Session, user: User, raw_team_id: str) -> None:
             raise GameError("creator-cannot-leave", "Remove the other members first, or delete the team once you are alone.")
         session.delete(team)  # a creator alone in the team leaving is the same as deleting it
     else:
+        _revoke_live_invites_of(session, team.id, user.id, now)
         session.delete(member)
     session.flush()
     _ensure_default(session, user.id)
 
 
-def remove_member(session: Session, user: User, raw_team_id: str, target_id: uuid.UUID) -> None:
+def remove_member(session: Session, user: User, raw_team_id: str, target_id: uuid.UUID, now: datetime) -> None:
     _lock_user_if_any(session, target_id)  # the person losing the team: their default may move
     team, member = member_team(session, user, raw_team_id, lock=True)
     _require_creator(member)
@@ -232,6 +248,7 @@ def remove_member(session: Session, user: User, raw_team_id: str, target_id: uui
     target = _membership(session, team.id, target_id)
     if target is None:
         raise GameError("unknown-team", "That person is not in this team.")
+    _revoke_live_invites_of(session, team.id, target_id, now)
     session.delete(target)
     session.flush()
     _ensure_default(session, target_id)
@@ -254,8 +271,8 @@ def choose_solo(user: User) -> None:
 
 def create_invite(session: Session, user: User, raw_team_id: str, now: datetime) -> tuple[TeamInvite, str]:
     """A new single-use code. The plain code exists only in this return value: only its hash is stored."""
-    team, member = member_team(session, user, raw_team_id, lock=True)
-    _require_creator(member)
+    _lock_user(session, user.id)  # user, then team, then invite: the new invite row points at this user, and a leave locks the user first
+    team, _ = member_team(session, user, raw_team_id, lock=True)
     if _count_members(session, team.id) >= MAX_MEMBERS:
         raise GameError("team-full", f"The team already has {MAX_MEMBERS} members.")
     live = session.scalar(
@@ -282,9 +299,9 @@ def create_invite(session: Session, user: User, raw_team_id: str, now: datetime)
 
 def revoke_invite(session: Session, user: User, raw_team_id: str, invite_id: uuid.UUID, now: datetime) -> None:
     team, member = member_team(session, user, raw_team_id, lock=True)
-    _require_creator(member)
     invite = session.get(TeamInvite, invite_id)
-    if invite is None or invite.team_id != team.id:
+    # Someone else's invite answers exactly like one that does not exist, so a member cannot probe for other people's invites.
+    if invite is None or invite.team_id != team.id or (_invite_scope(member) == "own" and invite.created_by != user.id):
         raise GameError("invite-invalid", "That invite code does not exist.")
     if invite.used_at is None and invite.revoked_at is None:
         invite.revoked_at = now
@@ -371,14 +388,13 @@ def create_email_invite(session: Session, user: User, raw_team_id: str, raw_emai
     """A new emailed invite: (invite, the secret token, the team's name). Only the token's keyed hash is stored; the token
     exists in this return value alone and goes straight into the email. Sending is the caller's job, after the commit."""
     email = _clean_email(raw_email)
-    team, member = member_team(session, user, raw_team_id)
-    _require_creator(member)  # before counting, so a non-creator cannot use up the team's allowance
+    team, _ = member_team(session, user, raw_team_id)  # before counting, so an outsider (404) cannot use up the team's allowance
     _count_send(session, rate_limit.EMAIL_INVITES_PER_USER, str(user.id), now)
     _count_send(session, rate_limit.EMAIL_INVITES_PER_TEAM, str(team.id), now)
     _count_send(session, rate_limit.EMAIL_INVITES_PER_ADDRESS, email, now)
 
-    team, member = member_team(session, user, raw_team_id, lock=True)  # the commits above released every lock: look again
-    _require_creator(member)
+    _lock_user(session, user.id)  # same order as everywhere: user, then team, then invite
+    team, _ = member_team(session, user, raw_team_id, lock=True)  # the commits above released every lock: look again
     if _count_members(session, team.id) >= MAX_MEMBERS:
         raise GameError("team-full", f"The team already has {MAX_MEMBERS} members.")
     invited = session.scalar(select(User.id).where(User.email == email))
@@ -412,17 +428,16 @@ def revoke_after_failed_send(session: Session, invite_id: uuid.UUID, now: dateti
 
 
 def list_email_invites(session: Session, user: User, raw_team_id: str, now: datetime) -> list[TeamInvite]:
-    """The creator's open email invites, oldest first. Used, cancelled and expired ones are not listed."""
+    """The open email invites this member may see, oldest first: all of the team's for the creator, only their own for a member.
+    Used, cancelled and expired ones are not listed."""
     team, member = member_team(session, user, raw_team_id)
-    _require_creator(member)
-    return list(
-        session.scalars(
-            select(TeamInvite).where(
-                TeamInvite.team_id == team.id, TeamInvite.kind == "email", TeamInvite.used_at.is_(None),
-                TeamInvite.revoked_at.is_(None), TeamInvite.expires_at > now,
-            ).order_by(TeamInvite.created_at, TeamInvite.id)
-        )
+    query = select(TeamInvite).where(
+        TeamInvite.team_id == team.id, TeamInvite.kind == "email", TeamInvite.used_at.is_(None),
+        TeamInvite.revoked_at.is_(None), TeamInvite.expires_at > now,
     )
+    if _invite_scope(member) == "own":
+        query = query.where(TeamInvite.created_by == user.id)
+    return list(session.scalars(query.order_by(TeamInvite.created_at, TeamInvite.id)))
 
 
 def _invalid_link() -> GameError:
@@ -441,11 +456,11 @@ def _find_email_invite(session: Session, token: str) -> TeamInvite:
 def _require_open_for(invite: TeamInvite, user: User, now: datetime) -> None:
     """Why this person cannot use this invite right now, as an error; returns when they can."""
     if invite.revoked_at is not None:
-        raise GameError("invite-revoked", "This invite was cancelled. Ask the team creator for a new one.")
+        raise GameError("invite-revoked", "This invite was cancelled. Ask the person who invited you for a new one.")
     if invite.used_at is not None:
-        raise GameError("invite-used", "This invite was already used. Each invite works once. Ask the team creator for a new one.")
+        raise GameError("invite-used", "This invite was already used. Each invite works once. Ask the person who invited you for a new one.")
     if invite.expires_at <= now:
-        raise GameError("invite-expired", "This invite has expired. Invites last 3 days. Ask the team creator to send a new one.")
+        raise GameError("invite-expired", "This invite has expired. Invites last 3 days. Ask the person who invited you to send a new one.")
     if invite.email != user.email.lower():
         raise GameError(
             "invite-wrong-account",
