@@ -243,7 +243,7 @@ def test_at_most_ten_live_codes_and_dead_ones_do_not_count(client, clock, header
     assert invite(client, headers, team_id).status_code == 200
     assert invite(client, headers, team_id).status_code == 200
     assert error(invite(client, headers, team_id)) == "invite-limit"
-    clock.set(clock.now() + timedelta(minutes=4))  # the rest expire
+    clock.set(clock.now() + timedelta(minutes=11))  # the rest expire (codes last 10)
     assert invite(client, headers, team_id).status_code == 200
 
 
