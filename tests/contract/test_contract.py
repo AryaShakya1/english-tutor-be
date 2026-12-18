@@ -196,7 +196,7 @@ def test_team_error_bodies(client, headers):
     team_id = make_team(client, owner, "Elsewhere")
     code = client.post(f"/api/teams/{team_id}/invites", headers=owner).json()["code"]
     from datetime import timedelta
-    client.app.state.now = lambda: datetime(2026, 12, 2, 6, 0, tzinfo=UTC) + timedelta(minutes=5)
+    client.app.state.now = lambda: datetime(2026, 12, 2, 6, 0, tzinfo=UTC) + timedelta(minutes=11)  # past the 10 minute code lifetime
     expired = client.post("/api/teams/join", json={"code": code}, headers=sign_in_new_user().headers)
     assert expired.json()["error"] == "invite-expired"
     assert_same_shape(expired.json(), fixture("error-invite-expired.json"))

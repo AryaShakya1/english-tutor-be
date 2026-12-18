@@ -186,6 +186,7 @@ class EmailInviteOut(Wire):
     email: str
     expires_at: datetime  # by the server's clock; the link itself is only ever in the email
     expires_in_seconds: int  # time left by the server's clock, so the page never needs its own
+    sent_by: str  # who sent it: the sender's name, else the neutral "Player 1a2b" teammates see on the board. Never an email address
 
 
 class EmailInvitesOut(Wire):

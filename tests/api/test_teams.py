@@ -1,6 +1,7 @@
 """Teams over HTTP: create, caps, names, invites, join, leave, remove, delete, default (TC-T01 to T13)."""
 import hashlib
 import threading
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from datetime import timedelta
 
@@ -136,7 +137,7 @@ def test_invite_shape_and_only_a_hash_is_stored(client, headers, engine):  # TC-
     res = invite(client, headers, team_id)
     body = res.json()
     assert res.status_code == 200 and set(body) == {"inviteId", "code", "expiresAt", "expiresInSeconds"}
-    assert body["expiresInSeconds"] == 180
+    assert body["expiresInSeconds"] == 600
     plain = body["code"].replace("-", "")
     assert len(body["code"]) == 7 and body["code"][3] == "-" and len(plain) == 6
     assert all(c in team_service.CODE_ALPHABET for c in plain)
@@ -167,13 +168,13 @@ def test_the_code_may_be_typed_with_or_without_dash_in_any_case(client, headers,
     assert join(client, sign_in_new_user().headers, typed).status_code == 200
 
 
-def test_the_code_works_at_2_59_and_expires_at_3_00(client, clock, headers):  # TC-T07
+def test_the_code_works_at_9_59_and_expires_at_10_00(client, clock, headers):  # TC-T07
     team_id = make_team(client, headers)
     early = invite(client, headers, team_id).json()
     late = invite(client, headers, team_id).json()
-    clock.set(clock.now() + timedelta(minutes=2, seconds=59))
+    clock.set(clock.now() + timedelta(minutes=9, seconds=59))
     assert join(client, sign_in_new_user().headers, early["code"]).status_code == 200
-    clock.set(clock.now() + timedelta(seconds=2))  # 3:01
+    clock.set(clock.now() + timedelta(seconds=2))  # 10:01
     res = join(client, sign_in_new_user().headers, late["code"])
     assert res.status_code == 409 and error(res) == "invite-expired"
 
@@ -242,30 +243,94 @@ def test_at_most_ten_live_codes_and_dead_ones_do_not_count(client, clock, header
     assert invite(client, headers, team_id).status_code == 200
     assert invite(client, headers, team_id).status_code == 200
     assert error(invite(client, headers, team_id)) == "invite-limit"
-    clock.set(clock.now() + timedelta(minutes=4))  # the rest expire
+    clock.set(clock.now() + timedelta(minutes=11))  # the rest expire (codes last 10)
     assert invite(client, headers, team_id).status_code == 200
 
 
 # ---------------------------------------------------------------- who may do what
 
 
-def test_only_the_creator_may_invite_remove_or_delete_and_outsiders_see_404(client, headers):  # TC-T10
+def test_members_may_invite_but_only_the_creator_removes_or_deletes_and_outsiders_see_404(client, headers):  # TC-T10, TC-011, TC-012
     team_id = make_team(client, headers)
     member = join_new_user(client, team_id, headers)
     outsider = sign_in_new_user().headers
     made = invite(client, headers, team_id).json()
-    for who, status, code in ((member.headers, 403, "forbidden"), (outsider, 404, "unknown-team")):
-        for method, path in (
-            ("POST", f"/api/teams/{team_id}/invites"),
-            ("DELETE", f"/api/teams/{team_id}/invites/{made['inviteId']}"),
-            ("DELETE", f"/api/teams/{team_id}/members/{member.user_id}"),
-            ("DELETE", f"/api/teams/{team_id}"),
-        ):
-            res = client.request(method, path, headers=who)
-            assert (res.status_code, error(res)) == (status, code), (method, path)
+    # A member may make a code of their own, but the creator's invite is not theirs to cancel (and answers like an unknown one).
+    assert invite(client, member.headers, team_id).status_code == 200
+    res = client.delete(f"/api/teams/{team_id}/invites/{made['inviteId']}", headers=member.headers)
+    assert (res.status_code, error(res)) == (404, "invite-invalid")
+    for method, path in (
+        ("DELETE", f"/api/teams/{team_id}/members/{member.user_id}"),
+        ("DELETE", f"/api/teams/{team_id}"),
+    ):
+        res = client.request(method, path, headers=member.headers)
+        assert (res.status_code, error(res)) == (403, "forbidden"), (method, path)
+    for method, path in (
+        ("POST", f"/api/teams/{team_id}/invites"),
+        ("DELETE", f"/api/teams/{team_id}/invites/{made['inviteId']}"),
+        ("DELETE", f"/api/teams/{team_id}/members/{member.user_id}"),
+        ("DELETE", f"/api/teams/{team_id}"),
+    ):
+        res = client.request(method, path, headers=outsider)
+        assert (res.status_code, error(res)) == (404, "unknown-team"), (method, path)
     assert client.get(f"/api/teams/{team_id}/leaderboard", headers=outsider).status_code == 404
     assert client.post(f"/api/teams/{team_id}/leave", headers=outsider).status_code == 404
     assert client.get("/api/teams/not-a-uuid/leaderboard", headers=headers).status_code == 404
+
+
+def test_a_code_made_by_a_member_brings_a_newcomer_in_once(client, headers):  # TC-001, TC-002
+    team_id = make_team(client, headers)
+    member = join_new_user(client, team_id, headers)
+    res = invite(client, member.headers, team_id)
+    body = res.json()
+    assert res.status_code == 200 and body["expiresInSeconds"] == 600 and len(body["code"].replace("-", "")) == 6
+    newcomer = sign_in_new_user().headers
+    assert join(client, newcomer, body["code"]).status_code == 200
+    assert count_members(client, headers, team_id) == 3
+    res = join(client, sign_in_new_user().headers, body["code"])
+    assert res.status_code == 409 and error(res) == "invite-used"
+
+
+def test_a_members_code_respects_the_code_cap_and_a_full_team(client, headers):  # TC-003, TC-017
+    team_id = make_team(client, headers)
+    member = join_new_user(client, team_id, headers)
+    for _ in range(5):
+        assert invite(client, headers, team_id).status_code == 200
+    for _ in range(5):
+        assert invite(client, member.headers, team_id).status_code == 200
+    for who in (headers, member.headers):  # the ten live codes are the whole team's, whoever made them
+        res = invite(client, who, team_id)
+        assert res.status_code == 409 and error(res) == "invite-limit"
+    full = make_team(client, headers, "Full House")
+    people = [join_new_user(client, full, headers) for _ in range(11)]
+    res = invite(client, people[0].headers, full)
+    assert res.status_code == 409 and error(res) == "team-full"
+
+
+def test_a_member_cancels_their_own_invite_the_creator_cancels_any(client, headers):  # TC-008, TC-009, TC-010
+    team_id = make_team(client, headers)
+    m1, m2 = join_new_user(client, team_id, headers), join_new_user(client, team_id, headers)
+    mine, theirs = invite(client, m1.headers, team_id).json(), invite(client, m2.headers, team_id).json()
+    res = client.delete(f"/api/teams/{team_id}/invites/{theirs['inviteId']}", headers=m1.headers)
+    assert (res.status_code, error(res)) == (404, "invite-invalid")
+    unknown = client.delete(f"/api/teams/{team_id}/invites/{uuid.uuid4()}", headers=m1.headers)
+    assert unknown.json() == res.json()  # someone else's invite looks like one that does not exist
+    assert client.delete(f"/api/teams/{team_id}/invites/{mine['inviteId']}", headers=m1.headers).status_code == 200
+    assert error(join(client, sign_in_new_user().headers, mine["code"])) == "invite-revoked"
+    assert join(client, sign_in_new_user().headers, theirs["code"]).status_code == 200  # still live: m1 could not cancel it
+    third = invite(client, m2.headers, team_id).json()
+    assert client.delete(f"/api/teams/{team_id}/invites/{third['inviteId']}", headers=headers).status_code == 200
+    assert error(join(client, sign_in_new_user().headers, third["code"])) == "invite-revoked"
+
+
+def test_two_members_each_keep_one_live_code_and_cancelling_one_leaves_the_other(client, headers):  # TC-026
+    team_id = make_team(client, headers)
+    m1, m2 = join_new_user(client, team_id, headers), join_new_user(client, team_id, headers)
+    first, other = invite(client, m1.headers, team_id).json(), invite(client, m2.headers, team_id).json()
+    assert invite(client, m1.headers, team_id).status_code == 200  # the page then cancels m1's earlier code
+    assert client.delete(f"/api/teams/{team_id}/invites/{first['inviteId']}", headers=m1.headers).status_code == 200
+    assert error(join(client, sign_in_new_user().headers, first["code"])) == "invite-revoked"
+    assert join(client, sign_in_new_user().headers, other["code"]).status_code == 200
 
 
 def test_delete_needs_the_creator_to_be_alone_and_leaving_rules(client, headers, engine):  # TC-T11

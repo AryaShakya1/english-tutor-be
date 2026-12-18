@@ -8,6 +8,7 @@ import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, Query, Request
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.api.deps import client_ip, current_user, get_now, get_today, require_same_origin
@@ -73,15 +74,17 @@ def delete(team_id: str, user: User = Depends(current_user), session: Session = 
 
 
 @router.post("/{team_id}/leave", response_model=OkOut)
-def leave(team_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
-    team_service.leave_team(session, user, team_id)
+def leave(team_id: str, user: User = Depends(current_user), session: Session = Depends(get_session), now: datetime = Depends(get_now)):
+    team_service.leave_team(session, user, team_id, now)
     session.commit()
     return OkOut(ok=True)
 
 
 @router.delete("/{team_id}/members/{user_id}", response_model=OkOut)
-def remove_member(team_id: str, user_id: str, user: User = Depends(current_user), session: Session = Depends(get_session)):
-    team_service.remove_member(session, user, team_id, _id(user_id))
+def remove_member(
+    team_id: str, user_id: str, user: User = Depends(current_user), session: Session = Depends(get_session), now: datetime = Depends(get_now)
+):
+    team_service.remove_member(session, user, team_id, _id(user_id), now)
     session.commit()
     return OkOut(ok=True)
 
@@ -117,13 +120,25 @@ def create_email_invite(
         team_service.revoke_after_failed_send(session, invite.id, now)
         session.commit()
         raise GameError("email-failed", "We could not send that email. No invite was made. Please try again.") from None
-    return EmailInviteOut(invite_id=invite.id, email=invite.email, expires_at=invite.expires_at, expires_in_seconds=_left(invite, now))
+    return EmailInviteOut(
+        invite_id=invite.id, email=invite.email, expires_at=invite.expires_at, expires_in_seconds=_left(invite, now),
+        sent_by=leaderboard_service.display_name(user),
+    )
 
 
 @router.get("/{team_id}/invites/email", response_model=EmailInvitesOut)
 def list_email_invites(team_id: str, user: User = Depends(current_user), session: Session = Depends(get_session), now: datetime = Depends(get_now)):
     invites = team_service.list_email_invites(session, user, team_id, now)
-    return EmailInvitesOut(invites=[EmailInviteOut(invite_id=i.id, email=i.email, expires_at=i.expires_at, expires_in_seconds=_left(i, now)) for i in invites])
+    senders = {u.id: u for u in session.scalars(select(User).where(User.id.in_({i.created_by for i in invites})))}
+    return EmailInvitesOut(
+        invites=[
+            EmailInviteOut(
+                invite_id=i.id, email=i.email, expires_at=i.expires_at, expires_in_seconds=_left(i, now),
+                sent_by=leaderboard_service.display_name(senders[i.created_by]),
+            )
+            for i in invites
+        ]
+    )
 
 
 @router.delete("/{team_id}/invites/{invite_id}", response_model=OkOut)
