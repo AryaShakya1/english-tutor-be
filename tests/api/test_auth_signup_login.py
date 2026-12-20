@@ -58,7 +58,7 @@ def test_opening_the_emailed_link_verifies_the_address_and_signs_in(client, engi
     assert res.status_code == 200
     body = res.json()
     assert set(body) == {"user"}
-    assert set(body["user"]) == {"id", "email", "name", "provider", "picture", "role"}
+    assert set(body["user"]) == {"id", "email", "name", "username", "provider", "picture", "role"}
     assert (body["user"]["email"], body["user"]["name"], body["user"]["provider"]) == ("asha@example.com", "Asha", "password")
     assert set(set_cookies(res)) == {"access_token", "refresh_token"}
     assert scalar(engine, "SELECT email_verified FROM users") is True

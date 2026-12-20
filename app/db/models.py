@@ -34,6 +34,7 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(320), unique=True)  # trimmed and lower-cased before it is stored
     password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)  # null for Google-only users
     name: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    username: Mapped[str | None] = mapped_column(String(20), unique=True, nullable=True)  # lower-case, set by the person in Settings
     picture: Mapped[str | None] = mapped_column(String(2048), nullable=True)  # a Google profile picture's https link
     role: Mapped[str] = mapped_column(String(16), default="user", server_default="user")
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
