@@ -1,7 +1,7 @@
 """Starting games, guessing and buying hints. The only code that reads a game's answer.
 
 Every call that changes a game locks its row (SELECT ... FOR UPDATE), so two simultaneous requests
-can never exceed 6 guesses, double-apply a hint, or credit XP twice. Lock order is game then player;
+can never exceed 6 guesses, double-apply a hint, or credit a finish twice. Lock order is game then player;
 start_game takes its game locks (dropping yesterday's unfinished daily game) before it locks the player.
 
 Which word a game gets comes from the day's cluster (app/data/clusters.json): the daily word is the cluster's daily
@@ -32,6 +32,7 @@ from app.domain.rules import (
     score_guess,
 )
 from app.domain.words import TOTAL_WORDS, WordEntry, cluster_day, cluster_for_day, cluster_of, entry_for, is_allowed_guess
+from app.services import milestones, team_event_service
 from app.services.errors import GameError
 from app.services.player_service import DailyLimit, apply_stats, daily_limit_of, games_started_on, lock_player, stats_of
 
@@ -140,7 +141,7 @@ def start_game(
     if mode not in ("daily", "practice"):
         raise GameError("bad-request", 'mode must be "daily" or "practice".')
     if mode == "daily":
-        # An unfinished game from an earlier day is dropped: no XP, no streak change, no learned word. This takes game
+        # An unfinished game from an earlier day is dropped: no streak change, no learned word. This takes game
         # row locks, so it runs before the player lock: guesses lock a game and then the player, and the other order
         # could deadlock with a guess sent at the moment the Nepal day changes.
         session.execute(
@@ -199,7 +200,7 @@ def _lock_game(session: Session, player: Player, game_id: uuid.UUID, today: int)
 def submit_guess(
     session: Session, player: Player, game_id: uuid.UUID, raw_guess: object, today: int, now: datetime | None = None
 ) -> GameOutcome:
-    """Checks one guess. When it ends the game, also settles XP, streak, learned words and badges.
+    """Checks one guess. When it ends the game, also settles streak, learned words and badges.
 
     `now` is the request's clock: it becomes the time the word was learned (the database clock when not given).
     """
@@ -223,6 +224,10 @@ def submit_guess(
         game.finished_at = now or datetime.now(UTC)
         result = _settle(session, player, game, today, now)
     session.flush()
+    if result is not None and game.mode == "daily":
+        when = now or datetime.now(UTC)
+        team_event_service.record(session, player.user_id, "word", {"won": game.won, "guesses": len(game.guesses)}, str(game.id), when)
+        milestones.record_milestones(session, player.user_id, today, when)
     limit = daily_limit_of(session, player, today) if result is not None else None
     return GameOutcome(_view(session, player, game, today), result, limit)
 

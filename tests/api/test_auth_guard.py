@@ -131,5 +131,5 @@ def test_one_users_progress_is_not_anothers(client):  # TC-A39
     game = start(client, a.headers).json()["gameId"]
     assert guess(client, a.headers, game, DAILY_WORD).json()["won"] is True
     mine, theirs = me(client, a.headers).json()["stats"], me(client, b.headers).json()["stats"]
-    assert mine["xp"] > 0 and mine["learned"] == [DAILY_WORD] and mine["badges"]
-    assert (theirs["xp"], theirs["learned"], theirs["badges"], theirs["played"]) == (0, [], [], 0)
+    assert mine["wins"] == 1 and mine["learned"] == [DAILY_WORD] and mine["badges"]
+    assert (theirs["wins"], theirs["learned"], theirs["badges"], theirs["played"]) == (0, [], [], 0)

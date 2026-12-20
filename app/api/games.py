@@ -7,7 +7,6 @@ from sqlalchemy.orm import Session
 from app.api.deps import current_player, get_now, get_today, require_same_origin
 from app.db.models import Player
 from app.db.session import get_session
-from app.domain.progression import level_for
 from app.schemas import DailyLimitOut, FinishResultOut, GameViewOut, GuessIn, GuessOut, StartGameIn, StatsOut
 from app.services import game_service
 from app.services.errors import GameError
@@ -51,11 +50,7 @@ def guess(
         r = outcome.result
         result = FinishResultOut(
             stats=StatsOut.model_validate(r.stats),
-            level=level_for(r.stats.xp),
-            gained=r.gained,
-            hint_cost=r.hint_cost,
             unlocked=r.unlocked,
-            level_up=r.level_up,
             daily_limit=DailyLimitOut.model_validate(outcome.daily_limit),
         )
     return GuessOut(**data, result=result)

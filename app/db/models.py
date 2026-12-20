@@ -17,6 +17,7 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -195,6 +196,26 @@ class GameEvent(Base):
     )
 
 
+class CrosswordRun(Base):
+    """One player's go at one day's crossword. `letters` is 25 characters, row by row: `#` for a block, `.` for an empty cell."""
+
+    __tablename__ = "crossword_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(Uuid, primary_key=True, default=uuid.uuid4)
+    player_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"))
+    day: Mapped[int] = mapped_column(Integer)  # Nepal day number of the puzzle
+    letters: Mapped[str] = mapped_column(String(25))
+    hints_used: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    status: Mapped[str] = mapped_column(String(16), default="in_progress", server_default="in_progress")
+    solved_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("status IN ('in_progress', 'solved', 'revealed')", name="ck_crossword_runs_status"),
+        UniqueConstraint("player_id", "day", name="uq_crossword_runs_player_day"),
+    )
+
+
 class Team(Base):
     """A group of up to 12 players. `name_key` is the trimmed, case-folded name: the app-wide uniqueness check."""
 
@@ -251,3 +272,26 @@ class TeamInvite(Base):
     used_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class TeamEvent(Base):
+    """Something a teammate did, shown in the team's activity feed. Holds counts and results only: never a word, a guess or an email.
+    `ref` makes a repeat harmless (a game id, a run id, or "<days>:<day>" for a streak milestone; empty for a join)."""
+
+    __tablename__ = "team_events"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    team_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    kind: Mapped[str] = mapped_column(String(16))  # word | crossword | joined | streak
+    detail: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
+    ref: Mapped[str] = mapped_column(String(64), default="", server_default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    __table_args__ = (
+        CheckConstraint("kind IN ('word', 'crossword', 'joined', 'streak')", name="ck_team_events_kind"),
+        UniqueConstraint("team_id", "kind", "user_id", "ref", name="uq_team_events_once"),
+        Index("ix_team_events_team_created", "team_id", text("created_at DESC")),
+        # A team milestone is one line for the team, whoever finished first that day.
+        Index("uq_team_events_streak_once", "team_id", "ref", unique=True, postgresql_where=text("kind = 'streak'")),
+    )

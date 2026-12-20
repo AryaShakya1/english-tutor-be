@@ -1,0 +1,14 @@
+{
+  "personalStreak": 9,
+  "teamStreak": 14,
+  "today": "2026-12-19",
+  "week": [
+    {"date": "2026-12-14", "weekday": "Monday", "state": "done"},
+    {"date": "2026-12-15", "weekday": "Tuesday", "state": "done"},
+    {"date": "2026-12-16", "weekday": "Wednesday", "state": "missed"},
+    {"date": "2026-12-17", "weekday": "Thursday", "state": "done"},
+    {"date": "2026-12-18", "weekday": "Friday", "state": "done"},
+    {"date": "2026-12-19", "weekday": "Saturday", "state": "today"},
+    {"date": "2026-12-20", "weekday": "Sunday", "state": "upcoming"}
+  ]
+}

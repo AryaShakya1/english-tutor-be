@@ -1,8 +1,9 @@
-"""A team's daily and weekly boards, read from members' daily games and ranked by `app/domain/leaderboard.py`.
+"""A team's daily and weekly boards, read from members' daily games and crosswords and ranked by `app/domain/leaderboard.py`.
 
-What a teammate learns about someone else is only: played / playing / not played, and for a FINISHED game whether it
-was solved, how many guesses it took and when it ended. Never the word, never a guess, never anything from a game
-still in progress beyond the fact that it is.
+Every member gets points from both games (`app/domain/scoring.py`). What a teammate learns about someone else is only
+statuses, counts and points: played / playing / not played, and for a FINISHED game whether it was solved, how many
+guesses (or free reveals) it took and when it ended. Never the word, a guess, a crossword letter or answer, and
+nothing from a game still in progress beyond the fact that it is.
 """
 import uuid
 from dataclasses import dataclass
@@ -11,18 +12,35 @@ from datetime import date, datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import Game, Player, Team, TeamMember, User
+from app.db.models import CrosswordRun, Game, Player, Team, TeamMember, User
 from app.domain.clock import date_of, npt_day_number, range_bounds
-from app.domain.leaderboard import DailyEntry, WeeklyEntry, rank_daily, rank_weekly
+from app.domain.crossword_streak import streak
+from app.domain.leaderboard import ScoreEntry, rank_scores
 from app.domain.rules import MAX_GUESSES, score_guess
+from app.domain.scoring import crossword_points, word_points
+from app.domain.checkin import checkin_streak
 from app.services.errors import GameError
+from app.services.finished_days import finished_days
 
-RANGES = ("daily", "weekly", "yesterday")
+RANGES = ("daily", "weekly", "yesterday", "month", "alltime")
+PERIODS = ("weekly", "month", "alltime")  # the ranges built from a span of days, ranked by average points per active day
 
 
 def display_name(user: User) -> str:
     """What teammates see: the name, or a neutral "Player 1a2b" for someone who gave none. Never any part of the email."""
     return (user.name or "").strip() or f"Player {str(user.id)[:4]}"
+
+
+@dataclass(frozen=True)
+class CrosswordEntry:
+    """One member's crossword: statuses and counts only, never a letter or an answer."""
+
+    streak: int  # the person's own days solved in a row, whatever team they joined when
+    status: str | None = None  # daily: solved | revealed | playing | not-played
+    free_reveals_used: int | None = None  # daily, finished runs only
+    days_solved: int | None = None  # weekly
+    days_played: int | None = None
+    day_results: list[str | None] | None = None  # weekly: "solved" / "revealed" / None for each of the 7 days, Monday first
 
 
 @dataclass(frozen=True)
@@ -45,6 +63,14 @@ class BoardEntry:
     # who has finished today's word themselves (or to the player): the pattern could otherwise hint at the answer.
     marks: list[list[str]] | None = None
     day_results: list[str | None] | None = None  # weekly: "won" / "lost" / None for each of the 7 days, Monday first
+    crossword: CrosswordEntry | None = None  # null for the yesterday range
+    points: int | None = None  # word + crossword points: today (daily) or the week's total (weekly)
+    word_points: int | None = None
+    crossword_points: int | None = None
+    hints: int | None = None  # daily: letters the member bought in a finished word (a count, never which)
+    days_active: int | None = None  # weekly: days with at least one finished game
+    average_points: float | None = None  # weekly: points divided by days_active, one decimal (the weekly ranking score)
+    checkin_streak: int | None = None  # weekly, month, alltime: consecutive days with a finished daily word or crossword
 
 
 @dataclass(frozen=True)
@@ -62,6 +88,10 @@ class Summary:
     average_guesses: float | None = None
     distribution: list[int] | None = None  # daily: solved in 1..6 guesses, then "not solved"
     days: list[DayStat] | None = None  # weekly: one per day, Monday first
+    points: int = 0  # the whole team's points in the range
+    finished_both: int = 0  # members with a finished word and a finished crossword (daily: today; weekly: this week)
+    finished_one: int = 0
+    finished_none: int = 0
 
 
 @dataclass(frozen=True)
@@ -85,24 +115,68 @@ def _members(session: Session, team: Team) -> list[tuple[TeamMember, User, Playe
     return [(m, u, p) for m, u, p in rows]
 
 
+def _crossword_runs(session: Session, members: list[tuple[TeamMember, User, Player]], today: int) -> dict[uuid.UUID, dict[int, CrosswordRun]]:
+    """Every member's crossword runs up to `today`, by player and day: one query for the whole team."""
+    runs: dict[uuid.UUID, dict[int, CrosswordRun]] = {p.id: {} for _, _, p in members}
+    # Only the columns the board needs: the letters of a grid never enter this service.
+    columns = select(CrosswordRun.player_id, CrosswordRun.day, CrosswordRun.status, CrosswordRun.hints_used)
+    for run in session.execute(columns.where(CrosswordRun.player_id.in_(list(runs)), CrosswordRun.day <= today)):
+        runs[run.player_id][run.day] = run  # type: ignore[assignment]  (a row with .status and .hints_used, like the model)
+    return runs
+
+
+def _solved_days(runs: dict[int, CrosswordRun]) -> set[int]:
+    return {d for d, r in runs.items() if r.status == "solved"}
+
+
 def board(session: Session, team: Team, viewer: User, range_name: str, today: int) -> Board:
     if range_name not in RANGES:
-        raise GameError("bad-request", "Choose daily, weekly or yesterday.")
+        raise GameError("bad-request", "Choose daily, weekly, month, alltime or yesterday.")
     members = _members(session, team)
     if range_name in ("daily", "yesterday"):
         day = today if range_name == "daily" else today - 1
         # Yesterday's board is for the congratulations screen: no colour grids, they are not shown there.
-        entries, summary = _daily(session, members, viewer, day, with_marks=range_name == "daily")
+        entries, summary = _daily(session, members, viewer, day, with_marks=range_name == "daily", show_crossword=range_name == "daily")
         first = last = day
     else:
-        first, last = range_bounds("week", today)
-        entries, summary = _weekly(session, members, viewer, first, today)
+        first, last = range_bounds({"weekly": "week", "month": "month", "alltime": "all"}[range_name], today)
+        first = 0 if first is None else first
+        entries, summary = _period(session, members, viewer, first, today, weekly=range_name == "weekly")
+        if range_name == "alltime":
+            last = today
     return Board(range_name, team.id, team.name, date_of(first), date_of(last), entries, summary)
 
 
+def _crossword_today(runs: dict[int, CrosswordRun], today: int) -> CrosswordEntry:
+    run = runs.get(today)
+    status = "not-played" if run is None else "playing" if run.status == "in_progress" else run.status
+    finished = status in ("solved", "revealed")
+    return CrosswordEntry(
+        streak=streak(_solved_days(runs), today), status=status, free_reveals_used=run.hints_used if run and finished else None
+    )
+
+
+def _word_finished(g: Game | None) -> bool:
+    return g is not None and g.status in ("won", "lost")
+
+
+def _crossword_finished(run: CrosswordRun | None) -> bool:
+    return run is not None and run.status in ("solved", "revealed")
+
+
+def _word_pts(g: Game | None) -> int:
+    return word_points(bool(g.won), len(g.guesses), len(g.bought)) if _word_finished(g) and g is not None else 0
+
+
+def _crossword_pts(run: CrosswordRun | None) -> int:
+    return crossword_points(run.status, run.hints_used) if _crossword_finished(run) and run is not None else 0
+
+
 def _daily(
-    session: Session, members: list[tuple[TeamMember, User, Player]], viewer: User, today: int, with_marks: bool = True
+    session: Session, members: list[tuple[TeamMember, User, Player]], viewer: User, today: int, with_marks: bool = True,
+    show_crossword: bool = False,
 ) -> tuple[list[BoardEntry], Summary]:
+    cw = _crossword_runs(session, members, today)
     games = {
         g.player_id: g
         for g in session.scalars(
@@ -110,94 +184,135 @@ def _daily(
         )
     }
     viewer_player = next(p for _, u, p in members if u.id == viewer.id)
-    mine = games.get(viewer_player.id)
-    viewer_done = mine is not None and mine.status in ("won", "lost")  # the grids of others are shown only after this
-    by_user = {str(u.id): (u, games.get(p.id)) for _, u, p in members}
-    domain: list[DailyEntry] = []
+    viewer_done = _word_finished(games.get(viewer_player.id))  # the grids of others are shown only after this
+    by_user = {str(u.id): (u, games.get(p.id), cw[p.id].get(today), p.id) for _, u, p in members}
+    scores: list[ScoreEntry] = []
+    parts: dict[str, tuple[int, int]] = {}
     for _, user, player in members:
-        g = games.get(player.id)
-        if g is None or g.status == "abandoned":
-            domain.append(DailyEntry(str(user.id), display_name(user), "not-played"))
-        elif g.status == "in_progress":
-            domain.append(DailyEntry(str(user.id), display_name(user), "playing"))
-        else:
-            domain.append(DailyEntry(str(user.id), display_name(user), "finished", g.won, len(g.guesses), g.finished_at))
+        g, run = games.get(player.id), cw[player.id].get(today)
+        wp, cp = _word_pts(g), _crossword_pts(run)
+        parts[str(user.id)] = (wp, cp)
+        scores.append(ScoreEntry(str(user.id), display_name(user), wp + cp, _word_finished(g) or _crossword_finished(run)))
     info = {str(u.id): m for m, u, _ in members}
     out = []
-    for r in rank_daily(domain):
-        e: DailyEntry = r.entry  # type: ignore[assignment]
-        finished = e.status == "finished"
-        user, game = by_user[e.user_id]
+    for r in rank_scores(scores):
+        e = r.entry
+        user, g, run, player_id = by_user[e.user_id]
         you = e.user_id == str(viewer.id)
-        marks = [list(score_guess(w, game.word)) for w in game.guesses] if with_marks and finished and game and (you or viewer_done) else None
+        finished = _word_finished(g)
+        status = "finished" if finished else "playing" if g is not None and g.status == "in_progress" else "not-played"
+        marks = [list(score_guess(w, g.word)) for w in g.guesses] if with_marks and finished and g and (you or viewer_done) else None
+        wp, cp = parts[e.user_id]
         out.append(
             BoardEntry(
                 user_id=uuid.UUID(e.user_id), name=e.name, is_you=you,
-                is_creator=info[e.user_id].role == "creator", rank=r.rank, status=e.status,
-                won=e.won if finished else None, guesses=e.guesses if finished else None,
-                finished_at=e.finished_at if finished else None, picture=user.picture, marks=marks,
+                is_creator=info[e.user_id].role == "creator", rank=r.rank, status=status,
+                won=g.won if finished and g else None, guesses=len(g.guesses) if finished and g else None,
+                finished_at=g.finished_at if finished and g else None, picture=user.picture, marks=marks,
+                crossword=_crossword_today(cw[player_id], today) if show_crossword else None,
+                points=wp + cp, word_points=wp, crossword_points=cp,
+                hints=len(g.bought) if finished and g else None,
             )
         )
-    finished_games = [g for _, g in by_user.values() if g is not None and g.status in ("won", "lost")]
-    won = [g for g in finished_games if g.won]
+    finished_games = [g for _, g, _, _ in by_user.values() if _word_finished(g)]
+    won = [g for g in finished_games if g and g.won]
     distribution = [0] * (MAX_GUESSES + 1)
     for g in finished_games:
-        distribution[len(g.guesses) - 1 if g.won else MAX_GUESSES] += 1
+        distribution[len(g.guesses) - 1 if g.won else MAX_GUESSES] += 1  # type: ignore[union-attr]
+    both = sum(1 for _, g, run, _ in by_user.values() if _word_finished(g) and _crossword_finished(run))
+    either = sum(1 for _, g, run, _ in by_user.values() if _word_finished(g) or _crossword_finished(run))
     summary = Summary(
         members=len(members), played=len(finished_games), solved=len(won),
         average_guesses=round(sum(len(g.guesses) for g in won) / len(won), 2) if won else None, distribution=distribution,
+        points=sum(wp + cp for wp, cp in parts.values()), finished_both=both, finished_one=either - both,
+        finished_none=len(members) - either,
     )
     return out, summary
 
 
-def _weekly(
-    session: Session, members: list[tuple[TeamMember, User, Player]], viewer: User, monday: int, today: int
+def _period(
+    session: Session, members: list[tuple[TeamMember, User, Player]], viewer: User, first: int, today: int, *, weekly: bool
 ) -> tuple[list[BoardEntry], Summary]:
+    """The week, the month or all time, from `first` (the Monday, the 1st, or day 0) to today. Only the week carries the
+    seven day-by-day arrays; every period carries each member's check-in streak."""
+    monday = first
     games = session.scalars(
         select(Game).where(
             Game.player_id.in_([p.id for _, _, p in members]), Game.mode == "daily",
-            Game.day >= monday, Game.day <= today, Game.status.in_(("won", "lost")),
+            Game.day >= first, Game.day <= today, Game.status.in_(("won", "lost")),
         )
     ).all()
-    per_player: dict[uuid.UUID, list[Game]] = {}
+    per_player: dict[uuid.UUID, dict[int, Game]] = {}
     for g in games:
-        per_player.setdefault(g.player_id, []).append(g)
-    domain: list[WeeklyEntry] = []
-    results: dict[str, list[str | None]] = {}
+        per_player.setdefault(g.player_id, {})[g.day] = g  # type: ignore[index]
+    cw = _crossword_runs(session, members, today)
     pictures = {str(u.id): u.picture for _, u, _ in members}
     day_solved, day_played = [0] * 7, [0] * 7
+    checkin_days = finished_days(session, [p.id for _, _, p in members], today)
+    results: dict[str, list[str | None]] = {}
+    cw_results: dict[str, CrosswordEntry] = {}
+    stats: dict[str, dict] = {}
+    scores: list[ScoreEntry] = []
+    team_points = both = either = 0
     for member, user, player in members:
         joined_day = npt_day_number(member.joined_at)  # games before the person joined do not count
-        mine = [g for g in per_player.get(player.id, []) if g.day is not None and g.day >= joined_day]
+        mine = {d: g for d, g in per_player.get(player.id, {}).items() if d >= joined_day}
+        runs = cw[player.id]
         week: list[str | None] = [None] * 7
-        for g in mine:
-            week[g.day - monday] = "won" if g.won else "lost"  # type: ignore[operator]
-            day_played[g.day - monday] += 1  # type: ignore[operator]
-            day_solved[g.day - monday] += 1 if g.won else 0  # type: ignore[operator]
-        results[str(user.id)] = week
-        solved = [g for g in mine if g.won]
-        stamps = [g.finished_at for g in solved if g.finished_at is not None]
-        domain.append(
-            WeeklyEntry(
-                str(user.id), display_name(user), len(solved), len(mine), sum(len(g.guesses) for g in solved),
-                max(stamps) if stamps else None,
-            )
+        cw_week: list[str | None] = [None] * 7
+        cw_solved = cw_played = 0
+        wp_total = cp_total = active = 0
+        for d in range(max(first, joined_day), today + 1):
+            g, run = mine.get(d), runs.get(d)
+            if g is not None and weekly:
+                week[d - monday] = "won" if g.won else "lost"
+                day_played[d - monday] += 1
+                day_solved[d - monday] += 1 if g.won else 0
+            if _crossword_finished(run):
+                if weekly:
+                    cw_week[d - monday] = run.status  # type: ignore[union-attr]
+                cw_played += 1
+                cw_solved += 1 if run.status == "solved" else 0  # type: ignore[union-attr]
+            wp_total += _word_pts(g)
+            cp_total += _crossword_pts(run)
+            active += 1 if g is not None or _crossword_finished(run) else 0
+        id_ = str(user.id)
+        results[id_] = week
+        cw_results[id_] = CrosswordEntry(
+            streak=streak({d for d, r in runs.items() if r.status == "solved"}, today), days_solved=cw_solved,
+            days_played=cw_played, day_results=cw_week if weekly else None,
         )
+        solved = [g for g in mine.values() if g.won]
+        stamps = [g.finished_at for g in solved if g.finished_at is not None]
+        average = round((wp_total + cp_total) / active, 1) if active else 0.0
+        stats[id_] = {
+            "wp": wp_total, "cp": cp_total, "active": active, "average": average if active else None,
+            "solved": len(solved), "played": len(mine), "guesses": sum(len(g.guesses) for g in solved),
+            "last": max(stamps) if stamps else None, "checkin": checkin_streak(checkin_days[player.id], today),
+        }
+        team_points += wp_total + cp_total
+        has_word, has_cw = bool(mine), cw_played > 0
+        both += 1 if has_word and has_cw else 0
+        either += 1 if has_word or has_cw else 0
+        scores.append(ScoreEntry(id_, display_name(user), average, active > 0, active))
     info = {str(u.id): m for m, u, _ in members}
     out = []
-    for r in rank_weekly(domain):
-        e: WeeklyEntry = r.entry  # type: ignore[assignment]
+    for r in rank_scores(scores):
+        e = r.entry
+        st = stats[e.user_id]
         out.append(
             BoardEntry(
                 user_id=uuid.UUID(e.user_id), name=e.name, is_you=e.user_id == str(viewer.id),
-                is_creator=info[e.user_id].role == "creator", rank=r.rank, days_solved=e.days_solved,
-                days_played=e.days_played, total_guesses=e.guesses_on_solved, last_solved_at=e.last_solved_at,
-                picture=pictures[e.user_id], day_results=results[e.user_id],
+                is_creator=info[e.user_id].role == "creator", rank=r.rank, days_solved=st["solved"],
+                days_played=st["played"], total_guesses=st["guesses"], last_solved_at=st["last"],
+                picture=pictures[e.user_id], day_results=results[e.user_id] if weekly else None, crossword=cw_results[e.user_id],
+                points=st["wp"] + st["cp"], word_points=st["wp"], crossword_points=st["cp"], days_active=st["active"],
+                average_points=st["average"], checkin_streak=st["checkin"],
             )
         )
-    days = [DayStat(date_of(monday + i), day_solved[i], day_played[i]) for i in range(7)]
+    days = [DayStat(date_of(monday + i), day_solved[i], day_played[i]) for i in range(7)] if weekly else None
     summary = Summary(
-        members=len(members), played=sum(1 for e in domain if e.days_played), solved=sum(1 for e in domain if e.days_solved),
-        days=days,
+        members=len(members), played=sum(1 for s in stats.values() if s["played"]), solved=sum(1 for s in stats.values() if s["solved"]),
+        days=days, points=team_points, finished_both=both, finished_one=either - both, finished_none=len(members) - either,
     )
     return out, summary

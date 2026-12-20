@@ -38,8 +38,8 @@ def test_me_view_shape_for_a_new_player(session, player):
     assert me.today == TODAY
     assert me.next_daily_at == datetime(2026, 12, 2, 18, 15, tzinfo=UTC)
     assert me.total == TOTAL_WORDS
-    assert (me.stats.xp, me.stats.streak, me.stats.best, me.stats.learned, me.stats.badges) == (0, 0, 0, (), ())
-    assert (me.level.level, me.level.next, me.level.progress) == (1, 200, 0)
+    assert (me.stats.streak, me.stats.best, me.stats.learned, me.stats.badges) == (0, 0, (), ())
+    assert not hasattr(me, "level")
     assert me.badge_catalog == BADGES
     assert me.last_mode is None and me.intro_seen is False
     assert me.has_saved_practice is False and me.resume_mode == "daily"

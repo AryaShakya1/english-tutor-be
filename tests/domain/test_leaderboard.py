@@ -1,72 +1,37 @@
-"""Team ranking rules (TC-L01, TC-L02): pure functions."""
-from datetime import UTC, datetime, timedelta
-
-from app.domain.leaderboard import DailyEntry, WeeklyEntry, rank_daily, rank_weekly
-
-T0 = datetime(2026, 12, 2, 6, 0, tzinfo=UTC)
-
-
-def at(minutes: int) -> datetime:
-    return T0 + timedelta(minutes=minutes)
+"""Team ranking rules: pure functions. Equal scores share a rank (1, 1, 2, 3)."""
+from app.domain.leaderboard import ScoreEntry, rank_scores
 
 
 def order(ranked):
     return [(r.entry.name, r.rank) for r in ranked]
 
 
-def test_daily_solved_first_then_fewer_guesses_then_earlier_finish():  # TC-L01
+def test_higher_score_ranks_first():
+    entries = [ScoreEntry("1", "low", 8, True), ScoreEntry("2", "high", 15, True), ScoreEntry("3", "mid", 10, True)]
+    assert order(rank_scores(entries)) == [("high", 1), ("mid", 2), ("low", 3)]
+
+
+def test_equal_scores_share_a_rank_and_the_next_rank_has_no_gap():  # TC-005
     entries = [
-        DailyEntry("1", "slow", "finished", True, 3, at(30)),
-        DailyEntry("2", "quick", "finished", True, 3, at(10)),
-        DailyEntry("3", "ace", "finished", True, 2, at(50)),
-        DailyEntry("4", "unlucky", "finished", False, 6, at(5)),
+        ScoreEntry("1", "bea", 15, True), ScoreEntry("2", "amy", 15, True),
+        ScoreEntry("3", "cal", 10, True), ScoreEntry("4", "dee", 0, True),
     ]
-    assert order(rank_daily(entries)) == [("ace", 1), ("quick", 2), ("slow", 3), ("unlucky", 4)]
+    assert order(rank_scores(entries)) == [("amy", 1), ("bea", 1), ("cal", 2), ("dee", 3)]
 
 
-def test_daily_lost_players_rank_by_finish_time_and_come_after_solvers():
+def test_a_tie_lists_more_days_played_first_then_the_name():  # TC-008
     entries = [
-        DailyEntry("1", "late loss", "finished", False, 6, at(40)),
-        DailyEntry("2", "early loss", "finished", False, 6, at(20)),
-        DailyEntry("3", "winner", "finished", True, 6, at(90)),
+        ScoreEntry("1", "zed", 10, True, days_played=1),
+        ScoreEntry("2", "amy", 10, True, days_played=1),
+        ScoreEntry("3", "cal", 10, True, days_played=3),
     ]
-    assert order(rank_daily(entries)) == [("winner", 1), ("early loss", 2), ("late loss", 3)]
+    assert order(rank_scores(entries)) == [("cal", 1), ("amy", 1), ("zed", 1)]
 
 
-def test_daily_missing_finish_time_sorts_last_among_equals_and_never_fails():
-    entries = [
-        DailyEntry("1", "old game", "finished", True, 3, None),
-        DailyEntry("2", "new game", "finished", True, 3, at(10)),
-    ]
-    assert order(rank_daily(entries)) == [("new game", 1), ("old game", 2)]
+def test_someone_with_nothing_finished_is_unranked_and_listed_last():
+    entries = [ScoreEntry("1", "zed", 0, False), ScoreEntry("2", "amy", 0, False), ScoreEntry("3", "cal", 4, True)]
+    assert order(rank_scores(entries)) == [("cal", 1), ("amy", None), ("zed", None)]
 
 
-def test_daily_playing_and_not_played_are_unranked_and_listed_last():
-    entries = [
-        DailyEntry("1", "zed", "not-played"),
-        DailyEntry("2", "bea", "playing"),
-        DailyEntry("3", "amy", "not-played"),
-        DailyEntry("4", "cal", "finished", True, 4, at(1)),
-    ]
-    assert order(rank_daily(entries)) == [("cal", 1), ("bea", None), ("amy", None), ("zed", None)]
-
-
-def test_weekly_more_days_solved_then_fewer_guesses_then_earlier_last_solve():  # TC-L02
-    entries = [
-        WeeklyEntry("1", "three days", 3, 3, 12, at(100)),
-        WeeklyEntry("2", "two days", 2, 2, 4, at(1)),
-        WeeklyEntry("3", "three fewer", 3, 4, 9, at(200)),
-        WeeklyEntry("4", "three fewer earlier", 3, 3, 9, at(150)),
-    ]
-    assert order(rank_weekly(entries)) == [
-        ("three fewer earlier", 1), ("three fewer", 2), ("three days", 3), ("two days", 4),
-    ]
-
-
-def test_weekly_someone_who_only_lost_is_ranked_below_solvers_and_nonplayers_are_unranked():
-    entries = [
-        WeeklyEntry("1", "never", 0, 0, 0, None),
-        WeeklyEntry("2", "lost once", 0, 1, 0, None),
-        WeeklyEntry("3", "solved", 1, 1, 5, at(5)),
-    ]
-    assert order(rank_weekly(entries)) == [("solved", 1), ("lost once", 2), ("never", None)]
+def test_finishing_a_lost_game_is_ranked_with_zero_points():
+    assert order(rank_scores([ScoreEntry("1", "lost", 0, True), ScoreEntry("2", "none", 0, False)])) == [("lost", 1), ("none", None)]

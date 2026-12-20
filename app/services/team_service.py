@@ -24,7 +24,7 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db.models import Team, TeamInvite, TeamMember, User
-from app.services import rate_limit
+from app.services import rate_limit, team_event_service
 from app.services.errors import GameError
 
 MAX_TEAMS_PER_USER = 3
@@ -202,6 +202,7 @@ def create_team(session: Session, user: User, raw_name: object, now: datetime) -
         TeamMember(team_id=team.id, user_id=user.id, role="creator", is_default=not _has_default(session, user.id), joined_at=now)
     )
     session.flush()
+    team_event_service.record(session, user.id, "joined", {"via": "created"}, "", now, only_team=team.id)
     return summary_of(session, user, team.id)
 
 
@@ -234,6 +235,7 @@ def leave_team(session: Session, user: User, raw_team_id: str, now: datetime) ->
         session.delete(team)  # a creator alone in the team leaving is the same as deleting it
     else:
         _revoke_live_invites_of(session, team.id, user.id, now)
+        team_event_service.remove_user_events(session, team.id, user.id)
         session.delete(member)
     session.flush()
     _ensure_default(session, user.id)
@@ -249,6 +251,7 @@ def remove_member(session: Session, user: User, raw_team_id: str, target_id: uui
     if target is None:
         raise GameError("unknown-team", "That person is not in this team.")
     _revoke_live_invites_of(session, team.id, target_id, now)
+    team_event_service.remove_user_events(session, team.id, target_id)
     session.delete(target)
     session.flush()
     _ensure_default(session, target_id)
@@ -341,7 +344,7 @@ def join_team(session: Session, user: User, raw_code: object, now: datetime, ip:
     return _enter_team(session, user, team, invite, now)
 
 
-def _enter_team(session: Session, user: User, team: Team, invite: TeamInvite, now: datetime) -> TeamSummary:
+def _enter_team(session: Session, user: User, team: Team, invite: TeamInvite, now: datetime, via: str = "code") -> TeamSummary:
     """The rest of a join, shared by codes and emailed links. The user, team and invite rows are already locked and the
     invite is known to be live; a refusal here leaves the invite unused."""
     if _membership(session, team.id, user.id) is not None:
@@ -356,6 +359,7 @@ def _enter_team(session: Session, user: User, team: Team, invite: TeamInvite, no
         TeamMember(team_id=team.id, user_id=user.id, role="member", is_default=not _has_default(session, user.id), joined_at=now)
     )
     session.flush()
+    team_event_service.record(session, user.id, "joined", {"via": via}, "", now, only_team=team.id)
     return summary_of(session, user, team.id)
 
 
@@ -499,4 +503,4 @@ def accept_email_invite(session: Session, user: User, token: str, now: datetime,
     if invite is None:
         raise _invalid_link()
     _require_open_for(invite, user, now)
-    return _enter_team(session, user, team, invite, now)
+    return _enter_team(session, user, team, invite, now, via="email")

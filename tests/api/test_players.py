@@ -21,7 +21,7 @@ def test_a_new_account_has_zeroed_stats(client, headers, player_id, engine):  # 
     assert players_in_db(engine) == 1
     body = res.json()
     assert body["stats"] == {
-        "streak": 0, "best": 0, "lastPlayedDay": None, "played": 0, "wins": 0, "learned": [], "xp": 0, "badges": [],
+        "streak": 0, "best": 0, "lastPlayedDay": None, "played": 0, "wins": 0, "learned": [], "badges": [],
     }
 
 
@@ -39,7 +39,7 @@ def test_me_shape_on_a_frozen_clock(client, headers):  # TC-004
     assert body["today"] == TODAY
     assert datetime.fromisoformat(body["nextDailyAt"]) == datetime(2026, 12, 2, 18, 15, tzinfo=timezone.utc)
     assert body["total"] == TOTAL_WORDS
-    assert body["level"] == {"level": 1, "name": "New learner", "min": 0, "next": 200, "progress": 0}
+    assert "level" not in body and "xp" not in body["stats"]  # TC-015
     assert [b["id"] for b in body["badgeCatalog"]][:2] == ["first-word", "no-hints"] and len(body["badgeCatalog"]) == 8
     assert all({"id", "name", "desc"} == set(b) for b in body["badgeCatalog"])
     assert (body["lastMode"], body["introSeen"], body["hasSavedPractice"], body["resumeMode"]) == (None, False, False, "daily")
@@ -73,7 +73,7 @@ def test_me_names_the_user_and_how_they_sign_in(client, engine):  # TC-A40
     assert me(client, by_google.headers).json()["user"]["provider"] == "google"
     # everything /api/me returned before is still there
     assert {
-        "today", "nextDailyAt", "total", "stats", "level", "badgeCatalog", "lastMode", "introSeen", "hasSavedPractice", "resumeMode",
+        "today", "nextDailyAt", "total", "stats", "badgeCatalog", "lastMode", "introSeen", "hasSavedPractice", "resumeMode",
     } <= set(body)
 
 

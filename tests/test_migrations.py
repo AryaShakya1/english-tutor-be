@@ -17,7 +17,9 @@ GAME_TABLES = {"players", "learned_words", "player_badges", "games"}
 AUTH_TABLES = {"users", "auth_identities", "refresh_tokens", "auth_attempts"}
 TEAM_TABLES = {"teams", "team_members", "team_invites"}
 EVENT_TABLES = {"game_events"}
-TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES
+TEAM_EVENT_TABLES = {"team_events"}
+CROSSWORD_TABLES = {"crossword_runs"}
+TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES | CROSSWORD_TABLES | TEAM_EVENT_TABLES
 
 
 def tables(engine) -> set[str]:
@@ -56,7 +58,7 @@ def test_0005_adds_teams_and_keeps_every_existing_user_and_game(engine):  # TC-A
     user_id, player_id = uuid.uuid4(), uuid.uuid4()
     command.downgrade(cfg, "0004")
     try:
-        assert tables(engine) == TABLES - TEAM_TABLES - EVENT_TABLES
+        assert tables(engine) == TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES
         assert not {"last_login_at", "solo_chosen"} & columns(engine, "users") and "finished_at" not in columns(engine, "games")
         with engine.begin() as conn:
             conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'old@example.com')"), {"id": user_id})
@@ -103,7 +105,7 @@ def test_downgrading_0003_drops_the_picture_and_nothing_else(engine):  # TC-S05
     command.downgrade(cfg, "0002")
     try:
         assert picture_column(engine) is None
-        assert tables(engine) == TABLES - TEAM_TABLES - EVENT_TABLES  # every table from before teams is still there
+        assert tables(engine) == TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES  # every table from before teams is still there
     finally:
         command.upgrade(cfg, "head")
     assert picture_column(engine) is not None
@@ -465,7 +467,7 @@ def test_0006_adds_game_events_and_downgrade_removes_only_them(engine):  # TC-00
     assert any(i["column_names"] == ["game_id", "created_at"] for i in inspect(engine).get_indexes("game_events"))
     command.downgrade(cfg, "0005")
     try:
-        assert tables(engine) == TABLES - EVENT_TABLES
+        assert tables(engine) == TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
     finally:
         command.upgrade(cfg, "head")
     assert "game_events" in tables(engine)
@@ -546,3 +548,46 @@ def test_a_used_or_revoked_email_invite_does_not_block_a_new_one(engine):  # TC-
         _insert_invite(conn, team_id, user_id, kind="email", email="sam@example.com")
         count = conn.execute(text("SELECT count(*) FROM team_invites WHERE email = 'sam@example.com'")).scalar()
     assert count == 3
+
+
+def test_0008_adds_crossword_runs_with_one_run_per_player_per_day(engine):  # TC-049
+    cfg = alembic_config()
+    user_id, player_id = uuid.uuid4(), uuid.uuid4()
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'cw@example.com')"), {"id": user_id})
+        conn.execute(text("INSERT INTO players (id, user_id) VALUES (:p, :u)"), {"p": player_id, "u": user_id})
+    insert = text("INSERT INTO crossword_runs (id, player_id, day, letters) VALUES (:id, :p, :d, :l)")
+    letters = "." * 25
+    with engine.begin() as conn:
+        conn.execute(insert, {"id": uuid.uuid4(), "p": player_id, "d": 20000, "l": letters})
+        row = conn.execute(text("SELECT hints_used, status, solved_at FROM crossword_runs")).one()
+    assert tuple(row) == (0, "in_progress", None)
+    with pytest.raises(IntegrityError):  # one run per player per day
+        with engine.begin() as conn:
+            conn.execute(insert, {"id": uuid.uuid4(), "p": player_id, "d": 20000, "l": letters})
+    with engine.begin() as conn:  # another day is fine
+        conn.execute(insert, {"id": uuid.uuid4(), "p": player_id, "d": 20001, "l": letters})
+    with pytest.raises(IntegrityError):  # only the three known statuses
+        with engine.begin() as conn:
+            conn.execute(text("UPDATE crossword_runs SET status = 'cheated'"))
+    with engine.begin() as conn:  # deleting the player removes their runs
+        conn.execute(text("DELETE FROM players WHERE id = :p"), {"p": player_id})
+        assert conn.execute(text("SELECT count(*) FROM crossword_runs")).scalar() == 0
+    command.downgrade(cfg, "0007")
+    try:
+        assert tables(engine) == TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
+    finally:
+        command.upgrade(cfg, "head")
+    assert tables(engine) == TABLES
+
+
+def test_0009_adds_team_events_and_downgrades_cleanly(engine):  # TC-001
+    cfg = alembic_config()
+    command.downgrade(cfg, "0008")
+    try:
+        assert tables(engine) == TABLES - TEAM_EVENT_TABLES
+        command.upgrade(cfg, "head")
+        assert tables(engine) == TABLES
+        assert columns(engine, "team_events") == {"id", "team_id", "user_id", "kind", "detail", "ref", "created_at"}
+    finally:
+        command.upgrade(cfg, "head")

@@ -1,8 +1,8 @@
-"""What changes when a game ends: streak, learned words, XP, badges and levels. Pure functions."""
+"""What changes when a game ends: streak, learned words and badges. Pure functions."""
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
-from app.domain.rules import HINT_AFTER, HINT_COST, MAX_GUESSES, Mode
+from app.domain.rules import HINT_AFTER, Mode
 
 
 @dataclass(frozen=True)
@@ -13,17 +13,7 @@ class Stats:
     played: int = 0
     wins: int = 0
     learned: tuple[str, ...] = ()
-    xp: int = 0
     badges: tuple[str, ...] = ()
-
-
-@dataclass(frozen=True)
-class Level:
-    level: int
-    name: str
-    min: int
-    next: int | None
-    progress: float
 
 
 @dataclass(frozen=True)
@@ -45,10 +35,7 @@ class Badge:
 @dataclass(frozen=True)
 class FinishResult:
     stats: Stats
-    gained: int
-    hint_cost: int
     unlocked: tuple[Badge, ...] = field(default=())
-    level_up: bool = False
 
 
 def record_finish(stats: Stats | None, *, day: int, won: bool, word: str, mode: Mode = "daily") -> Stats:
@@ -80,43 +67,6 @@ def live_streak(stats: Stats | None, today: int) -> int:
     return stats.streak if today - stats.last_played_day <= 1 else 0
 
 
-LEVELS: tuple[tuple[int, str], ...] = (
-    (0, "New learner"),
-    (200, "Word explorer"),
-    (500, "Confident speaker"),
-    (1000, "Fluent talker"),
-    (2000, "Vocabulary pro"),
-    (3500, "Word master"),
-)
-
-
-def level_for(xp: int) -> Level:
-    """Level number (1-based), its name, and progress towards the next one (0..1, 1 at the top)."""
-    i = 0
-    while i + 1 < len(LEVELS) and xp >= LEVELS[i + 1][0]:
-        i += 1
-    minimum, name = LEVELS[i]
-    nxt = LEVELS[i + 1][0] if i + 1 < len(LEVELS) else None
-    progress = 1.0 if nxt is None else (xp - minimum) / (nxt - minimum)
-    return Level(level=i + 1, name=name, min=minimum, next=nxt, progress=progress)
-
-
-def xp_for(*, mode: Mode, won: bool, tries: int, streak: int = 0, hints: int = 0) -> int:
-    """XP for one finished game.
-
-    Fewer tries earn more; a daily win adds a streak bonus (capped at 7 days); practice earns
-    half; a loss still earns a little because the word was learned. Each paid hint takes
-    HINT_COST off, but a game never earns less than 0, so banked XP is never lost.
-    """
-    if not won:
-        earned = 10
-    elif mode == "practice":
-        earned = (60 + 20 * (MAX_GUESSES - tries) + 1) // 2  # halved, .5 rounds up
-    else:
-        earned = 60 + 20 * (MAX_GUESSES - tries) + 10 * min(streak, 7)
-    return max(0, earned - HINT_COST * hints)
-
-
 # New badges are new rows here; nothing else changes.
 BADGES: tuple[Badge, ...] = (
     Badge("first-word", "First word", "Learn your first word", lambda s, f: len(s.learned) >= 1),
@@ -146,19 +96,9 @@ def finish_game(
     total: int,
     hints: int = 0,
 ) -> FinishResult:
-    """Everything that changes when a game ends: streak, learned words, XP, new badges, level-up."""
+    """Everything that changes when a game ends: streak, learned words and new badges. Points are worked out by the boards."""
     nxt = record_finish(stats, day=day, won=won, word=word, mode=mode)
-    before = level_for(nxt.xp)
-    gained = xp_for(mode=mode, won=won, tries=tries, streak=nxt.streak, hints=hints)
-    hint_cost = xp_for(mode=mode, won=won, tries=tries, streak=nxt.streak) - gained
-    nxt = replace(nxt, xp=nxt.xp + gained)
     facts = GameFacts(won=won, tries=tries, total=total, hints=hints)
     unlocked = tuple(b for b in BADGES if b.id not in nxt.badges and b.earned(nxt, facts))
     nxt = replace(nxt, badges=(*nxt.badges, *(b.id for b in unlocked)))
-    return FinishResult(
-        stats=nxt,
-        gained=gained,
-        hint_cost=hint_cost,
-        unlocked=unlocked,
-        level_up=level_for(nxt.xp).level > before.level,
-    )
+    return FinishResult(stats=nxt, unlocked=unlocked)

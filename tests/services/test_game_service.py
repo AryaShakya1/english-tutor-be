@@ -140,11 +140,10 @@ def test_daily_win_in_two_tries_settles_the_reward(session, player):  # TC-020
     assert mid.result is None and not mid.view.done
     out = submit_guess(session, player, view.game_id, DAILY_WORD, TODAY)
     assert out.view.done and out.view.won and out.view.entry.word == DAILY_WORD
-    assert out.result.gained == 60 + 20 * 4 + 10 * 3 == 170
     assert out.result.stats.streak == 3 and out.result.stats.played == 1 and out.result.stats.wins == 1
     session.expire_all()
     p = session.get(Player, player.id)
-    assert (p.xp, p.streak, p.best, p.last_played_day, p.played, p.wins, p.intro_seen) == (170, 3, 3, TODAY, 1, 1, True)
+    assert (p.xp, p.streak, p.best, p.last_played_day, p.played, p.wins, p.intro_seen) == (0, 3, 3, TODAY, 1, 1, True)  # the xp column is no longer written
     assert [b.id for b in out.result.unlocked] == ["first-word", "no-hints", "sharp-eye", "streak-3"]
     assert [w.word for w in p.learned] == [DAILY_WORD]
     assert [b.badge_id for b in p.badges] == ["first-word", "no-hints", "sharp-eye", "streak-3"]
@@ -156,7 +155,6 @@ def test_practice_win_counts_for_the_streak_but_not_for_played(session, player):
     view = start_game(session, player, "practice", TODAY)
     word = game_row(session, view.game_id).word
     out = submit_guess(session, player, view.game_id, word, TODAY)
-    assert out.result.gained == 80  # (60 + 100) / 2
     assert (out.result.stats.streak, out.result.stats.played) == (3, 0)  # yesterday had a word, so today makes three
     assert out.result.stats.learned == (word,)
 
@@ -168,7 +166,7 @@ def test_loss_on_the_sixth_guess(session, player):  # TC-022
     for g in wrong_words(DAILY_WORD, MAX_GUESSES):
         out = submit_guess(session, player, view.game_id, g, TODAY)
     assert out.view.done and not out.view.won and out.view.entry.word == DAILY_WORD
-    assert out.result.gained == 10 and out.result.stats.streak == 5 and out.result.stats.best == 5  # a loss does not reset it
+    assert out.result.stats.streak == 5 and out.result.stats.best == 5  # a loss does not reset it
     assert out.result.stats.learned == (DAILY_WORD,)
     assert game_row(session, view.game_id).status == "lost"
 
@@ -177,11 +175,11 @@ def test_the_result_comes_once_and_reopening_does_not_credit_again(session, play
     view = start_game(session, player, "daily", TODAY)
     out = submit_guess(session, player, view.game_id, DAILY_WORD, TODAY)
     assert out.result is not None
-    xp = out.result.stats.xp
+    wins = out.result.stats.wins
     again = start_game(session, player, "daily", TODAY)
     assert again.done and again.won and again.entry.word == DAILY_WORD
     session.expire_all()
-    assert session.get(Player, player.id).xp == xp
+    assert session.get(Player, player.id).wins == wins
 
 
 # --- hints
@@ -216,7 +214,7 @@ def test_the_free_first_letter_shows_after_three_wrong_guesses(session, player):
     assert out.view.hint[0] == DAILY_WORD[0]
 
 
-def test_paid_hints_cost_xp_but_never_below_zero(session, player):  # TC-029
+def test_paid_hints_are_counted_and_rule_out_the_no_hints_badge(session, player):  # TC-029
     view = start_game(session, player, "practice", TODAY)
     word = game_row(session, view.game_id).word
     buy_hint(session, player, view.game_id, TODAY)
@@ -224,13 +222,11 @@ def test_paid_hints_cost_xp_but_never_below_zero(session, player):  # TC-029
     out = None
     for g in (*wrong_words(word, 5), word):
         out = submit_guess(session, player, view.game_id, g, TODAY)
-    assert out.result.gained == 0  # 30 earned - 60 hint cost, floored
-    assert out.result.hint_cost == 30  # what was actually taken off
+    assert out.result.stats.wins == 0 and out.result.stats.learned == (word,)
 
     daily = start_game(session, player, "daily", TODAY)
     buy_hint(session, player, daily.game_id, TODAY)
     won = submit_guess(session, player, daily.game_id, DAILY_WORD, TODAY)
-    assert won.result.gained == 60 + 100 + 10 - 30 and won.result.hint_cost == 30
     assert "no-hints" not in [b.id for b in won.result.unlocked]
 
 
@@ -305,7 +301,7 @@ def test_simultaneous_guesses_on_the_fifth_guess_accept_exactly_one(engine, sess
         assert s.get(Player, player.id).played == 1  # settled once
 
 
-def test_simultaneous_winning_guesses_credit_xp_once(engine, session, player):
+def test_simultaneous_winning_guesses_settle_once(engine, session, player):
     view = start_game(session, player, "daily", TODAY)
     session.commit()
 
@@ -316,7 +312,7 @@ def test_simultaneous_winning_guesses_credit_xp_once(engine, session, player):
     assert sum(not isinstance(r, GameError) for r in results) == 1
     with Session(engine) as s:
         p = s.get(Player, player.id)
-        assert p.wins == 1 and p.xp == 60 + 100 + 10
+        assert p.wins == 1 and p.played == 1
 
 
 def test_simultaneous_hint_purchases_stop_at_two_distinct_letters(engine, session, player):  # TC-046
