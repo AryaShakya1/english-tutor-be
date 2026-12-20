@@ -11,7 +11,7 @@ from pathlib import Path
 from app.services.google_identity import GoogleClaims, get_id_token_verifier
 from app.services.mailer import NullMailer, get_mailer
 from app.domain.words import WORDS, cluster_for_day
-from tests.api.conftest import DAILY_WORD, PASSWORD, TODAY, guess, login, me, post, signup, start, wrong_words
+from tests.api.conftest import DAILY_WORD, PASSWORD, TODAY, guess, login, me, post, register, signup, start, verify, wrong_words
 from tests.conftest import sign_in_new_user
 
 FIXTURES = Path(__file__).parent
@@ -139,7 +139,7 @@ def test_every_sign_in_answers_with_the_user(client, make_client):
     google_device = make_client()
     google_device.app.dependency_overrides[get_id_token_verifier] = lambda: Verifier()
     bodies = [
-        signup(client, name="Asha").json(),
+        register(client, name="Asha").json(),
         login(make_client()).json(),
         post(google_device, "/api/auth/google", {"credential": "x"}).json(),
     ]
@@ -156,13 +156,28 @@ def test_account_error_bodies(client, make_client, settings_env):
     assert_same_shape(
         login(client, headers={"Origin": "https://evil.example"}).json(), fixture("error-forbidden.json")
     )
-    signup(client)
+    register(client)
     assert_same_shape(signup(make_client()).json(), fixture("error-email-taken.json"))
     settings_env(trusted_proxy_hops=1)
     for i in range(6):
         limited = login(client, password="wrong password", ip=f"10.0.0.{i}")
     assert limited.status_code == 429
     assert_same_shape(limited.json(), fixture("error-rate-limited.json"))
+
+
+def test_email_verification_bodies(client, make_client):  # TC-037
+    pending = signup(client, name="Asha")
+    assert pending.status_code == 200
+    assert_same_shape(pending.json(), fixture("verification-pending.json"))
+    device = make_client()
+    not_verified = login(device)  # sends a newer link, which replaces the one from sign-up
+    assert not_verified.status_code == 403
+    assert_same_shape(not_verified.json(), fixture("error-email-not-verified.json"))
+    invalid = verify(client, "x" * 43)
+    assert invalid.status_code == 400
+    assert_same_shape(invalid.json(), fixture("error-verification-invalid.json"))
+    ok = verify(client, device.mailer.token())  # the link answers with the signed-in user, like login
+    assert_same_shape({"user": {**ok.json()["user"], "picture": fixture("auth-user.json")["user"]["picture"]}}, fixture("auth-user.json"))
 
 
 # ---------------------------------------------------------------- teams and the admin dashboard

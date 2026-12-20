@@ -33,7 +33,8 @@ class Settings(BaseSettings):
     # Comma-separated emails that are super admins. The only way to become one: the role is synced when a session
     # starts or renews (listed -> super_admin, no longer listed -> user).
     super_admin_emails: str = ""
-    # Invite emails go out through Resend. Without a key the feature answers 503 and join codes keep working.
+    # Email (team invites and the password sign-up confirmation link) goes out through Resend. Without a key, email invites and
+    # password sign-up answer 503; join codes and Google sign-in keep working.
     resend_api_key: str = ""
     # The sender shown on invite emails, e.g. "Cluelly <invites@your-domain>"; the domain must be verified in Resend.
     mail_from: str = ""

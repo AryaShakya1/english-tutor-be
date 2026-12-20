@@ -14,10 +14,11 @@ from app.api.cookies import REFRESH_COOKIE, clear_session_cookies, set_session_c
 from app.api.deps import client_ip, current_user, get_now, require_same_origin
 from app.db.models import User
 from app.db.session import get_session
-from app.schemas import AuthOut, GoogleIn, LoginIn, OkOut, SignupIn, UserOut
+from app.schemas import AuthOut, GoogleIn, LoginIn, OkOut, ResendIn, SignupIn, UserOut, VerificationPendingOut, VerifyEmailIn
 from app.services import auth_service
 from app.services.auth_service import AuthResult
 from app.services.errors import STATUS, GameError
+from app.services.mailer import Mailer, get_mailer
 from app.services.google_identity import IdTokenUnavailable, IdTokenVerifier, NotConfigured, get_id_token_verifier
 
 log = logging.getLogger("english_tutor")
@@ -38,21 +39,49 @@ def _error(code: str, message: str, status: int) -> JSONResponse:
     return JSONResponse({"error": code, "message": message}, status_code=status)
 
 
-@router.post("/signup", response_model=AuthOut)
+@router.post("/signup", response_model=VerificationPendingOut)
 def signup(
     body: SignupIn,
+    request: Request,
+    session: Session = Depends(get_session),
+    now=Depends(get_now),
+    mailer: Mailer = Depends(get_mailer),
+):
+    """No cookies: the account starts a session only when its emailed link is opened (`/verify-email`)."""
+    email, password, name = auth_service.check_signup_input(body.email, body.password, body.name)
+    result = auth_service.signup(session, now, mailer=mailer, email=email, password=password, name=name, ip=client_ip(request))
+    session.commit()
+    return VerificationPendingOut(verification_required=True, email=result.email)
+
+
+@router.post("/verify-email", response_model=AuthOut)
+def verify_email(
+    body: VerifyEmailIn,
     request: Request,
     response: Response,
     session: Session = Depends(get_session),
     now=Depends(get_now),
 ):
-    email, password, name = auth_service.check_signup_input(body.email, body.password, body.name)
-    result = auth_service.signup(
-        session, now, email=email, password=password, name=name, ip=client_ip(request), user_agent=_user_agent(request)
-    )
+    token = auth_service.check_verify_input(body.token)
+    result = auth_service.verify_email(session, now, raw_token=token, ip=client_ip(request), user_agent=_user_agent(request))
     out = _signed_in(response, result)
     session.commit()
     return out
+
+
+@router.post("/resend-verification", response_model=OkOut)
+def resend_verification(
+    body: ResendIn,
+    request: Request,
+    session: Session = Depends(get_session),
+    now=Depends(get_now),
+    mailer: Mailer = Depends(get_mailer),
+):
+    """Always the same answer, whether or not the address has an unverified account."""
+    email = auth_service.check_resend_input(body.email)
+    auth_service.resend_verification(session, now, mailer=mailer, email=email, ip=client_ip(request))
+    session.commit()
+    return OkOut(ok=True)
 
 
 @router.post("/login", response_model=AuthOut)
@@ -62,10 +91,11 @@ def login(
     response: Response,
     session: Session = Depends(get_session),
     now=Depends(get_now),
+    mailer: Mailer = Depends(get_mailer),
 ):
     email, password = auth_service.check_login_input(body.email, body.password)
     result = auth_service.login(
-        session, now, email=email, password=password, ip=client_ip(request), user_agent=_user_agent(request)
+        session, now, mailer=mailer, email=email, password=password, ip=client_ip(request), user_agent=_user_agent(request)
     )
     out = _signed_in(response, result)
     session.commit()

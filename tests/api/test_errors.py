@@ -5,7 +5,7 @@ import uuid
 import pytest
 
 from app.db.session import get_session
-from tests.api.conftest import DAILY_WORD, PASSWORD, guess, hint, login, other_headers, signup, start
+from tests.api.conftest import DAILY_WORD, PASSWORD, guess, hint, login, other_headers, register, signup, start
 
 
 def test_error_envelope_and_codes(client, headers, daily):  # TC-047
@@ -53,10 +53,10 @@ def provoke(client, make_client, settings_env, code: str):
     if code == "forbidden":
         return login(client, headers={"Origin": "https://evil.example"})
     if code == "email-taken":
-        signup(client)
+        register(client)
         return signup(make_client())
     settings_env(trusted_proxy_hops=1)
-    signup(client, ip="10.9.9.9")
+    register(client, ip="10.9.9.9")
     for i in range(6):
         res = login(client, password="wrong password", ip=f"10.0.0.{i}")
     return res

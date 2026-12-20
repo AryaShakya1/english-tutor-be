@@ -15,6 +15,8 @@ from app.services.mailer import (
     SmtpMailer,
     describe_mail,
     build_invite_message,
+    build_verification_message,
+    verification_link,
     get_mailer,
     invite_link,
 )
@@ -275,3 +277,53 @@ def test_the_startup_line_names_the_provider_or_the_missing_settings_and_no_valu
         assert part in caplog.text
     for secret in ("re_test", "app-password-1", "me@example.com", "invites@example.com"):
         assert secret not in caplog.text
+
+
+# ---------------------------------------------------------------- the verification email (TC-035, TC-036, TC-040)
+
+VERIFY_LINK = "https://app.example/verify-email/SECRET-TOKEN_1"
+
+
+def test_the_verification_message_carries_the_link_and_the_limits():  # TC-035
+    m = build_verification_message("Asha", VERIFY_LINK)
+    assert m.subject == "Confirm your email for Cluelly"
+    for body in (m.text, m.html):
+        assert VERIFY_LINK in body and "24 hours" in body and "once" in body and "Cluelly" in body
+    assert f'href="{VERIFY_LINK}"' in m.html and m.html.count(VERIFY_LINK) == 2  # the button and the pasteable copy
+    assert m.text.count(VERIFY_LINK) == 1
+    assert "#1e3347" in m.html and "var(--" not in m.html  # inline hex: email clients ignore CSS variables
+
+
+def test_a_name_with_markup_is_escaped_and_a_missing_one_is_fine():  # TC-035
+    m = build_verification_message("<b>Asha</b> & co", VERIFY_LINK)
+    assert "<b>Asha</b>" not in m.html and "&lt;b&gt;Asha&lt;/b&gt; &amp; co" in m.html
+    assert build_verification_message(None, VERIFY_LINK).text.startswith("Hi,\n")
+    assert "\n" not in build_verification_message("A\nB", VERIFY_LINK).text.split("\n")[0].replace("Hi A B,", "")
+
+
+def test_the_verification_link_is_built_from_the_site_address():
+    assert verification_link("https://app.example/", "abc") == "https://app.example/verify-email/abc"
+
+
+def test_every_mailer_has_send_and_send_invite_does_the_same(caplog):  # TC-040
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={"id": "x"})
+
+    m = build_verification_message("Asha", VERIFY_LINK)
+    mailer(handler).send("sam@example.com", m)
+    mailer(handler).send_invite("sam@example.com", m)
+    assert sent[0] == sent[1] and sent[0]["to"] == ["sam@example.com"]
+    for null in (NullMailer().send, NullMailer().send_invite):
+        with pytest.raises(MailError):
+            null("sam@example.com", m)
+
+
+def test_a_provider_error_that_echoes_a_verification_link_is_scrubbed():  # TC-034
+    with pytest.raises(MailError) as e:
+        mailer(lambda r: httpx.Response(422, json={"name": "validation_error", "message": f"echo {VERIFY_LINK}"})).send(
+            "sam@example.com", build_verification_message("Asha", VERIFY_LINK)
+        )
+    assert "SECRET-TOKEN_1" not in str(e.value) and "<link>" in str(e.value)

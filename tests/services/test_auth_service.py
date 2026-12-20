@@ -12,19 +12,38 @@ from app.services import auth_service, rate_limit, tokens
 from app.services.errors import GameError
 from app.services.google_identity import GoogleClaims, IdTokenError, NotConfigured
 from app.services.passwords import verify_password
-from tests.conftest import DEFAULT_NOW
+from tests.conftest import DEFAULT_NOW, RecordingMailer
 
 NOW = DEFAULT_NOW
 IP = "203.0.113.7"
 PASSWORD = "correct horse"
 
 
+MAILER = RecordingMailer()
+
+
+def request_signup(session, email="asha@example.com", *, password=PASSWORD, name="Asha", now=NOW, ip=IP, mailer=None):
+    """Only the sign-up request: the account exists, nobody is signed in yet."""
+    return auth_service.signup(session, now, mailer=mailer or MAILER, email=email, password=password, name=name, ip=ip)
+
+
 def signup(session, email="asha@example.com", *, password=PASSWORD, name="Asha", now=NOW, ip=IP):
-    return auth_service.signup(session, now, email=email, password=password, name=name, ip=ip, user_agent="pytest")
+    """Sign up and open the emailed link, like a person would: the result is the signed-in one."""
+    mailer = RecordingMailer()
+    request_signup(session, email, password=password, name=name, now=now, ip=ip, mailer=mailer)
+    token = mailer.token(email.strip().lower())
+    return auth_service.verify_email(session, now, raw_token=token, ip=ip, user_agent="pytest")
+
+
+def old_account(session, email="asha@example.com", *, name="Asha", now=NOW, ip=IP):
+    """An account from before email verification: a password, an open session, and an address nobody has confirmed."""
+    request_signup(session, email, name=name, now=now, ip=ip)
+    user = session.scalar(select(User).where(User.email == email))
+    return auth_service._start_session(session, now, user, "pytest")
 
 
 def login(session, email="asha@example.com", *, password=PASSWORD, now=NOW, ip=IP):
-    return auth_service.login(session, now, email=email, password=password, ip=ip, user_agent="pytest")
+    return auth_service.login(session, now, mailer=MAILER, email=email, password=password, ip=ip, user_agent="pytest")
 
 
 class FakeVerifier:
@@ -63,7 +82,7 @@ def test_signup_creates_the_user_identity_player_and_a_session(session):  # TC-A
     r = signup(session, " Asha@Example.COM ")
     session.commit()
     assert r.user.email == "asha@example.com" and r.user.name == "Asha"
-    assert r.user.email_verified is False and r.user.role == "user"
+    assert r.user.email_verified is True and r.user.role == "user"  # the emailed link was opened
     assert r.user.password_hash and r.user.password_hash.startswith("$argon2") and PASSWORD not in r.user.password_hash
     assert r.player.user_id == r.user.id and (r.player.xp, r.player.streak, r.player.played) == (0, 0, 0)
     identity = session.scalar(select(AuthIdentity))
@@ -72,6 +91,16 @@ def test_signup_creates_the_user_identity_player_and_a_session(session):  # TC-A
     assert row.token_hash == tokens.hash_refresh_token(r.refresh_token) and row.token_hash != r.refresh_token
     assert row.user_agent == "pytest" and row.used_at is None and row.revoked_at is None
     assert tokens.verify_access_token(r.access_token, NOW).user_id == r.user.id
+
+
+def test_signup_alone_starts_no_session_and_leaves_the_address_unconfirmed(session):  # TC-001 (service half)
+    mailer = RecordingMailer()
+    r = request_signup(session, " Asha@Example.COM ", mailer=mailer)
+    session.commit()
+    assert r.email == "asha@example.com"
+    user = session.scalar(select(User))
+    assert user.email_verified is False and count(session, RefreshToken) == 0
+    assert [to for to, _ in mailer.sent] == ["asha@example.com"]
 
 
 def test_a_blank_name_is_stored_as_none(session):
@@ -199,7 +228,7 @@ def test_successful_logins_do_not_use_up_the_failure_budget(session):  # TC-A46 
 def test_the_21st_attempt_from_one_address_is_refused(session):  # TC-A43 (service half)
     signup(session)
     session.commit()
-    for i in range(19):  # the signup was attempt 1 of 20; a different email each time, so no email lock gets in the way
+    for i in range(18):  # the signup and the link were attempts 1 and 2 of 20; a different email each time, so no email lock gets in the way
         with pytest.raises(GameError) as e:
             login(session, email=f"nobody{i}@example.com", password="x" * 8)
         assert e.value.code == "unauthorized"
@@ -233,7 +262,7 @@ def test_the_same_google_account_is_always_the_same_user(session):  # TC-A11 (se
 
 
 def test_google_links_to_an_unverified_password_account_and_deletes_its_password(session):  # TC-A14 (service half)
-    created = signup(session, "gita@example.com", name=None)
+    created = old_account(session, "gita@example.com", name=None)
     created.player.xp = 120
     session.commit()
     r = google(session, GITA)
@@ -246,7 +275,7 @@ def test_google_links_to_an_unverified_password_account_and_deletes_its_password
 
 
 def test_after_linking_the_old_password_and_old_sessions_are_dead(session):  # TC-A15 (service half)
-    created = signup(session, "gita@example.com")
+    created = old_account(session, "gita@example.com")
     session.commit()
     google(session, GITA)
     session.commit()
@@ -450,7 +479,7 @@ def test_google_sending_no_picture_clears_it(session):  # TC-S08
 
 
 def test_linking_google_to_a_password_account_sets_the_picture(session):  # TC-S09
-    created = signup(session, "gita@example.com", name=None)
+    created = old_account(session, "gita@example.com", name=None)
     session.commit()
     assert created.user.picture is None  # a password sign-up has none
     r = google(session, GoogleClaims(sub="g-1", email="gita@example.com", name="Gita Rai", picture=PICTURE))

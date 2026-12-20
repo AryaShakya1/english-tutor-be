@@ -18,8 +18,9 @@ AUTH_TABLES = {"users", "auth_identities", "refresh_tokens", "auth_attempts"}
 TEAM_TABLES = {"teams", "team_members", "team_invites"}
 EVENT_TABLES = {"game_events"}
 TEAM_EVENT_TABLES = {"team_events"}
+VERIFY_TABLES = {"email_verifications"}
 CROSSWORD_TABLES = {"crossword_runs"}
-TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES | CROSSWORD_TABLES | TEAM_EVENT_TABLES
+TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES | CROSSWORD_TABLES | TEAM_EVENT_TABLES | VERIFY_TABLES
 
 
 def tables(engine) -> set[str]:
@@ -58,7 +59,7 @@ def test_0005_adds_teams_and_keeps_every_existing_user_and_game(engine):  # TC-A
     user_id, player_id = uuid.uuid4(), uuid.uuid4()
     command.downgrade(cfg, "0004")
     try:
-        assert tables(engine) == TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES
         assert not {"last_login_at", "solo_chosen"} & columns(engine, "users") and "finished_at" not in columns(engine, "games")
         with engine.begin() as conn:
             conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'old@example.com')"), {"id": user_id})
@@ -105,7 +106,7 @@ def test_downgrading_0003_drops_the_picture_and_nothing_else(engine):  # TC-S05
     command.downgrade(cfg, "0002")
     try:
         assert picture_column(engine) is None
-        assert tables(engine) == TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES  # every table from before teams is still there
+        assert tables(engine) == TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES  # every table from before teams is still there
     finally:
         command.upgrade(cfg, "head")
     assert picture_column(engine) is not None
@@ -467,7 +468,7 @@ def test_0006_adds_game_events_and_downgrade_removes_only_them(engine):  # TC-00
     assert any(i["column_names"] == ["game_id", "created_at"] for i in inspect(engine).get_indexes("game_events"))
     command.downgrade(cfg, "0005")
     try:
-        assert tables(engine) == TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - VERIFY_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
     finally:
         command.upgrade(cfg, "head")
     assert "game_events" in tables(engine)
@@ -575,7 +576,7 @@ def test_0008_adds_crossword_runs_with_one_run_per_player_per_day(engine):  # TC
         assert conn.execute(text("SELECT count(*) FROM crossword_runs")).scalar() == 0
     command.downgrade(cfg, "0007")
     try:
-        assert tables(engine) == TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - VERIFY_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
     finally:
         command.upgrade(cfg, "head")
     assert tables(engine) == TABLES
@@ -585,9 +586,35 @@ def test_0009_adds_team_events_and_downgrades_cleanly(engine):  # TC-001
     cfg = alembic_config()
     command.downgrade(cfg, "0008")
     try:
-        assert tables(engine) == TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - VERIFY_TABLES - TEAM_EVENT_TABLES
         command.upgrade(cfg, "head")
         assert tables(engine) == TABLES
         assert columns(engine, "team_events") == {"id", "team_id", "user_id", "kind", "detail", "ref", "created_at"}
     finally:
         command.upgrade(cfg, "head")
+
+
+def test_0011_adds_email_verifications_with_a_unique_hash_that_goes_with_the_user(engine):  # TC-039
+    cfg = alembic_config()
+    user_id = uuid.uuid4()
+    assert "email_verifications" in tables(engine)
+    with engine.begin() as conn:
+        conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'v@example.com')"), {"id": user_id})
+        conn.execute(
+            text("INSERT INTO email_verifications (id, user_id, token_hash, expires_at) VALUES (:i, :u, 'h1', now())"),
+            {"i": uuid.uuid4(), "u": user_id},
+        )
+    with pytest.raises(IntegrityError), engine.begin() as conn:  # the hash is unique
+        conn.execute(
+            text("INSERT INTO email_verifications (id, user_id, token_hash, expires_at) VALUES (:i, :u, 'h1', now())"),
+            {"i": uuid.uuid4(), "u": user_id},
+        )
+    with engine.begin() as conn:  # deleting the user deletes its links
+        conn.execute(text("DELETE FROM users WHERE id = :id"), {"id": user_id})
+        assert conn.execute(text("SELECT count(*) FROM email_verifications")).scalar() == 0
+    command.downgrade(cfg, "0010")
+    try:
+        assert "email_verifications" not in tables(engine)
+    finally:
+        command.upgrade(cfg, "head")
+    assert "email_verifications" in tables(engine)

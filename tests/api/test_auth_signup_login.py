@@ -2,6 +2,7 @@
 import logging
 import threading
 from concurrent.futures import ThreadPoolExecutor
+from datetime import timedelta
 
 import pytest
 from sqlalchemy import text
@@ -16,9 +17,11 @@ from tests.api.conftest import (
     me,
     only_cookie,
     refresh,
+    register,
     set_cookies,
     signup,
     start,
+    verify,
 )
 from tests.conftest import DEFAULT_NOW
 
@@ -35,18 +38,31 @@ def users(engine) -> int:
 # ---------------------------------------------------------------- sign up
 
 
-def test_signup_makes_the_user_player_and_session(client, engine):  # TC-A01
+def test_signup_makes_the_user_and_player_but_starts_no_session(client, engine):  # TC-A01, TC-001, TC-002
     res = signup(client, email="Asha@Example.com ", name="Asha")
     assert res.status_code == 200
+    assert res.json() == {"verificationRequired": True, "email": "asha@example.com"}  # no token or user in the body
+    assert res.headers.get_list("set-cookie") == []
+    assert (users(engine), scalar(engine, "SELECT count(*) FROM players"), scalar(engine, "SELECT count(*) FROM refresh_tokens")) == (1, 1, 0)
+    assert scalar(engine, "SELECT provider FROM auth_identities") == "password"
+    assert scalar(engine, "SELECT email_verified FROM users") is False
+    assert scalar(engine, "SELECT user_id FROM players") == scalar(engine, "SELECT id FROM users")
+    assert me(client, {}).status_code == 401
+    assert [to for to, _ in client.mailer.sent] == ["asha@example.com"]
+    assert scalar(engine, "SELECT count(*) FROM email_verifications WHERE used_at IS NULL AND expires_at = :t", t=DEFAULT_NOW + timedelta(hours=24)) == 1
+
+
+def test_opening_the_emailed_link_verifies_the_address_and_signs_in(client, engine):  # TC-A01, TC-009
+    signup(client, email="Asha@Example.com ", name="Asha")
+    res = verify(client, client.mailer.token())
+    assert res.status_code == 200
     body = res.json()
-    assert set(body) == {"user"}  # no token of any kind in the body
+    assert set(body) == {"user"}
     assert set(body["user"]) == {"id", "email", "name", "provider", "picture", "role"}
-    assert body["user"]["picture"] is None  # a password user has no picture  (TC-S10)
     assert (body["user"]["email"], body["user"]["name"], body["user"]["provider"]) == ("asha@example.com", "Asha", "password")
     assert set(set_cookies(res)) == {"access_token", "refresh_token"}
-    assert (users(engine), scalar(engine, "SELECT count(*) FROM players"), scalar(engine, "SELECT count(*) FROM refresh_tokens")) == (1, 1, 1)
-    assert scalar(engine, "SELECT provider FROM auth_identities") == "password"
-    assert scalar(engine, "SELECT user_id FROM players") == scalar(engine, "SELECT id FROM users")
+    assert scalar(engine, "SELECT email_verified FROM users") is True
+    assert scalar(engine, "SELECT count(*) FROM refresh_tokens") == 1
     mine = me(client, {}).json()  # the cookie jar carries the session
     assert mine["user"]["email"] == "asha@example.com"
     assert (mine["stats"]["wins"], mine["stats"]["streak"], mine["stats"]["played"]) == (0, 0, 0)
@@ -102,9 +118,9 @@ def test_a_signup_body_that_is_not_an_object_is_400(client, engine):  # TC-A04
 
 
 def test_the_name_is_optional_unicode_and_limited(client, engine):  # TC-A05
-    assert signup(client, email="a@example.com", name=None).json()["user"]["name"] is None
-    assert signup(client, email="b@example.com", name="आशा").json()["user"]["name"] == "आशा"
-    assert signup(client, email="c@example.com", name="n" * 100).status_code == 200
+    assert register(client, email="a@example.com", name=None).json()["user"]["name"] is None
+    assert register(client, email="b@example.com", name="आशा").json()["user"]["name"] == "आशा"
+    assert register(client, email="c@example.com", name="n" * 100).status_code == 200
     too_long = signup(client, email="d@example.com", name="n" * 101)
     assert too_long.status_code == 400 and too_long.json()["error"] == "bad-request"
     assert me(client, {}).json()["user"]["email"] == "c@example.com"  # the last successful signup is the signed-in one
@@ -129,7 +145,7 @@ def test_two_simultaneous_signups_with_one_email(make_client, engine):  # TC-A06
 
 
 def test_login_gives_the_users_own_progress(client, make_client, engine):  # TC-A07
-    assert signup(client).status_code == 200
+    assert register(client).status_code == 200
     gid = start(client, {}).json()["gameId"]
     assert guess(client, {}, gid, DAILY_WORD).json()["won"] is True
     other_device = make_client()
@@ -176,7 +192,8 @@ def test_no_credentials_reach_the_logs_or_the_bodies(client, make_client, clock,
     caplog.set_level(logging.DEBUG)
     seen = []  # every response body, to be searched together with the log
 
-    first = signup(client, password=secret)
+    first = register(client, password=secret)
+    link_token = client.mailer.token()
     seen.append(first.text)
     t1 = first.cookies.get("refresh_token")
     access = first.cookies.get("access_token")
@@ -193,12 +210,12 @@ def test_no_credentials_reach_the_logs_or_the_bodies(client, make_client, clock,
 
     everything = "\n".join(seen) + "\n" + caplog.text
     assert "reuse" in caplog.text  # the case really ran
-    for value in (secret, "a wrong password", access, t1, t2):
+    for value in (secret, "a wrong password", access, t1, t2, link_token):
         assert value and value not in everything
 
 
 def test_a_password_user_has_no_picture_in_the_database_or_in_any_answer(client, make_client, engine):  # TC-S10, TC-S12
-    signed_up = signup(client)
+    signed_up = register(client)
     assert signed_up.json()["user"]["picture"] is None
     assert scalar(engine, "SELECT picture FROM users") is None
     assert login(make_client()).json()["user"]["picture"] is None

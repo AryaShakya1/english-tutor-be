@@ -7,7 +7,7 @@ from sqlalchemy import text
 
 from app.services import auth_service
 from app.services.google_identity import GoogleClaims, IdTokenError, IdTokenUnavailable, get_id_token_verifier
-from tests.api.conftest import PASSWORD, login, me, only_cookie, post, refresh, set_cookies, signup
+from tests.api.conftest import PASSWORD, login, me, only_cookie, post, refresh, set_cookies, register, signup
 
 PHOTO = "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c"
 GITA = GoogleClaims(sub="g-1", email="gita@example.com", name="Gita", picture=PHOTO)
@@ -90,7 +90,7 @@ def test_a_missing_or_empty_credential_is_400(client, engine, body):  # TC-A12
 
 
 def test_google_links_to_an_unverified_password_account_and_deletes_its_password(client, make_client, engine):  # TC-A14
-    assert signup(client, email="gita@example.com", name=None).status_code == 200
+    assert signup(client, email="gita@example.com", name=None).status_code == 200  # the link is never opened
     with engine.begin() as conn:
         conn.execute(text("UPDATE players SET wins = 7"))
     device = make_client()
@@ -105,7 +105,9 @@ def test_google_links_to_an_unverified_password_account_and_deletes_its_password
 
 
 def test_after_linking_the_old_password_and_old_sessions_are_dead(client, make_client, engine):  # TC-A15
-    signed_up = signup(client, email="gita@example.com", name=None)
+    signed_up = register(client, email="gita@example.com", name=None)
+    with engine.begin() as conn:  # make it an account from before email verification: a session, an unconfirmed address
+        conn.execute(text("UPDATE users SET email_verified = false"))
     old_refresh = signed_up.cookies.get("refresh_token")
     device = make_client()
     use_verifier(device, GITA)
@@ -124,7 +126,7 @@ def test_google_sign_in_is_off_without_a_client_id_and_email_still_works(client,
     assert res.status_code == 503
     assert res.json() == {"error": "not-configured", "message": "Google sign-in is not set up."}
     assert res.headers.get_list("set-cookie") == [] and count(engine, "users") == 0
-    assert signup(client).status_code == 200
+    assert register(client).status_code == 200
     assert login(client).status_code == 200
 
 

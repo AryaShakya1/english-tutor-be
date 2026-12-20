@@ -21,8 +21,9 @@ from sqlalchemy.orm import Session
 
 from app.config import get_settings
 from app.db.models import AuthIdentity, Player, RefreshToken, User
-from app.services import rate_limit, tokens
+from app.services import rate_limit, tokens, verification_service
 from app.services.errors import GameError
+from app.services.mailer import Mailer
 from app.services.google_identity import GoogleClaims, IdTokenError, IdTokenVerifier
 from app.services.passwords import hash_password, verify_password
 from app.services.player_service import create_player_for_user
@@ -36,6 +37,15 @@ EMAIL_SHAPE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")  # a sanity check, not a
 # A refresh token used again within this long of its first use is a second tab racing the first, not a thief.
 REFRESH_GRACE = timedelta(seconds=10)
 BAD_LOGIN = "Email or password is incorrect."
+NOT_VERIFIED = "Confirm your email to log in. Check your inbox for the link."
+MAIL_OFF = "Email is not available right now, so accounts cannot be confirmed. Try again later."
+
+
+@dataclass(frozen=True)
+class PendingVerification:
+    """A password sign-up that has no session yet: the link in the email starts it."""
+
+    email: str
 
 
 @dataclass(frozen=True)
@@ -65,6 +75,18 @@ def check_login_input(email: Any, password: Any) -> tuple[str, str]:
     if len(email.strip()) > MAX_EMAIL or len(password) > MAX_PASSWORD:
         raise GameError("bad-request", "Enter your email and password.")  # never hash something enormous
     return email, password
+
+
+def check_verify_input(token: Any) -> str:
+    if not isinstance(token, str):
+        raise GameError("bad-request", "The link is missing its code.")
+    return token
+
+
+def check_resend_input(email: Any) -> str:
+    if not isinstance(email, str) or len(email.strip()) > MAX_EMAIL or not EMAIL_SHAPE.match(email.strip()):
+        raise GameError("bad-request", "Enter a valid email address.")
+    return email
 
 
 def check_google_input(credential: Any) -> str:
@@ -110,8 +132,8 @@ def _sync_account(user: User, now: datetime) -> None:
     """Whenever a session starts or renews: remember when, and make the role match SUPER_ADMIN_EMAILS."""
     user.last_login_at = now
     listed = user.email.lower() in get_settings().super_admin_set
-    # Only a VERIFIED address can be promoted: a password sign-up is never verified, so anyone could otherwise register
-    # a listed address before its owner does. Google sign-in (which proves the address) verifies it. Demotion needs no flag.
+    # Only a VERIFIED address can be promoted: anyone could otherwise register a listed address before its owner does.
+    # An address is verified by opening the emailed link (password sign-up) or by Google sign-in. Demotion needs no flag.
     if listed and user.email_verified and user.role != "super_admin":
         user.role = "super_admin"
     elif not listed and user.role == "super_admin":
@@ -134,8 +156,11 @@ def _revoke_all(session: Session, user_id: uuid.UUID, now: datetime) -> None:
 
 
 def signup(
-    session: Session, now: datetime, *, email: str, password: str, name: str | None, ip: str, user_agent: str | None
-) -> AuthResult:
+    session: Session, now: datetime, *, mailer: Mailer, email: str, password: str, name: str | None, ip: str
+) -> PendingVerification:
+    """Creates the account and emails the link. No session starts: the address has to be confirmed first."""
+    if not mailer.configured:  # before anything is stored: an account nobody can confirm is no use
+        raise GameError("email-unavailable", MAIL_OFF)
     _count_attempt(session, rate_limit.ATTEMPTS_PER_IP, ip, now)
     _count_attempt(session, rate_limit.SIGNUPS_PER_IP, ip, now)
     user = User(email=normalize_email(email), password_hash=hash_password(password), name=_clean_name(name))
@@ -147,10 +172,14 @@ def signup(
         raise GameError("email-taken", "That email already has an account. Log in instead.") from None
     session.add(AuthIdentity(user_id=user.id, provider="password", provider_user_id=str(user.id)))
     create_player_for_user(session, user)
-    return _start_session(session, now, user, user_agent)
+    verification_service.reserve(session, user.email, now)  # also commits the new account
+    verification_service.send_link(session, mailer, user, now)
+    return PendingVerification(user.email)
 
 
-def login(session: Session, now: datetime, *, email: str, password: str, ip: str, user_agent: str | None) -> AuthResult:
+def login(
+    session: Session, now: datetime, *, mailer: Mailer, email: str, password: str, ip: str, user_agent: str | None
+) -> AuthResult:
     _count_attempt(session, rate_limit.ATTEMPTS_PER_IP, ip, now)
     email = normalize_email(email)
     rate_limit.check(session, rate_limit.LOGIN_FAILURES_PER_EMAIL, email, now)  # also blocks the right password
@@ -160,7 +189,45 @@ def login(session: Session, now: datetime, *, email: str, password: str, ip: str
         rate_limit.hit(session, rate_limit.LOGIN_FAILURES_PER_EMAIL, email, now)
         session.commit()
         raise GameError("unauthorized", BAD_LOGIN)
+    if not user.email_verified:  # the password was right, so this is the owner of the account (or someone who knows it)
+        _ask_to_verify(session, now, mailer, user)
     return _start_session(session, now, user, user_agent)
+
+
+def _ask_to_verify(session: Session, now: datetime, mailer: Mailer, user: User) -> None:
+    """Sends a fresh link (unless today's allowance for the address is used up: the last link still works), then refuses."""
+    if not mailer.configured:
+        raise GameError("email-unavailable", MAIL_OFF)
+    try:
+        verification_service.reserve(session, user.email, now)
+    except GameError:
+        pass
+    else:
+        verification_service.send_link(session, mailer, user, now)
+    raise GameError("email-not-verified", NOT_VERIFIED)
+
+
+def verify_email(session: Session, now: datetime, *, raw_token: str, ip: str, user_agent: str | None) -> AuthResult:
+    """A clicked link proves the address: verify it and sign the person in."""
+    _count_attempt(session, rate_limit.ATTEMPTS_PER_IP, ip, now)
+    user = verification_service.consume(session, now, raw_token)
+    return _start_session(session, now, user, user_agent)
+
+
+def resend_verification(session: Session, now: datetime, *, mailer: Mailer, email: str, ip: str) -> None:
+    """Sends a new link if the address belongs to an unverified account. Answers the same either way."""
+    if not mailer.configured:
+        raise GameError("email-unavailable", MAIL_OFF)
+    _count_attempt(session, rate_limit.ATTEMPTS_PER_IP, ip, now)
+    email = normalize_email(email)
+    verification_service.reserve(session, email, now)  # counted for any address, so the limit tells nothing about it
+    user = session.scalar(select(User).where(User.email == email))
+    if user is None or user.email_verified:
+        return
+    try:
+        verification_service.send_link(session, mailer, user, now)
+    except GameError:
+        pass  # logged by send_link; the answer must not tell whether the address has an account
 
 
 def google_sign_in(
@@ -217,13 +284,14 @@ def _user_for_google(session: Session, now: datetime, claims: GoogleClaims) -> U
 def _take_over_email(session: Session, now: datetime, user: User, claims: GoogleClaims) -> None:
     """Google has proven the address is theirs, so the account that has it becomes theirs too.
 
-    Password sign-ups are never verified. If the account is unverified, whoever registered the address with a
-    password may be someone else, so that password is deleted and the sessions it started are ended.
+    A password account stays unverified until its emailed link is opened. If it is unverified, whoever registered the
+    address with a password may be someone else, so that password is deleted and the sessions it started are ended.
     """
     if not user.email_verified:
         if user.password_hash is not None:
             user.password_hash = None
             _revoke_all(session, user.id, now)
+        verification_service.purge(session, user.id)  # their links must not work after the password is gone
         user.email_verified = True
     if user.name is None:
         user.name = _clean_name(claims.name)
@@ -246,6 +314,10 @@ def refresh(session: Session, now: datetime, *, raw_token: str, user_agent: str 
         raise GameError("unauthorized", "Your session has ended. Log in again.")
     user = session.get(User, row.user_id)
     assert user is not None  # the foreign key guarantees it
+    if not user.email_verified:  # a session from before email verification: log in again, which asks for the link
+        _revoke_family(session, row.family_id, now)
+        session.commit()
+        raise GameError("unauthorized", "Your session has ended. Log in again.")
     if row.used_at is not None:
         if now - row.used_at <= REFRESH_GRACE:
             # A second tab that sent the old cookie just before the first one's answer arrived. Renew the access
