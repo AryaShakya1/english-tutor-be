@@ -345,3 +345,12 @@ def test_crossword_responses_have_the_fixture_shapes(client, headers):  # TC-003
     assert stale.status_code == 409
     assert_same_shape(stale.json(), fixture("error-puzzle-changed.json"))
     assert stale.json()["error"] == fixture("error-puzzle-changed.json")["error"]
+
+
+def test_profile_saved_and_username_taken_bodies(client, headers):
+    res = client.patch("/api/me/profile", json={"name": "Asha", "username": "asha_k"}, headers=headers)
+    assert res.status_code == 200
+    expected = fixture("profile-saved.json")
+    assert_same_shape({"user": {**res.json()["user"], "picture": expected["user"]["picture"], "provider": expected["user"]["provider"]}}, expected)
+    other = client.patch("/api/me/profile", json={"name": "B", "username": "asha_k"}, headers=sign_in_new_user().headers)
+    assert other.status_code == 409 and set(other.json()) == {"error", "message"} and other.json()["error"] == "username-taken"

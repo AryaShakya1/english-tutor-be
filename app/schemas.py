@@ -135,9 +135,15 @@ class UserOut(Wire):
     id: uuid.UUID
     email: str
     name: str | None
+    username: str | None  # unique, lower-case; null until the person picks one
     provider: str  # "password" or "google"
     picture: str | None  # the https link of a Google profile picture; null for everyone else
     role: str  # "user" or "super_admin"
+
+
+class ProfileIn(Wire):
+    name: Any = None
+    username: Any = None  # null or "" leaves it as it is
 
 
 class AuthOut(Wire):
