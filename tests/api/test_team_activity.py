@@ -63,3 +63,14 @@ def test_only_members_may_read_the_feed(client):  # TC-017
         res = client.get(f"/api/teams/{bad}/activity", headers=outsider.headers)
         assert res.status_code == 404 and res.json()["error"] == "unknown-team"
     assert client.get(f"/api/teams/{team_id}/activity").status_code == 401
+
+
+def test_a_started_line_from_before_nepal_midnight_is_not_shown(client):  # activity-started: stale starts
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    # DEFAULT_NOW is 11:45 in Nepal, so today began 705 minutes ago.
+    put_event(team_id, ann.user_id, 700, kind="started", ref="today", detail={"game": "word"})
+    put_event(team_id, ann.user_id, 710, kind="started", ref="yesterday", detail={"game": "crossword"})
+    put_event(team_id, ann.user_id, 710, kind="word", ref="old-finish")
+    kinds = [(i["kind"], i["detail"]) for i in activity(client, owner, team_id)["events"] if i["kind"] != "joined"]
+    assert kinds == [("started", {"game": "word"}), ("word", {"won": True, "guesses": 3})]

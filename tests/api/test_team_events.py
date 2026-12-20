@@ -212,3 +212,106 @@ def test_leaving_or_being_removed_deletes_that_persons_events_in_that_team_only(
     assert len([e for e in of_kind("word", other) if e[1] == str(ann.user_id)]) == 1
     assert client.delete(f"/api/teams/{team}/members/{bob.user_id}", headers=owner.headers).status_code == 200
     assert [e for e in of_kind("word", team) if e[1] == str(bob.user_id)] == []
+
+
+# ---------------------------------------------------------------- "started" lines (activity-started TC-S1 to TC-S9)
+
+def started(team_id=None):
+    return of_kind("started", team_id)
+
+
+def test_the_first_daily_guess_adds_one_started_line_per_team_without_the_word(client):  # TC-S1, TC-S2
+    ann = sign_in_new_user(name="Ann")
+    a, b = two_teams_with(client, ann)
+    game = start(client, ann.headers).json()["gameId"]
+    assert started() == []  # opening the game is not starting it (TC-S5)
+    first, second = wrong_words(DAILY_WORD, 2)
+    assert guess(client, ann.headers, game, first).status_code == 200
+    assert guess(client, ann.headers, game, second).status_code == 200
+    for team in (a, b):
+        assert started(team) == [(team, str(ann.user_id), "started", game, {"game": "word"})]
+    assert DAILY_WORD not in str(events()).lower()
+
+
+def test_finishing_the_word_replaces_the_started_line(client):  # TC-S3
+    ann = sign_in_new_user(name="Ann")
+    a, b = two_teams_with(client, ann)
+    game = play(client, ann, wrong=2)
+    for team in (a, b):
+        assert started(team) == []
+        assert [e[3] for e in of_kind("word", team)] == [game]
+
+
+def test_a_word_won_on_the_first_guess_never_shows_started(client):  # TC-S4
+    ann = sign_in_new_user(name="Ann")
+    team = make_team(client, ann.headers)
+    play(client, ann, wrong=0)
+    assert started(team) == []
+    assert len(of_kind("word", team)) == 1
+
+
+def test_a_practice_guess_adds_no_started_line(client):  # TC-S5
+    ann = sign_in_new_user(name="Ann")
+    team = make_team(client, ann.headers)
+    game = start(client, ann.headers, mode="practice").json()["gameId"]
+    with Session(get_engine()) as s:
+        answer = s.get(Game, game).word
+    assert guess(client, ann.headers, game, wrong_words(answer, 1)[0]).status_code == 200
+    assert started(team) == []
+
+
+def test_the_first_crossword_letter_adds_one_started_line(client):  # TC-S6, TC-S9
+    from tests.api.test_crossword import with_letter
+
+    ann = sign_in_new_user(name="Ann")
+    team = make_team(client, ann.headers)
+    assert cw_put(client, ann.headers, BLANK).status_code == 200
+    assert started(team) == []  # an empty grid is not a start
+    cells = open_cells()
+    assert cw_put(client, ann.headers, with_letter(BLANK, cells[0], "A")).status_code == 200
+    assert cw_put(client, ann.headers, with_letter(with_letter(BLANK, cells[0], "A"), cells[1], "B")).status_code == 200
+    assert cw_put(client, ann.headers, BLANK).status_code == 200
+    assert cw_put(client, ann.headers, with_letter(BLANK, cells[2], "C")).status_code == 200
+    rows = started(team)
+    assert len(rows) == 1 and rows[0][4] == {"game": "crossword"}
+
+
+@pytest.mark.parametrize("body", [{"mode": "letter", "cell": 0}, {"mode": "word", "direction": "across"}])
+def test_a_letter_or_word_reveal_on_an_empty_grid_is_a_start(client, body):  # TC-S7
+    ann = sign_in_new_user(name="Ann")
+    team = make_team(client, ann.headers)
+    body = {**body, "cell": open_cells()[0]} if body["mode"] == "letter" else {**body, "number": PUZZLE.across[0].number}
+    assert cw_hint(client, ann.headers, **body).status_code == 200
+    assert [e[4] for e in started(team)] == [{"game": "crossword"}]
+
+
+def test_losing_the_word_also_replaces_the_started_line(client):  # TC-S3
+    ann = sign_in_new_user(name="Ann")
+    team = make_team(client, ann.headers)
+    play(client, ann, wrong=6, win=False)
+    assert started(team) == [] and len(of_kind("word", team)) == 1
+
+
+def test_solving_or_revealing_the_crossword_replaces_the_started_line(client):  # TC-S8
+    from tests.api.test_crossword import with_letter
+
+    ann = sign_in_new_user(name="Ann")
+    bob = sign_in_new_user(name="Bob")
+    team = make_team(client, ann.headers)
+    assert join(client, bob.headers, invite(client, ann.headers, team).json()["code"]).status_code == 200
+    assert cw_put(client, ann.headers, with_letter(BLANK, open_cells()[0], "A")).status_code == 200
+    assert cw_put(client, bob.headers, with_letter(BLANK, open_cells()[0], "A")).status_code == 200
+    assert len(started(team)) == 2
+    assert cw_put(client, ann.headers, SOLUTION).status_code == 200
+    assert cw_check(client, ann.headers).json()["status"] == "solved"
+    assert [e[1] for e in started(team)] == [str(bob.user_id)]  # only Ann's line went
+    assert cw_hint(client, bob.headers, mode="all").status_code == 200
+    assert started(team) == []
+    assert sorted(e[4]["result"] for e in of_kind("crossword", team)) == ["revealed", "solved"]
+
+
+def test_a_started_kind_is_allowed_in_the_table(client):  # TC-S10 (schema)
+    owner = sign_in_new_user(name="Owner")
+    team_id, _ = team_of(client, owner)
+    add_event(team_id, owner.user_id, kind="started", ref="g9", detail={"game": "word"})
+    assert len(started(team_id)) == 1

@@ -226,8 +226,12 @@ def submit_guess(
     session.flush()
     if result is not None and game.mode == "daily":
         when = now or datetime.now(UTC)
-        team_event_service.record(session, player.user_id, "word", {"won": game.won, "guesses": len(game.guesses)}, str(game.id), when)
+        team_event_service.record(
+            session, player.user_id, "word", {"won": game.won, "guesses": len(game.guesses)}, str(game.id), when, replaces="started"
+        )
         milestones.record_milestones(session, player.user_id, today, when)
+    elif game.mode == "daily" and len(game.guesses) == 1:  # the first guess of today's word tells the team they have started
+        team_event_service.record(session, player.user_id, "started", {"game": "word"}, str(game.id), now or datetime.now(UTC))
     limit = daily_limit_of(session, player, today) if result is not None else None
     return GameOutcome(_view(session, player, game, today), result, limit)
 

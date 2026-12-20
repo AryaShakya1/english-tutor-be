@@ -17,8 +17,13 @@ from app.db.models import TeamEvent, TeamMember, User
 log = logging.getLogger(__name__)
 
 
-def record(session: Session, user_id: uuid.UUID, kind: str, detail: dict, ref: str, now: datetime, only_team: uuid.UUID | None = None) -> None:
-    """Records the event in every team of `user_id` (or only `only_team`). Never raises for a database problem."""
+def record(
+    session: Session, user_id: uuid.UUID, kind: str, detail: dict, ref: str, now: datetime, only_team: uuid.UUID | None = None,
+    replaces: str | None = None,
+) -> None:
+    """Records the event in every team of `user_id` (or only `only_team`). Never raises for a database problem.
+
+    `replaces` names a kind whose line for the same person and `ref` goes in the same step: a finish replaces "started"."""
     # Lock order is user, then team: take the person's row first, so a leave or removal in flight (which holds it) finishes
     # before this reads who is in which team, and no line can land in a team they have just left.
     session.execute(select(User.id).where(User.id == user_id).with_for_update())
@@ -27,6 +32,12 @@ def record(session: Session, user_id: uuid.UUID, kind: str, detail: dict, ref: s
         return
     try:
         with session.begin_nested():
+            if replaces is not None:
+                session.execute(
+                    delete(TeamEvent).where(
+                        TeamEvent.team_id.in_(team_ids), TeamEvent.user_id == user_id, TeamEvent.kind == replaces, TeamEvent.ref == ref
+                    )
+                )
             for team_id in team_ids:
                 session.execute(
                     insert(TeamEvent)

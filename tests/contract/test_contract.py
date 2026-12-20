@@ -204,7 +204,12 @@ def test_standings_shapes(client):
     team_id, (ann,) = team_of(client, owner, "Ann")
     play(client, owner)
     play(client, ann, wrong=1)
-    assert_same_shape(activity(client, owner, team_id), fixture("activity.json"))
+    from tests.api.test_crossword import BLANK, open_cells, put, with_letter
+
+    assert put(client, ann.headers, with_letter(BLANK, open_cells()[0], "A")).status_code == 200  # a "started" line
+    feed = activity(client, owner, team_id)
+    assert any(e["kind"] == "started" for e in feed["events"])
+    assert_same_shape(feed, fixture("activity.json"))
     assert_same_shape(teams_board(client, owner, "week"), fixture("leaderboard-teams.json"))
     assert_same_shape(players_board(client, owner, "week"), fixture("leaderboard-players.json"))
     assert_same_shape(board(client, owner, team_id, "month"), fixture("leaderboard-month.json"))
