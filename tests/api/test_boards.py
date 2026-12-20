@@ -446,7 +446,7 @@ def test_the_weekly_total_counts_only_days_since_joining(client, clock):  # TC-0
     assert (e["points"], e["wordPoints"], e["crosswordPoints"], e["daysActive"], e["averagePoints"]) == (20, 10, 10, 1, 20.0)
 
 
-def test_the_weekly_board_ranks_by_the_average_per_day_played(client, clock):  # TC-008
+def test_the_weekly_board_ranks_by_total_points(client, clock):  # TC-008
     owner = sign_in_new_user(name="Owner")
     team_id, (ann, bob, cy) = team_of(client, owner, "Ann", "Bob", "Cy")
     for day in (TODAY, TODAY + 1, TODAY + 2):            # Ann: 10 on each of three days
@@ -457,7 +457,7 @@ def test_the_weekly_board_ranks_by_the_average_per_day_played(client, clock):  #
     crossword_run(cy, day=TODAY + 2, status="solved", hints=1)
     body = board(client, owner, team_id, "weekly")
     rows = [(e["name"], e["rank"], e["points"], e["daysActive"], e["averagePoints"]) for e in body["entries"]]
-    assert rows == [("Bob", 1, 16, 1, 16.0), ("Cy", 1, 16, 1, 16.0), ("Ann", 2, 30, 3, 10.0), ("Owner", None, 0, 0, None)]
+    assert rows == [("Ann", 1, 30, 3, 10.0), ("Bob", 2, 16, 1, 16.0), ("Cy", 2, 16, 1, 16.0), ("Owner", None, 0, 0, None)]
 
 
 # ---------------------------------------------------------------- month, all time and the check-in streak (TC-019, TC-020)

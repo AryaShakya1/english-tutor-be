@@ -223,7 +223,7 @@ class BoardEntryOut(Wire):
     crossword_points: int | None = None
     hints: int | None = None  # daily: letters bought in a finished word
     days_active: int | None = None  # weekly: days with at least one finished game
-    average_points: float | None = None  # weekly: points / days_active, the ranking score
+    average_points: float | None = None  # weekly: points / days_active, informational; ranking uses total points
     checkin_streak: int | None = None  # weekly, month, alltime: the member's check-in streak
 
 
