@@ -97,22 +97,22 @@ def test_a_daily_win_returns_the_entry_and_the_reward(client, headers, daily):  
     assert body["done"] and body["won"] and body["entry"]["word"] == DAILY_WORD
     assert set(body["entry"]) == {"word", "syllables", "ipa", "pos", "meaning", "example", "synonyms", "relation"}
     r = body["result"]
-    assert r["gained"] == 60 + 20 * 4 + 10 * 1 and r["hintCost"] == 0 and r["levelUp"] is False
+    assert set(r) == {"stats", "unlocked", "dailyLimit"}  # no xp, level, gained or hint cost any more (TC-015)
     assert r["stats"]["streak"] == 1 and r["stats"]["played"] == 1 and r["stats"]["learned"] == [DAILY_WORD]
     assert [b["id"] for b in r["unlocked"]] == ["first-word", "no-hints", "sharp-eye"]
-    assert r["level"]["level"] == 1 and r["stats"]["xp"] == r["gained"]
+    assert "xp" not in r["stats"]
     # reopening shows the finished game, with no second reward
     again = start(client, headers).json()
     assert again["done"] and again["entry"]["word"] == DAILY_WORD
     m = me(client, headers).json()
-    assert m["stats"]["xp"] == r["gained"] and m["introSeen"] is True and m["stats"]["learned"] == [DAILY_WORD]
+    assert "xp" not in m["stats"] and "level" not in m and m["introSeen"] is True and m["stats"]["learned"] == [DAILY_WORD]
 
 
 def test_a_practice_win_counts_for_the_streak_but_not_for_played(client, headers):  # TC-021, TC-C27
     p = start(client, headers, "practice").json()
     word = next(w.word for w in WORDS if w.meaning == p["clue"]["meaning"])
     r = guess(client, headers, p["gameId"], word).json()["result"]
-    assert r["gained"] == 80 and r["stats"]["streak"] == 1 and r["stats"]["played"] == 0
+    assert r["stats"]["streak"] == 1 and r["stats"]["played"] == 0
 
 
 def test_a_loss_after_six_wrong_guesses(client, headers, daily):  # TC-022
@@ -120,11 +120,11 @@ def test_a_loss_after_six_wrong_guesses(client, headers, daily):  # TC-022
         res = guess(client, headers, daily["gameId"], g)
     body = res.json()
     assert body["done"] and not body["won"] and body["entry"]["word"] == DAILY_WORD
-    assert body["result"]["gained"] == 10 and body["result"]["stats"]["streak"] == 1  # a loss still starts the streak
+    assert body["result"]["stats"]["streak"] == 1  # a loss still starts the streak
 
 
 # --- hints (HTTP side of TC-026..029)
-def test_hints_reveal_letters_up_to_two_and_cost_xp(client, headers, daily):  # TC-026 / 027 / 029
+def test_hints_reveal_letters_up_to_two_and_rule_out_the_no_hints_badge(client, headers, daily):  # TC-026 / 027 / 029
     gid = daily["gameId"]
     one = hint(client, headers, gid).json()
     assert len(one["bought"]) == 1 and one["canBuyHint"] is True
@@ -133,7 +133,6 @@ def test_hints_reveal_letters_up_to_two_and_cost_xp(client, headers, daily):  # 
     assert hint(client, headers, gid).json() == two  # a third changes nothing
     assert [c for c in two["hint"] if c] and all(DAILY_WORD[i] == two["hint"][i] for i in two["bought"])
     res = guess(client, headers, gid, DAILY_WORD).json()
-    assert res["result"]["hintCost"] == 60 and res["result"]["gained"] == 60 + 100 + 10 - 60
     assert "no-hints" not in [b["id"] for b in res["result"]["unlocked"]]
 
 

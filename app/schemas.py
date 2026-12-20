@@ -97,14 +97,6 @@ class BadgeOut(Wire):
     desc: str
 
 
-class LevelOut(Wire):
-    level: int
-    name: str
-    min: int
-    next: int | None
-    progress: float
-
-
 class StatsOut(Wire):
     streak: int
     best: int
@@ -112,17 +104,12 @@ class StatsOut(Wire):
     played: int
     wins: int
     learned: list[str]
-    xp: int
     badges: list[str]
 
 
 class FinishResultOut(Wire):
     stats: StatsOut
-    level: LevelOut
-    gained: int
-    hint_cost: int
     unlocked: list[BadgeOut]
-    level_up: bool
     daily_limit: DailyLimitOut
 
 
@@ -202,6 +189,17 @@ class InvitePreviewOut(Wire):
     expires_in_seconds: int  # by the SERVER's clock, so the page's wording does not depend on the browser's clock
 
 
+class CrosswordEntryOut(Wire):
+    """A member's crossword on the board: statuses and counts, never a letter or an answer."""
+
+    streak: int
+    status: str | None = None  # daily: solved | revealed | playing | not-played
+    free_reveals_used: int | None = None  # daily, finished runs only
+    days_solved: int | None = None  # weekly
+    days_played: int | None = None
+    day_results: list[str | None] | None = None  # weekly: "solved" / "revealed" / null for Monday to Sunday
+
+
 class BoardEntryOut(Wire):
     user_id: uuid.UUID
     name: str
@@ -219,6 +217,72 @@ class BoardEntryOut(Wire):
     picture: str | None = None
     marks: list[list[str]] | None = None  # daily: colours of each guess row; null until you have finished today's word yourself
     day_results: list[str | None] | None = None  # weekly: "won" / "lost" / null for Monday to Sunday
+    crossword: CrosswordEntryOut | None = None  # null for the yesterday range
+    points: int | None = None  # word + crossword points: today (daily) or the week's total (weekly)
+    word_points: int | None = None
+    crossword_points: int | None = None
+    hints: int | None = None  # daily: letters bought in a finished word
+    days_active: int | None = None  # weekly: days with at least one finished game
+    average_points: float | None = None  # weekly: points / days_active, the ranking score
+    checkin_streak: int | None = None  # weekly, month, alltime: the member's check-in streak
+
+
+class TeamRankOut(Wire):
+    """One team on the cross-team board: a name, a size and totals. Nothing about its members."""
+
+    rank: int
+    team_id: uuid.UUID
+    name: str
+    members: int
+    crossword_points: int
+    word_points: int
+    points: int
+    is_yours: bool
+
+
+class TeamRankingsOut(Wire):
+    range: str
+    from_date: date = Field(alias="from")
+    to_date: date = Field(alias="to")
+    teams: list[TeamRankOut]
+
+
+class PlayerRankOut(Wire):
+    """One player on the global board: display name, photo, streak and totals. Never an email."""
+
+    rank: int
+    user_id: uuid.UUID
+    name: str
+    picture: str | None
+    is_you: bool
+    streak: int
+    crossword_points: int
+    word_points: int
+    points: int
+
+
+class PlayerRankingsOut(Wire):
+    range: str
+    from_date: date = Field(alias="from")
+    to_date: date = Field(alias="to")
+    players: list[PlayerRankOut]
+
+
+class ActivityItemOut(Wire):
+    """One line of the team feed: who, what, and how long ago. Counts and results only."""
+
+    id: int
+    kind: str  # word | crossword | joined | streak
+    name: str
+    picture: str | None
+    is_you: bool
+    detail: dict[str, Any]
+    age_seconds: int
+
+
+class ActivityOut(Wire):
+    team_id: uuid.UUID
+    events: list[ActivityItemOut]
 
 
 class DayStatOut(Wire):
@@ -234,6 +298,10 @@ class BoardSummaryOut(Wire):
     average_guesses: float | None = None
     distribution: list[int] | None = None  # daily: solved in 1..6 guesses, then not solved
     days: list[DayStatOut] | None = None  # weekly: Monday to Sunday
+    points: int = 0  # the whole team's points in the range
+    finished_both: int = 0  # members with a finished word and a finished crossword
+    finished_one: int = 0
+    finished_none: int = 0
 
 
 class BoardOut(Wire):
@@ -244,6 +312,35 @@ class BoardOut(Wire):
     to_date: date = Field(alias="to")
     entries: list[BoardEntryOut]
     summary: BoardSummaryOut
+
+
+class StreakEntryOut(Wire):
+    user_id: uuid.UUID
+    name: str
+    picture: str | None
+    is_you: bool
+    rank: int | None  # null at a streak of 0
+    streak: int  # current: alive if the game was finished today or yesterday
+    best: int
+
+
+class StreaksOut(Wire):
+    team_id: uuid.UUID
+    word: list[StreakEntryOut]
+    crossword: list[StreakEntryOut]
+
+
+class WeekDayOut(Wire):
+    date: date
+    weekday: str
+    state: str  # done | today | missed | upcoming
+
+
+class CheckinOut(Wire):
+    personal_streak: int  # days in a row the viewer finished a daily game
+    team_streak: int | None  # days in a row any member did; null without a team
+    today: date  # the Nepal date the week is built around
+    week: list[WeekDayOut]  # Monday to Sunday, the viewer's own days
 
 
 class CreateTeamIn(Wire):
@@ -373,7 +470,7 @@ class MeOut(Wire):
     next_daily_at: datetime
     total: int
     stats: StatsOut
-    level: LevelOut
+    crossword_streak: int = 0  # days the crossword was solved in a row (alive if solved today or yesterday)
     badge_catalog: list[BadgeOut]
     last_mode: str | None
     intro_seen: bool
@@ -383,3 +480,52 @@ class MeOut(Wire):
     teams: list[TeamOut]
     default_team_id: uuid.UUID | None
     solo_chosen: bool
+
+
+# --- crossword
+class CrosswordSaveIn(Wire):
+    puzzle_id: Any = None
+    letters: Any = None
+
+
+class CrosswordCheckIn(Wire):
+    puzzle_id: Any = None
+
+
+class CrosswordHintIn(Wire):
+    puzzle_id: Any = None
+    mode: Any = None  # "letter", "word" or "all"
+    cell: Any = None  # letter: 0 to 24
+    direction: Any = None  # word: "across" or "down"
+    number: Any = None  # word: the clue number
+
+
+class CrosswordClueOut(Wire):
+    number: int
+    row: int
+    col: int
+    length: int
+    text: str
+
+
+class CrosswordOut(Wire):
+    """Today's puzzle for this player. `solution` is null until the puzzle is solved or revealed."""
+
+    puzzle_id: str
+    layout: str  # 25 characters: `#` block, `.` open cell
+    across: list[CrosswordClueOut]
+    down: list[CrosswordClueOut]
+    letters: str  # 25 characters: `#` block, `.` empty, A-Z typed or revealed
+    hints_used: int
+    free_reveals: int  # letter and word reveals left
+    status: str  # new, in_progress, solved or revealed
+    solution: str | None
+
+
+class CrosswordCheckOut(CrosswordOut):
+    wrong: list[int]  # filled cells (0 to 24) whose letter is not right
+
+
+class CrosswordHintOut(CrosswordOut):
+    revealed: list[int]  # the cells this hint filled
+

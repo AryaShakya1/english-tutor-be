@@ -1,0 +1,1604 @@
+{
+  "puzzles": [
+    {
+      "id": "cw001",
+      "rows": [
+        "ADAPT",
+        "W#M#U",
+        "ADEPT",
+        "R#N#O",
+        "ELDER"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To change your behaviour to suit a new situation"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "Very skilled at something"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "An older person who is respected in a family or community"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Knowing that something exists or is happening"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To change something to make it correct or better"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A teacher who works with one student or a small group"
+        }
+      ]
+    },
+    {
+      "id": "cw002",
+      "rows": [
+        "ADOPT",
+        "L#Z#W",
+        "ERODE",
+        "R#N#E",
+        "TREAT"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To start using a new method or idea"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To slowly damage or reduce something"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "To buy or give someone something special"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Quick to notice danger and ready to act"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A gas in the sky that protects the earth from the sun's rays"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A short message posted online"
+        }
+      ]
+    },
+    {
+      "id": "cw003",
+      "rows": [
+        "ADULT",
+        "N#N#R",
+        "GUIDE",
+        "R#T#N",
+        "YIELD"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A person who is fully grown and legally responsible"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A person who shows visitors around a place"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "To produce a result, crop or profit"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Feeling strong displeasure towards someone or something"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To join together for a common purpose"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A general direction in which something is changing"
+        }
+      ]
+    },
+    {
+      "id": "cw004",
+      "rows": [
+        "AGREE",
+        "M#E#X",
+        "PAUSE",
+        "L#S#R",
+        "ELECT"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To have the same opinion as someone else"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To stop for a short time before continuing"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "To choose someone for a position by voting"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "More than enough"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To use something again instead of throwing it away"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "To use power, effort or influence"
+        }
+      ]
+    },
+    {
+      "id": "cw005",
+      "rows": [
+        "BASIS",
+        "L#H#T",
+        "ALIKE",
+        "N#N#A",
+        "DREAM"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "The main reason or facts that something is built on"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "Very similar to each other"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A hope for the future, or a series of images you see while asleep"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Having very little taste or flavour"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To give out a bright glow, or to be bright and polished"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "The hot gas that rises from a boiling liquid"
+        }
+      ]
+    },
+    {
+      "id": "cw006",
+      "rows": [
+        "BEACH",
+        "R#T#O",
+        "ALTER",
+        "I#I#S",
+        "NICHE"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "An area of sand or small stones beside the sea"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To change something, usually in a small way"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A specific area that suits a particular person or product"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "The organ in your head that controls thought and feeling"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A small room just under the roof of a building"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A large animal that people ride or use to pull loads"
+        }
+      ]
+    },
+    {
+      "id": "cw007",
+      "rows": [
+        "CAUSE",
+        "H#R#A",
+        "EMBER",
+        "E#A#T",
+        "RANCH"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To make something happen, usually something bad"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A piece of wood or coal that stays red and hot after a fire"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A large farm where cattle or horses are kept"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To shout loudly to show support or joy"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "Relating to a town or city"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "The soil in which plants grow, or the planet we live on"
+        }
+      ]
+    },
+    {
+      "id": "cw008",
+      "rows": [
+        "CHIEF",
+        "L#D#I",
+        "ARISE",
+        "S#O#L",
+        "HUMID"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Most important, or highest in rank"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To happen or start to exist, often a problem or chance"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "Warm and wet in the air, which feels uncomfortable"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To disagree strongly, or to happen at the same time as something else"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A fixed phrase whose meaning is different from the words in it"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "An area of land used for crops or animals"
+        }
+      ]
+    },
+    {
+      "id": "cw009",
+      "rows": [
+        "CIVIC",
+        "L#A#H",
+        "ARGUE",
+        "S#U#A",
+        "SLEEP"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Connected with a town or city and the people who live there"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To give reasons to show that something is right or wrong"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "To rest with your eyes closed and your mind switched off"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A group of students taught together, or a lesson"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "Not clear or detailed"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "Costing little money, or of low quality"
+        }
+      ]
+    },
+    {
+      "id": "cw010",
+      "rows": [
+        "CLIFF",
+        "R#N#O",
+        "OCCUR",
+        "W#U#C",
+        "NURSE"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A high, steep face of rock, often next to the sea"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To happen, often without being planned"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A person trained to care for sick or injured people"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A circle of gold worn on the head by a king or queen"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To have to pay a cost or face something bad because of your actions"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "Physical strength or power"
+        }
+      ]
+    },
+    {
+      "id": "cw011",
+      "rows": [
+        "CLOSE",
+        "R#F#A",
+        "INFER",
+        "S#E#L",
+        "PARTY"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To shut, or to end something"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To reach an opinion from the facts you have"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "An organisation of people with shared political aims, or a social event"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Pleasantly hard and fresh, or dry enough to break easily"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "Something that is put forward for someone to accept, such as a price"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "Before the usual or expected time"
+        }
+      ]
+    },
+    {
+      "id": "cw012",
+      "rows": [
+        "DEFER",
+        "E#R#A",
+        "TRAIT",
+        "E#U#I",
+        "RADIO"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To delay something until a later time"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A quality that is part of someone's character"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A device that receives sound broadcasts"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To make someone decide not to do something"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "The crime of tricking someone to get money or goods"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "The relationship between two amounts, shown as numbers"
+        }
+      ]
+    },
+    {
+      "id": "cw013",
+      "rows": [
+        "DITCH",
+        "O#R#E",
+        "UNION",
+        "B#B#C",
+        "THEME"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To get rid of something, or to give up a plan"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A group of workers who join together to protect their interests"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "The main idea or subject of a piece of writing or art"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A feeling of being unsure about something"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A community of families who share a language, culture and leader"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "For this reason; that is why"
+        }
+      ]
+    },
+    {
+      "id": "cw014",
+      "rows": [
+        "EAGER",
+        "L#U#E",
+        "IDEAL",
+        "T#S#A",
+        "ESSAY"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Wanting to do something very much"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "The best possible for a purpose"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A short piece of writing on one subject"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Among the best of a group"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To give an answer without being sure it is right"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A race in which team members run one after another"
+        }
+      ]
+    },
+    {
+      "id": "cw015",
+      "rows": [
+        "LIGHT",
+        "O#L#E",
+        "GRAIN",
+        "I#R#S",
+        "NIECE"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "The brightness that comes from the sun, a lamp or a flame"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "The seeds of crops such as rice, wheat and corn"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "The daughter of your brother or sister"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "The act of entering your name and password to use a system"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A strong, unpleasant brightness that hurts your eyes"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "The form of a verb that shows when something happens"
+        }
+      ]
+    },
+    {
+      "id": "cw016",
+      "rows": [
+        "RAPID",
+        "E#R#R",
+        "CRIME",
+        "A#C#S",
+        "PRESS"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Happening very quickly"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "An action that is against the law"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "Newspapers and the people who write for them"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To repeat the main points of something"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "The amount of money you must pay for something"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "To put on clothes, or to wear a particular kind of clothing"
+        }
+      ]
+    },
+    {
+      "id": "cw017",
+      "rows": [
+        "SCOPE",
+        "O#F#R",
+        "LATER",
+        "I#E#O",
+        "DONOR"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "The range of things that a subject or activity deals with"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "At a time after the present or after another event"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A person who gives money or goods to help others"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Hard and firm, not liquid or empty"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "Many times, or on many occasions"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A mistake"
+        }
+      ]
+    },
+    {
+      "id": "cw018",
+      "rows": [
+        "TOPIC",
+        "R#L#A",
+        "ALARM",
+        "D#Z#E",
+        "EMAIL"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A subject that you write or talk about"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A sound or signal that warns people of danger"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A message sent through the internet"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "The buying and selling of goods and services"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "An open public space surrounded by buildings in a city"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A large desert animal with one or two humps on its back"
+        }
+      ]
+    },
+    {
+      "id": "cw019",
+      "rows": [
+        "GLEAM",
+        "R#L#O",
+        "ORDER",
+        "U#E#A",
+        "PERIL"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To shine softly and clearly"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "An instruction from someone in authority, or a tidy arrangement"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "Great danger"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A number of people or things that are together"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "An older person who is respected in a family or community"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "Connected with what is right and wrong"
+        }
+      ]
+    },
+    {
+      "id": "cw020",
+      "rows": [
+        "TASTE",
+        "I#L#L",
+        "GRADE",
+        "E#N#C",
+        "RIGHT"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To have a particular flavour, or to try a food"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A mark given for school work, or a level in school"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "Something that every person is allowed to have or do"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A large wild cat with orange fur and black stripes"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "Very informal words used by a particular group of people"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "To choose someone for a position by voting"
+        }
+      ]
+    },
+    {
+      "id": "cw021",
+      "rows": [
+        "UNTIL",
+        "P#R#A",
+        "SHARP",
+        "E#I#S",
+        "TENSE"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Up to the time that something happens"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "Quick to notice and understand things"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "The form of a verb that shows when something happens"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Unhappy or worried because something bad has happened"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To practise a sport or skill regularly to improve"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A short failure or a gap in time"
+        }
+      ]
+    },
+    {
+      "id": "cw022",
+      "rows": [
+        "BASIS",
+        "U#U#P",
+        "LARGE",
+        "K#G#N",
+        "YIELD"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "The main reason or facts that something is built on"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "Big in size or amount"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "To produce a result, crop or profit"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Big and awkward to carry or store"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A sudden and strong increase"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "To use money to pay for things"
+        }
+      ]
+    },
+    {
+      "id": "cw023",
+      "rows": [
+        "MARCH",
+        "E#A#E",
+        "REIGN",
+        "I#S#C",
+        "THEME"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To walk with regular steps like a soldier, or to walk quickly with purpose"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To rule as a king or queen"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "The main idea or subject of a piece of writing or art"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A good quality that deserves praise or reward"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To lift something up, or to increase an amount"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "For this reason; that is why"
+        }
+      ]
+    },
+    {
+      "id": "cw024",
+      "rows": [
+        "MINUS",
+        "U#I#O",
+        "STEEL",
+        "I#C#A",
+        "CHEER"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "With the number or amount taken away"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A very strong metal made from iron"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "To shout loudly to show support or joy"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Sounds made by voices or instruments in a pleasing way"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "The daughter of your brother or sister"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "Using or coming from the energy of the sun"
+        }
+      ]
+    },
+    {
+      "id": "cw025",
+      "rows": [
+        "PAINT",
+        "I#D#R",
+        "VOICE",
+        "O#O#N",
+        "TIMID"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To cover a surface with colour, or to make a picture with colour"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "The sound that you make with your mouth when you talk or sing"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "Shy and easily frightened"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To change direction or strategy"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A fixed phrase whose meaning is different from the words in it"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A general direction in which something is changing"
+        }
+      ]
+    },
+    {
+      "id": "cw026",
+      "rows": [
+        "VALID",
+        "I#E#E",
+        "SCARF",
+        "I#S#E",
+        "TUTOR"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Legally or officially acceptable; based on good reasons"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A long piece of cloth worn around the neck"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A teacher who works with one student or a small group"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To go to see a person or place for a short time"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "The smallest in amount or degree"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "To delay something until a later time"
+        }
+      ]
+    },
+    {
+      "id": "cw027",
+      "rows": [
+        "BLAME",
+        "O#T#A",
+        "ALTER",
+        "R#I#L",
+        "DECAY"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To say that someone is responsible for something bad"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To change something, usually in a small way"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "The slow process of becoming damaged or worse"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To get on a plane, ship, bus or train"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A small room just under the roof of a building"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "Before the usual or expected time"
+        }
+      ]
+    },
+    {
+      "id": "cw028",
+      "rows": [
+        "EAGLE",
+        "N#L#X",
+        "SHORE",
+        "U#V#R",
+        "ELECT"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A large bird of prey with strong wings"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "The land at the edge of a sea or lake"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "To choose someone for a position by voting"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "To happen afterwards, as a result of something"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "A piece of clothing that covers the hand"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "To use power, effort or influence"
+        }
+      ]
+    },
+    {
+      "id": "cw029",
+      "rows": [
+        "FIELD",
+        "O#R#E",
+        "COURT",
+        "A#P#E",
+        "LATER"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "An area of land used for crops or animals"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A place where legal cases are heard and decided"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "At a time after the present or after another event"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Central and most important"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To start suddenly and strongly, like a fight or anger"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "To make someone decide not to do something"
+        }
+      ]
+    },
+    {
+      "id": "cw030",
+      "rows": [
+        "PHONE",
+        "O#R#V",
+        "RADIO",
+        "C#E#K",
+        "HORSE"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A device used to speak to people far away"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "A device that receives sound broadcasts"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "A large animal that people ride or use to pull loads"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A covered area at the entrance of a building"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "An instruction from someone in authority, or a tidy arrangement"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "To bring a feeling or memory into your mind"
+        }
+      ]
+    },
+    {
+      "id": "cw031",
+      "rows": [
+        "POWER",
+        "R#A#A",
+        "OFTEN",
+        "N#E#C",
+        "EARTH"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "The ability to control people or events"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "Many times, or on many occasions"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "The soil in which plants grow, or the planet we live on"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Likely to suffer from or do something"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "The clear liquid that falls as rain and fills rivers"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A large farm where cattle or horses are kept"
+        }
+      ]
+    },
+    {
+      "id": "cw032",
+      "rows": [
+        "SHIFT",
+        "T#N#O",
+        "OCCUR",
+        "R#U#C",
+        "MARCH"
+      ],
+      "across": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "A fixed period of time that people work, often in a team"
+        },
+        {
+          "number": 4,
+          "row": 2,
+          "col": 0,
+          "text": "To happen, often without being planned"
+        },
+        {
+          "number": 5,
+          "row": 4,
+          "col": 0,
+          "text": "To walk with regular steps like a soldier, or to walk quickly with purpose"
+        }
+      ],
+      "down": [
+        {
+          "number": 1,
+          "row": 0,
+          "col": 0,
+          "text": "Very bad weather with strong wind and heavy rain or snow"
+        },
+        {
+          "number": 2,
+          "row": 0,
+          "col": 2,
+          "text": "To have to pay a cost or face something bad because of your actions"
+        },
+        {
+          "number": 3,
+          "row": 0,
+          "col": 4,
+          "text": "A stick burning at one end, or a small hand-held lamp"
+        }
+      ]
+    }
+  ]
+}

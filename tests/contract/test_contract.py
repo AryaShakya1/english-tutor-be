@@ -176,12 +176,38 @@ def test_team_invite_and_board_shapes(client):
     play(client, owner)  # the viewer has finished, so the grids of others are sent
     play(client, ann, wrong=1)
     start(client, bob.headers)  # started, not finished: "playing"
+    from tests.api.test_boards import crossword_run
+
+    crossword_run(owner, status="solved", hints=1)
+    crossword_run(ann, status="solved", hints=1)
+    crossword_run(bob, status="in_progress")
     made = client.post(f"/api/teams/{team_id}/invites", headers=owner.headers)
     assert_same_shape(made.json(), fixture("invite.json"))
     joined = client.post("/api/teams/join", json={"code": made.json()["code"]}, headers=sign_in_new_user().headers)
     assert_same_shape(joined.json(), fixture("team.json"))
+    streaks = client.get(f"/api/teams/{team_id}/streaks", headers=owner.headers)
+    assert_same_shape(streaks.json(), fixture("streaks.json"))
+    checkin = client.get(f"/api/me/checkin?teamId={team_id}", headers=owner.headers)
+    assert_same_shape(checkin.json(), fixture("checkin.json"))
+    solo = client.get("/api/me/checkin", headers=owner.headers).json()
+    assert solo["teamStreak"] is None  # the fixture shows the team shape; solo differs only by this null
     assert_same_shape(board(client, owner, team_id), fixture("leaderboard-daily.json"))
     assert_same_shape(board(client, owner, team_id, "weekly"), fixture("leaderboard-weekly.json"))
+
+
+def test_standings_shapes(client):
+    from tests.api.test_boards import board, play, team_of
+    from tests.api.test_team_activity import activity
+    from tests.api.test_rankings import players_board, teams_board
+
+    owner = sign_in_new_user(name="Owner", picture="https://lh3.googleusercontent.com/a/ACg8ocK=s96-c")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    play(client, owner)
+    play(client, ann, wrong=1)
+    assert_same_shape(activity(client, owner, team_id), fixture("activity.json"))
+    assert_same_shape(teams_board(client, owner, "week"), fixture("leaderboard-teams.json"))
+    assert_same_shape(players_board(client, owner, "week"), fixture("leaderboard-players.json"))
+    assert_same_shape(board(client, owner, team_id, "month"), fixture("leaderboard-month.json"))
 
 
 def test_team_error_bodies(client, headers):
@@ -279,3 +305,23 @@ def test_email_invite_error_bodies(client, headers):
     off = send(client, headers, team_id)
     assert (off.status_code, off.json()["error"]) == (503, "email-unavailable")
     assert_same_shape(off.json(), fixture("error-email-unavailable.json"))
+
+
+def test_crossword_responses_have_the_fixture_shapes(client, headers):  # TC-003
+    from app.domain import crossword as cw
+
+    puzzle = cw.puzzle_for(TODAY)
+    url = "/api/crossword/today"
+    first = client.put(url, json={"puzzleId": puzzle.id, "letters": cw.blank(puzzle)}, headers=headers).json()
+    assert_same_shape(first, fixture("crossword.json"))
+    assert_same_shape(client.post(f"{url}/check", json={"puzzleId": puzzle.id}, headers=headers).json(), fixture("crossword-check.json"))
+    assert_same_shape(client.post(f"{url}/hint", json={"puzzleId": puzzle.id, "mode": "letter", "cell": 0}, headers=headers).json(), fixture("crossword-hint.json"))
+    client.put(url, json={"puzzleId": puzzle.id, "letters": puzzle.solution}, headers=headers)
+    client.post(f"{url}/check", json={"puzzleId": puzzle.id}, headers=headers)
+    solved = client.get(url, headers=headers).json()
+    assert_same_shape(solved, fixture("crossword-solved.json"))
+    assert solved["status"] == "solved" and solved["solution"] == puzzle.solution
+    stale = client.put(url, json={"puzzleId": "not-today", "letters": cw.blank(puzzle)}, headers=headers)
+    assert stale.status_code == 409
+    assert_same_shape(stale.json(), fixture("error-puzzle-changed.json"))
+    assert stale.json()["error"] == fixture("error-puzzle-changed.json")["error"]

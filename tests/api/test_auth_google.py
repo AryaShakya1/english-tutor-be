@@ -92,7 +92,7 @@ def test_a_missing_or_empty_credential_is_400(client, engine, body):  # TC-A12
 def test_google_links_to_an_unverified_password_account_and_deletes_its_password(client, make_client, engine):  # TC-A14
     assert signup(client, email="gita@example.com", name=None).status_code == 200
     with engine.begin() as conn:
-        conn.execute(text("UPDATE players SET xp = 120"))
+        conn.execute(text("UPDATE players SET wins = 7"))
     device = make_client()
     use_verifier(device, GITA)
     res = google(device)
@@ -101,7 +101,7 @@ def test_google_links_to_an_unverified_password_account_and_deletes_its_password
     assert set(engine_all(engine, "SELECT provider FROM auth_identities")) == {"password", "google"}
     assert scalar(engine, "SELECT (email_verified, password_hash IS NULL)::text FROM users") == "(t,t)"
     assert scalar(engine, "SELECT name FROM users") == "Gita"  # the account had none, so Google's is used
-    assert me(device, {}).json()["stats"]["xp"] == 120  # the same player and progress
+    assert me(device, {}).json()["stats"]["wins"] == 7  # the same player and progress
 
 
 def test_after_linking_the_old_password_and_old_sessions_are_dead(client, make_client, engine):  # TC-A15

@@ -49,7 +49,7 @@ def test_signup_makes_the_user_player_and_session(client, engine):  # TC-A01
     assert scalar(engine, "SELECT user_id FROM players") == scalar(engine, "SELECT id FROM users")
     mine = me(client, {}).json()  # the cookie jar carries the session
     assert mine["user"]["email"] == "asha@example.com"
-    assert (mine["stats"]["xp"], mine["stats"]["streak"], mine["stats"]["played"]) == (0, 0, 0)
+    assert (mine["stats"]["wins"], mine["stats"]["streak"], mine["stats"]["played"]) == (0, 0, 0)
 
 
 @pytest.mark.parametrize("again", ["asha@example.com", "ASHA@example.com", "  asha@example.com  "])
@@ -136,7 +136,7 @@ def test_login_gives_the_users_own_progress(client, make_client, engine):  # TC-
     res = login(other_device)
     assert res.status_code == 200 and set(set_cookies(res)) == {"access_token", "refresh_token"}
     stats = me(other_device, {}).json()["stats"]
-    assert stats["xp"] > 0 and stats["learned"] == [DAILY_WORD] and stats["badges"]
+    assert stats["wins"] == 1 and stats["learned"] == [DAILY_WORD] and stats["badges"]
     assert scalar(engine, "SELECT count(DISTINCT family_id) FROM refresh_tokens") == 2  # one session per login
 
 

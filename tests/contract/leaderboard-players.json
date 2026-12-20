@@ -1,0 +1,9 @@
+{
+  "range": "week",
+  "from": "2026-11-30",
+  "to": "2026-12-06",
+  "players": [
+    {"rank": 1, "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11", "name": "Aarav Sharma", "picture": "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c", "isYou": false, "streak": 14, "crosswordPoints": 1120, "wordPoints": 980, "points": 2100},
+    {"rank": 2, "userId": "5e8a2c14-6d37-4b90-a1f2-3c9d0e7b4a68", "name": "Asha Sharma", "picture": null, "isYou": true, "streak": 9, "crosswordPoints": 960, "wordPoints": 880, "points": 1840}
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "puzzleId": "cw001",
+  "layout": "......#.#.......#.#......",
+  "across": [
+    {
+      "number": 1,
+      "row": 0,
+      "col": 0,
+      "length": 5,
+      "text": "To change your behaviour to suit a new situation"
+    },
+    {
+      "number": 4,
+      "row": 2,
+      "col": 0,
+      "length": 5,
+      "text": "Very skilled at something"
+    },
+    {
+      "number": 5,
+      "row": 4,
+      "col": 0,
+      "length": 5,
+      "text": "An older person who is respected in a family or community"
+    }
+  ],
+  "down": [
+    {
+      "number": 1,
+      "row": 0,
+      "col": 0,
+      "length": 5,
+      "text": "Knowing that something exists or is happening"
+    },
+    {
+      "number": 2,
+      "row": 0,
+      "col": 2,
+      "length": 5,
+      "text": "To change something to make it correct or better"
+    },
+    {
+      "number": 3,
+      "row": 0,
+      "col": 4,
+      "length": 5,
+      "text": "A teacher who works with one student or a small group"
+    }
+  ],
+  "letters": "ADAX..#.#.......#.#......",
+  "hintsUsed": 1,
+  "freeReveals": 2,
+  "status": "in_progress",
+  "solution": null,
+  "revealed": [
+    0,
+    1,
+    2
+  ]
+}

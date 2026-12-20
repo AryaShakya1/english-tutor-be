@@ -59,20 +59,10 @@
       "learned": [
         "merit"
       ],
-      "xp": 170,
       "badges": [
         "first-word"
       ]
     },
-    "level": {
-      "level": 1,
-      "name": "New learner",
-      "min": 0,
-      "next": 200,
-      "progress": 0.85
-    },
-    "gained": 170,
-    "hintCost": 0,
     "unlocked": [
       {
         "id": "first-word",
@@ -80,7 +70,6 @@
         "desc": "Learn your first word"
       }
     ],
-    "levelUp": false,
     "dailyLimit": {
       "max": 5,
       "used": 1,

@@ -36,7 +36,22 @@
           "hit"
         ]
       ],
-      "dayResults": null
+      "dayResults": null,
+      "crossword": {
+        "streak": 3,
+        "status": "solved",
+        "freeRevealsUsed": 1,
+        "daysSolved": null,
+        "daysPlayed": null,
+        "dayResults": null
+      },
+      "points": 16,
+      "wordPoints": 8,
+      "crosswordPoints": 8,
+      "hints": 1,
+      "daysActive": null,
+      "averagePoints": null,
+      "checkinStreak": null
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
@@ -54,7 +69,22 @@
       "lastSolvedAt": null,
       "picture": null,
       "marks": null,
-      "dayResults": null
+      "dayResults": null,
+      "crossword": {
+        "streak": 0,
+        "status": "playing",
+        "freeRevealsUsed": null,
+        "daysSolved": null,
+        "daysPlayed": null,
+        "dayResults": null
+      },
+      "points": 0,
+      "wordPoints": 0,
+      "crosswordPoints": 0,
+      "hints": null,
+      "daysActive": null,
+      "averagePoints": null,
+      "checkinStreak": null
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
@@ -87,7 +117,22 @@
           "hit"
         ]
       ],
-      "dayResults": null
+      "dayResults": null,
+      "crossword": {
+        "streak": 1,
+        "status": "revealed",
+        "freeRevealsUsed": 3,
+        "daysSolved": null,
+        "daysPlayed": null,
+        "dayResults": null
+      },
+      "points": 10,
+      "wordPoints": 10,
+      "crosswordPoints": 0,
+      "hints": 0,
+      "daysActive": null,
+      "averagePoints": null,
+      "checkinStreak": null
     }
   ],
   "summary": {
@@ -104,6 +149,10 @@
       0,
       0
     ],
-    "days": null
+    "days": null,
+    "points": 26,
+    "finishedBoth": 2,
+    "finishedOne": 0,
+    "finishedNone": 1
   }
 }

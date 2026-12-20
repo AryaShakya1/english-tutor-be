@@ -1,11 +1,14 @@
 """The daily and weekly boards (TC-L03, TC-L04) and what teammates may see."""
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import text
+from sqlalchemy import select, text
+from sqlalchemy.orm import Session
 
+from app.db.models import CrosswordRun
+from app.db.session import get_engine
 from app.domain.clock import next_daily_at, npt_day_number
 from app.domain.words import cluster_for_day
-from tests.api.conftest import DAILY_WORD, TODAY, guess, start, wrong_words
+from tests.api.conftest import DAILY_WORD, TODAY, guess, hint, start, wrong_words
 from tests.api.test_teams import invite, join, make_team
 from tests.conftest import sign_in_new_user
 
@@ -59,14 +62,15 @@ def test_daily_board_ranks_finished_players_and_lists_the_rest(client, clock):  
     assert [e["isCreator"] for e in body["entries"]] == [False, False, False, False, True]
 
 
-def test_equal_guesses_are_split_by_who_finished_first(client, clock):  # TC-L01
+def test_equal_points_share_a_rank_whoever_finished_first(client, clock):  # TC-005
     owner = sign_in_new_user(name="Owner")
     team_id, (ann, bob) = team_of(client, owner, "Ann", "Bob")
     clock.set(datetime(2026, 12, 2, 7, 0, tzinfo=UTC))
     play(client, bob, wrong=1)
     clock.set(datetime(2026, 12, 2, 8, 0, tzinfo=UTC))
     play(client, ann, wrong=1)
-    assert [e["name"] for e in board(client, owner, team_id)["entries"][:2]] == ["Bob", "Ann"]
+    rows = [(e["name"], e["rank"], e["points"]) for e in board(client, owner, team_id)["entries"][:2]]
+    assert rows == [("Ann", 1, 9), ("Bob", 1, 9)]  # the same points: the same rank, listed by name
 
 
 def test_teammates_never_see_the_word_or_guesses(client):  # TC-L03
@@ -145,14 +149,14 @@ def test_games_before_a_person_joined_do_not_count_that_week(client, clock):  # 
     assert row["daysPlayed"] == 0 and row["rank"] is None
 
 
-def test_old_games_without_a_finish_time_still_rank(client, engine):  # TC-L01
+def test_old_games_without_a_finish_time_still_rank(client, engine):
     owner = sign_in_new_user(name="Owner")
     team_id, (ann, bob) = team_of(client, owner, "Ann", "Bob")
     play(client, ann, wrong=1)
     play(client, bob, wrong=1)
     with engine.begin() as conn:
         conn.execute(text("UPDATE games SET finished_at = NULL WHERE player_id = :p"), {"p": str(ann.player_id)})
-    assert [e["name"] for e in board(client, owner, team_id)["entries"][:2]] == ["Bob", "Ann"]
+    assert [(e["name"], e["rank"]) for e in board(client, owner, team_id)["entries"][:2]] == [("Ann", 1), ("Bob", 1)]
 
 
 # ---------------------------------------------------------------- grids, pictures and summaries (the motivating dashboard)
@@ -234,3 +238,268 @@ def test_the_weekly_summary_has_seven_days_and_each_member_a_week_strip(client):
     assert entry(body, "Ann")["dayResults"] == [None, None, "won", None, None, None, None]
     assert entry(body, "Bob")["dayResults"] == [None, None, "lost", None, None, None, None]
     assert entry(body, "Owner")["dayResults"] == [None] * 7
+
+
+# ---------------------------------------------------------------- the crossword beside the word (team-stats)
+
+
+def crossword_run(person, *, day=TODAY, status="solved", hints=0):
+    """Writes one crossword run straight to the database (the crossword's own tests cover how a run is made)."""
+    with Session(get_engine()) as s:
+        s.add(CrosswordRun(player_id=person.player_id, day=day, letters="." * 25, hints_used=hints, status=status))
+        s.commit()
+
+
+def cw(body, name):
+    return entry(body, name)["crossword"]
+
+
+def test_the_daily_crossword_status_of_each_member(client):  # TC-001
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann, bob, cy) = team_of(client, owner, "Ann", "Bob", "Cy")
+    crossword_run(ann, status="solved")
+    crossword_run(bob, status="revealed")
+    crossword_run(cy, status="in_progress")
+    body = board(client, owner, team_id)
+    assert [cw(body, n)["status"] for n in ("Ann", "Bob", "Cy", "Owner")] == ["solved", "revealed", "playing", "not-played"]
+
+
+def test_a_run_from_another_day_is_not_todays_crossword(client):  # TC-002
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    crossword_run(ann, day=TODAY - 1, status="solved")
+    c = cw(board(client, owner, team_id), "Ann")
+    assert c["status"] == "not-played" and c["streak"] == 1
+
+
+def test_free_reveals_are_sent_only_for_finished_runs(client):  # TC-003
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann, bob) = team_of(client, owner, "Ann", "Bob")
+    crossword_run(ann, status="solved", hints=2)
+    crossword_run(bob, status="in_progress", hints=1)
+    body = board(client, owner, team_id)
+    assert [cw(body, n)["freeRevealsUsed"] for n in ("Ann", "Bob", "Owner")] == [2, None, None]
+
+
+def test_a_revealed_day_breaks_the_streak(client):  # TC-007
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    crossword_run(ann, day=TODAY - 2, status="solved")
+    crossword_run(ann, day=TODAY - 1, status="revealed")
+    crossword_run(ann, day=TODAY, status="solved")
+    assert cw(board(client, owner, team_id), "Ann")["streak"] == 1
+
+
+def test_the_streak_counts_days_before_joining_the_team(client):  # TC-008
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    for d in range(TODAY - 5, TODAY + 1):
+        crossword_run(ann, day=d, status="solved")
+    assert cw(board(client, owner, team_id), "Ann")["streak"] == 6
+    weekly = cw(board(client, owner, team_id, "weekly"), "Ann")
+    assert weekly["streak"] == 6
+    assert weekly["dayResults"] == [None, None, "solved", None, None, None, None]  # only days since joining show
+
+
+def test_the_daily_summary_counts_who_finished_both_games_and_the_points(client):  # TC-009
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann, bob) = team_of(client, owner, "Ann", "Bob")
+    s = board(client, owner, team_id)["summary"]
+    assert (s["points"], s["finishedBoth"], s["finishedOne"], s["finishedNone"]) == (0, 0, 0, 3)
+    assert "crossword" not in s
+    play(client, ann)                         # 10
+    crossword_run(ann, status="solved")       # 10
+    crossword_run(bob, status="revealed")     # 0, but finished
+    s = board(client, owner, team_id)["summary"]
+    assert (s["points"], s["finishedBoth"], s["finishedOne"], s["finishedNone"]) == (20, 1, 1, 1)
+
+
+def test_the_weekly_crossword_respects_the_join_day(client, clock):  # TC-010
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")  # joined on Wednesday
+    crossword_run(ann, day=TODAY - 1, status="solved")  # Tuesday, before joining
+    crossword_run(ann, day=TODAY, status="solved")
+    crossword_run(ann, day=TODAY + 1, status="revealed")  # Thursday
+    clock.set(datetime(2026, 12, 4, 6, 0, tzinfo=UTC))  # Friday
+    c = cw(board(client, owner, team_id, "weekly"), "Ann")
+    assert c["dayResults"] == [None, None, "solved", "revealed", None, None, None]
+    assert (c["daysSolved"], c["daysPlayed"], c["status"], c["freeRevealsUsed"]) == (1, 2, None, None)
+
+
+def test_a_member_with_no_crossword_runs_has_an_empty_week(client):  # TC-011
+    owner = sign_in_new_user(name="Owner")
+    team_id, _ = team_of(client, owner, "Ann")
+    assert cw(board(client, owner, team_id, "weekly"), "Ann") == {
+        "streak": 0, "status": None, "freeRevealsUsed": None, "daysSolved": 0, "daysPlayed": 0, "dayResults": [None] * 7,
+    }
+
+
+def test_the_weekly_summary_adds_both_games_over_the_week(client, clock):  # TC-009
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann, bob) = team_of(client, owner, "Ann", "Bob")
+    play(client, ann, wrong=2)                # Wednesday: 8
+    crossword_run(ann, status="solved")       # 10
+    crossword_run(bob, status="revealed")     # 0
+    clock.set(datetime(2026, 12, 4, 6, 0, tzinfo=UTC))
+    s = board(client, owner, team_id, "weekly")["summary"]
+    assert (s["points"], s["finishedBoth"], s["finishedOne"], s["finishedNone"]) == (18, 1, 1, 1)
+    assert len(s["days"]) == 7 and s["days"][0]["date"] == "2026-11-30"
+
+
+def test_teammates_see_no_letters_or_answers_of_the_crossword(client):  # TC-013
+    from app.domain.crossword import puzzle_for
+
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    crossword_run(ann, status="solved")
+    with Session(get_engine()) as db:
+        run_id = str(db.scalar(select(CrosswordRun.id)))
+    answers = [r.lower() for r in puzzle_for(TODAY).rows if "#" not in r]  # the full-row words
+    answers.append(puzzle_for(TODAY).solution.lower())
+    for kind in ("daily", "weekly"):
+        res = client.get(f"/api/teams/{team_id}/leaderboard?range={kind}", headers=owner.headers)
+        assert not any(a in res.text.lower() for a in answers) and run_id not in res.text
+        assert set(res.json()["entries"][0]["crossword"]) == {
+            "streak", "status", "freeRevealsUsed", "daysSolved", "daysPlayed", "dayResults",
+        }
+
+
+def test_a_crossword_only_player_is_ranked(client):  # TC-006
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann, bob) = team_of(client, owner, "Ann", "Bob")
+    play(client, ann, wrong=1)                # 9
+    crossword_run(bob, status="solved")       # 10
+    body = board(client, owner, team_id)
+    assert [(e["name"], e["rank"], e["wordPoints"], e["crosswordPoints"]) for e in body["entries"]] == [
+        ("Bob", 1, 0, 10), ("Ann", 2, 9, 0), ("Owner", None, 0, 0),
+    ]
+
+
+def test_the_yesterday_board_has_no_crossword_block(client):  # TC-015
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    crossword_run(ann, status="solved")
+    body = board(client, owner, team_id, "yesterday")
+    assert all(e["crossword"] is None for e in body["entries"])
+
+
+def test_a_non_member_still_cannot_read_the_board(client):  # TC-016
+    owner = sign_in_new_user(name="Owner")
+    team_id, _ = team_of(client, owner, "Ann")
+    stranger = sign_in_new_user(name="Stranger")
+    res = client.get(f"/api/teams/{team_id}/leaderboard?range=daily", headers=stranger.headers)
+    assert res.status_code == 404 and res.json()["error"] == "unknown-team"
+    assert client.get(f"/api/teams/{team_id}/leaderboard?range=daily").status_code == 401
+
+
+# ---------------------------------------------------------------- points, ranks and the weekly average (streak-board)
+
+
+def at_day(clock, day):
+    """Moves the clock to the morning of Nepal day `day` and returns that day's word."""
+    clock.set(next_daily_at(day - 1) + timedelta(hours=6))
+    return cluster_for_day(day).daily.word
+
+
+def test_an_unfinished_game_scores_nothing_and_stays_unranked(client):  # TC-003
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    assert start(client, ann.headers).status_code == 200  # a word started, not finished
+    crossword_run(ann, status="in_progress", hints=1)
+    e = entry(board(client, owner, team_id), "Ann")
+    assert (e["status"], e["crossword"]["status"]) == ("playing", "playing")
+    assert (e["points"], e["wordPoints"], e["crosswordPoints"], e["rank"]) == (0, 0, 0, None)
+
+
+def test_the_daily_total_adds_both_games_and_ranks_by_it(client):  # TC-004
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann, bob) = team_of(client, owner, "Ann", "Bob")
+    play(client, ann, wrong=2)                           # solved in 3: 8
+    crossword_run(ann, status="solved", hints=1)         # 8
+    play(client, bob)                                    # solved in 1: 10
+    rows = [(e["name"], e["rank"], e["points"], e["wordPoints"], e["crosswordPoints"]) for e in board(client, owner, team_id)["entries"]]
+    assert rows == [("Ann", 1, 16, 8, 8), ("Bob", 2, 10, 10, 0), ("Owner", None, 0, 0, 0)]
+
+
+def test_a_bought_hint_takes_a_point_off_the_word(client):  # FR-1
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    game = start(client, ann.headers).json()["gameId"]
+    assert hint(client, ann.headers, game).status_code == 200
+    guess(client, ann.headers, game, DAILY_WORD)
+    assert entry(board(client, owner, team_id), "Ann")["wordPoints"] == 9  # 10 for one guess, minus 1 for the hint
+    assert entry(board(client, owner, team_id), "Ann")["hints"] == 1  # a count only, never which letter
+
+
+def test_the_weekly_total_counts_only_days_since_joining(client, clock):  # TC-007
+    owner = sign_in_new_user(name="Owner")
+    team_id = make_team(client, owner.headers)
+    late = sign_in_new_user(name="Late")
+    play(client, late)                                   # Wednesday, before joining
+    crossword_run(late, status="solved")
+    friday = TODAY + 2
+    word = at_day(clock, friday)
+    join(client, late.headers, invite(client, owner.headers, team_id).json()["code"])
+    play(client, late, answer=word)                      # Friday: 10
+    crossword_run(late, day=friday, status="solved")     # 10
+    e = entry(board(client, owner, team_id, "weekly"), "Late")
+    assert (e["points"], e["wordPoints"], e["crosswordPoints"], e["daysActive"], e["averagePoints"]) == (20, 10, 10, 1, 20.0)
+
+
+def test_the_weekly_board_ranks_by_the_average_per_day_played(client, clock):  # TC-008
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann, bob, cy) = team_of(client, owner, "Ann", "Bob", "Cy")
+    for day in (TODAY, TODAY + 1, TODAY + 2):            # Ann: 10 on each of three days
+        play(client, ann, answer=at_day(clock, day))
+    play(client, bob, wrong=2, answer=at_day(clock, TODAY + 2))   # Bob, Friday only: 8 + 8 = 16
+    crossword_run(bob, day=TODAY + 2, status="solved", hints=1)
+    play(client, cy, wrong=2, answer=at_day(clock, TODAY + 2))    # Cy: the same 8 + 8 on Friday
+    crossword_run(cy, day=TODAY + 2, status="solved", hints=1)
+    body = board(client, owner, team_id, "weekly")
+    rows = [(e["name"], e["rank"], e["points"], e["daysActive"], e["averagePoints"]) for e in body["entries"]]
+    assert rows == [("Bob", 1, 16, 1, 16.0), ("Cy", 1, 16, 1, 16.0), ("Ann", 2, 30, 3, 10.0), ("Owner", None, 0, 0, None)]
+
+
+# ---------------------------------------------------------------- month, all time and the check-in streak (TC-019, TC-020)
+
+
+def test_month_and_all_time_count_the_right_days_from_the_join_day(client):  # TC-019
+    from tests.api.test_checkin import add_game, joined_on
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    joined_on(team_id, ann, TODAY - 10)
+    for offset in (0, 1, 3, 12):  # today, yesterday, a day in the previous month, and a day before Ann joined
+        add_game(ann, TODAY - offset)
+    def played(range_name):
+        entry = next(e for e in board(client, owner, team_id, range_name)["entries"] if e["name"] == "Ann")
+        return entry["daysPlayed"]
+    assert played("weekly") == 2 and played("month") == 2 and played("alltime") == 3
+    month = board(client, owner, team_id, "month")
+    assert month["range"] == "month" and month["from"] == "2026-12-01" and month["to"] == "2026-12-31"
+    assert month["summary"]["days"] is None and all(e["dayResults"] is None for e in month["entries"])
+    alltime = board(client, owner, team_id, "alltime")
+    assert alltime["from"] == "1970-01-01" and alltime["summary"]["days"] is None
+    assert len(board(client, owner, team_id, "weekly")["summary"]["days"]) == 7  # the week keeps its seven days
+
+
+def test_an_unknown_range_is_refused(client):  # TC-019
+    owner = sign_in_new_user(name="Owner")
+    team_id = make_team(client, owner.headers)
+    res = client.get(f"/api/teams/{team_id}/leaderboard?range=year", headers=owner.headers)
+    assert res.status_code == 400 and res.json()["error"] == "bad-request"
+
+
+def test_boards_carry_the_check_in_streak_except_the_daily_ones(client):  # TC-020
+    from tests.api.test_checkin import add_game, joined_on
+    owner = sign_in_new_user(name="Owner")
+    team_id, (ann,) = team_of(client, owner, "Ann")
+    joined_on(team_id, ann, TODAY - 60)
+    for back in (1, 2, 3):
+        add_game(ann, TODAY - back)
+    crossword_run(ann, day=TODAY - 4, status="solved")  # a crossword day counts too
+    add_game(ann, TODAY, mode="practice")  # a practice word does not
+    def streak_of(range_name):
+        return next(e for e in board(client, owner, team_id, range_name)["entries"] if e["name"] == "Ann")["checkinStreak"]
+    assert [streak_of(r) for r in ("weekly", "month", "alltime")] == [4, 4, 4]
+    assert streak_of("daily") is None and streak_of("yesterday") is None
+

@@ -10,7 +10,8 @@ from sqlalchemy.orm import Session
 
 from app.db.models import Game, LearnedWord, Player, PlayerBadge, User
 from app.domain.clock import next_daily_at, npt_day_number
-from app.domain.progression import BADGES, Badge, Level, Stats, level_for, live_streak
+from app.services.streak_service import crossword_streak_of
+from app.domain.progression import BADGES, Badge, Stats, live_streak
 from app.domain.rules import DAILY_LIMIT, Mode
 from app.domain.words import TOTAL_WORDS, cluster_for_day
 from app.services import team_service
@@ -40,7 +41,6 @@ def stats_of(session: Session, player: Player) -> Stats:
         played=player.played,
         wins=player.wins,
         learned=tuple(learned),
-        xp=player.xp,
         badges=tuple(badges),
     )
 
@@ -49,7 +49,7 @@ def apply_stats(session: Session, player: Player, old: Stats, new: Stats, now: d
     """Writes `new` stats to the player, adding only the learned words and badges that are new.
 
     `now` is when the new words were learned; the database clock is used when it is not given."""
-    player.xp, player.streak, player.best = new.xp, new.streak, new.best
+    player.streak, player.best = new.streak, new.best
     player.last_played_day, player.played, player.wins = new.last_played_day, new.played, new.wins
     for word in new.learned:
         if word not in old.learned:
@@ -91,7 +91,7 @@ class Me:
     next_daily_at: datetime
     total: int  # words in the list
     stats: Stats  # streak is the live streak
-    level: Level
+    crossword_streak: int
     badge_catalog: tuple[Badge, ...]
     last_mode: Mode | None
     intro_seen: bool
@@ -125,7 +125,7 @@ def me_view(session: Session, player: Player, now: datetime) -> Me:
         next_daily_at=next_daily_at(today),
         total=TOTAL_WORDS,
         stats=live,
-        level=level_for(stats.xp),
+        crossword_streak=crossword_streak_of(session, player, today),
         badge_catalog=BADGES,
         last_mode=player.last_mode,  # type: ignore[arg-type]
         intro_seen=player.intro_seen,

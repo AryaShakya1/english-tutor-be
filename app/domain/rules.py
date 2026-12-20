@@ -12,7 +12,6 @@ from app.domain.words import Cluster
 WORD_LENGTH = 5
 MAX_GUESSES = 6
 HINT_AFTER = 3  # wrong guesses before the first letter is shown free
-HINT_COST = 30  # XP taken off a game's reward for each paid hint
 MAX_PAID_HINTS = 2
 
 DAILY_LIMIT = 5  # words a player can start per Nepal day, the daily word included

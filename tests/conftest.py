@@ -92,6 +92,9 @@ def clean_db(engine):
     if names:
         with engine.begin() as conn:
             conn.execute(text("TRUNCATE " + ", ".join(f'"{n}"' for n in names) + " RESTART IDENTITY CASCADE"))
+    from app.services.rankings_service import clear_cache
+
+    clear_cache()  # the ranked lists are kept for a minute per process; every test starts without them
 
 
 @pytest.fixture

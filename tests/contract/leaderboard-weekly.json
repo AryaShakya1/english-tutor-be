@@ -29,7 +29,30 @@
         null,
         null,
         null
-      ]
+      ],
+      "crossword": {
+        "streak": 3,
+        "status": null,
+        "freeRevealsUsed": null,
+        "daysSolved": 2,
+        "daysPlayed": 3,
+        "dayResults": [
+          "solved",
+          "solved",
+          "revealed",
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "points": 30,
+      "wordPoints": 20,
+      "crosswordPoints": 10,
+      "hints": null,
+      "daysActive": 3,
+      "averagePoints": 10.0,
+      "checkinStreak": 4
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
@@ -55,7 +78,30 @@
         null,
         null,
         null
-      ]
+      ],
+      "crossword": {
+        "streak": 0,
+        "status": null,
+        "freeRevealsUsed": null,
+        "daysSolved": 0,
+        "daysPlayed": 0,
+        "dayResults": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "points": 0,
+      "wordPoints": 0,
+      "crosswordPoints": 0,
+      "hints": null,
+      "daysActive": 0,
+      "averagePoints": null,
+      "checkinStreak": 4
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
@@ -81,7 +127,30 @@
         null,
         null,
         null
-      ]
+      ],
+      "crossword": {
+        "streak": 1,
+        "status": null,
+        "freeRevealsUsed": null,
+        "daysSolved": 1,
+        "daysPlayed": 1,
+        "dayResults": [
+          null,
+          null,
+          "solved",
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "points": 16,
+      "wordPoints": 8,
+      "crosswordPoints": 8,
+      "hints": null,
+      "daysActive": 1,
+      "averagePoints": 16.0,
+      "checkinStreak": 4
     }
   ],
   "summary": {
@@ -126,6 +195,10 @@
         "solved": 0,
         "played": 0
       }
-    ]
+    ],
+    "points": 46,
+    "finishedBoth": 2,
+    "finishedOne": 0,
+    "finishedNone": 1
   }
 }

@@ -1,16 +1,13 @@
-"""Streaks, XP, levels, badges (TC-030, 031, 032, 033 and the streak cases)."""
-from dataclasses import replace
-
-import pytest
+"""Streaks and badges (TC-032, TC-033 and the streak cases); XP and levels are gone (TC-015)."""
+from dataclasses import fields
 
 from app.domain.progression import (
     BADGES,
     Stats,
+    FinishResult,
     finish_game,
-    level_for,
     live_streak,
     record_finish,
-    xp_for,
 )
 from app.domain.words import WORDS
 
@@ -76,61 +73,27 @@ def test_a_stale_streak_shows_as_zero():  # TC-C28
     assert live_streak(Stats(), 12) == 0
 
 
-# --- XP (TC-030)
-def test_xp_table():
-    assert xp_for(mode="daily", won=True, tries=1, streak=1) == 170
-    assert xp_for(mode="daily", won=True, tries=6, streak=1) == 70
-    assert xp_for(mode="daily", won=True, tries=6, streak=30) == 130
-    assert xp_for(mode="practice", won=True, tries=4, streak=9) == 50
-    assert xp_for(mode="daily", won=False, tries=6) == 10
+# --- no XP, no levels (TC-015)
+def test_the_progression_module_has_no_xp_or_level_left():
+    import app.domain.progression as progression
 
-
-@pytest.mark.parametrize("tries", range(1, 7))
-def test_xp_formulas_for_every_try_count(tries):
-    assert xp_for(mode="practice", won=True, tries=tries) == round((60 + 20 * (6 - tries)) / 2)
-    for streak in (0, 3, 7, 10):
-        assert xp_for(mode="daily", won=True, tries=tries, streak=streak) == 60 + 20 * (6 - tries) + 10 * min(streak, 7)
-
-
-def test_a_paid_hint_costs_30_xp_never_below_zero():
-    assert xp_for(mode="daily", won=True, tries=5, streak=1, hints=1) == 60
-    assert xp_for(mode="practice", won=True, tries=6, hints=1) == 0
-    assert xp_for(mode="daily", won=False, tries=6, hints=1) == 0
-    r = finish_game(Stats(xp=100), mode="daily", day=3, won=False, word="merit", tries=6, total=51, hints=1)
-    assert (r.gained, r.hint_cost, r.stats.xp) == (0, 10, 100)
-
-
-# --- levels (TC-031)
-@pytest.mark.parametrize(
-    "xp,level",
-    [(0, 1), (199, 1), (200, 2), (499, 2), (500, 3), (3499, 5), (3500, 6), (99_999, 6)],
-)
-def test_level_boundaries(xp, level):
-    assert level_for(xp).level == level
-
-
-def test_levels_have_progress_towards_the_next_and_stop_at_the_top():
-    assert level_for(0) == replace(level_for(0), level=1, next=200, progress=0)
-    lv = level_for(350)
-    assert (lv.level, lv.name, lv.progress) == (2, "Word explorer", 0.5)
-    top = level_for(99_999)
-    assert (top.level, top.next, top.progress) == (6, None, 1)
+    assert not hasattr(progression, "level_for") and not hasattr(progression, "xp_for") and not hasattr(progression, "LEVELS")
+    assert "xp" not in [f.name for f in fields(Stats)]
+    assert [f.name for f in fields(FinishResult)] == ["stats", "unlocked"]
 
 
 # --- finish_game, badges (TC-032, TC-033)
 def test_first_daily_win_in_two_tries_unlocks_three_badges_once():
     r = finish_game(None, mode="daily", day=5, won=True, word="merit", tries=2, total=51)
     assert [b.id for b in r.unlocked] == ["first-word", "no-hints", "sharp-eye"]
-    assert r.gained == 150 and not r.level_up
     again = finish_game(r.stats, mode="daily", day=6, won=True, word="grant", tries=1, total=51)
     assert again.unlocked == ()
-    assert again.level_up  # 150 + 180 crosses 200
 
 
-def test_practice_adds_learned_words_and_xp_and_counts_for_the_streak_only():  # TC-C27
+def test_practice_adds_learned_words_and_counts_for_the_streak_only():  # TC-C27
     start = Stats(streak=2, last_played_day=10, best=2)
     r = finish_game(start, mode="practice", day=11, won=True, word="lucid", tries=5, total=51)
-    assert (r.stats.streak, r.stats.played, r.stats.learned, r.stats.xp) == (3, 0, ("lucid",), 40)
+    assert (r.stats.streak, r.stats.played, r.stats.learned) == (3, 0, ("lucid",))
 
 
 def test_streak_and_last_word_unlock_their_badges():
@@ -152,14 +115,6 @@ def test_seven_day_streak_and_ten_and_twenty_five_words():
 def test_buying_a_hint_rules_out_the_no_hints_badge():
     r = finish_game(None, mode="daily", day=5, won=True, word="merit", tries=2, total=51, hints=1)
     assert [b.id for b in r.unlocked] == ["first-word", "sharp-eye"]
-    assert r.hint_cost == 30
-
-
-def test_level_up_flag():
-    up = finish_game(Stats(xp=190), mode="daily", day=1, won=False, word="merit", tries=6, total=TOTAL)
-    assert up.stats.xp == 200 and up.level_up
-    no = finish_game(Stats(xp=100), mode="daily", day=1, won=False, word="merit", tries=6, total=TOTAL)
-    assert not no.level_up
 
 
 def test_badge_table_ids_are_unique_and_complete():
@@ -168,13 +123,13 @@ def test_badge_table_ids_are_unique_and_complete():
     ]
 
 
-def test_a_daily_win_bonus_uses_the_new_streak_and_a_loss_still_unlocks_the_streak_badge():  # TC-C29
-    # day 10 played, day 11 played: a win on day 12 is the third day, so the bonus is 10 * 3
+def test_a_win_and_a_loss_both_reach_the_third_day_and_unlock_the_streak_badge():  # TC-C29
+    # day 10 played, day 11 played: day 12 is the third day
     start = Stats(streak=2, best=2, last_played_day=11, learned=("adapt", "grant"), badges=("first-word",))
     won = finish_game(start, mode="daily", day=12, won=True, word="lucid", tries=3, total=TOTAL)
-    assert won.stats.streak == 3 and won.gained == 60 + 20 * (6 - 3) + 10 * 3
+    assert won.stats.streak == 3
     assert "streak-3" in [b.id for b in won.unlocked]
-    # the same third day lost instead: no bonus, but the streak and its badge still arrive
+    # the same third day lost instead: the streak and its badge still arrive
     lost = finish_game(start, mode="daily", day=12, won=False, word="lucid", tries=6, total=TOTAL)
-    assert lost.stats.streak == 3 and lost.gained == 10
+    assert lost.stats.streak == 3
     assert "streak-3" in [b.id for b in lost.unlocked]

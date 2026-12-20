@@ -16,10 +16,10 @@ from app.config import get_settings
 from app.db.models import User
 from app.db.session import get_session
 from app.schemas import (
-    BoardOut, CreateTeamIn, DefaultTeamIn, EmailInviteIn, EmailInviteOut, EmailInvitesOut, InviteOut, JoinTeamIn, OkOut,
-    TeamOut, TeamsOut,
+    ActivityOut, BoardOut, CreateTeamIn, DefaultTeamIn, EmailInviteIn, EmailInviteOut, EmailInvitesOut, InviteOut, JoinTeamIn, OkOut,
+    StreaksOut, TeamOut, TeamsOut,
 )
-from app.services import leaderboard_service, team_service
+from app.services import activity_service, leaderboard_service, streak_service, team_service
 from app.services.errors import GameError
 from app.services.mailer import Mailer, MailError, build_invite_message, get_mailer, invite_link
 
@@ -158,3 +158,19 @@ def leaderboard(
 ):
     team, _ = team_service.member_team(session, user, team_id)
     return BoardOut.model_validate(leaderboard_service.board(session, team, user, range, today))
+
+
+@router.get("/{team_id}/activity", response_model=ActivityOut)
+def activity(
+    team_id: str, user: User = Depends(current_user), session: Session = Depends(get_session), now: datetime = Depends(get_now),
+):
+    events = activity_service.list_events(session, user, team_id, now)
+    return ActivityOut.model_validate({"team_id": _id(team_id), "events": events})
+
+
+@router.get("/{team_id}/streaks", response_model=StreaksOut)
+def streaks(
+    team_id: str, user: User = Depends(current_user), session: Session = Depends(get_session), today: int = Depends(get_today),
+):
+    team, _ = team_service.member_team(session, user, team_id)
+    return StreaksOut.model_validate(streak_service.boards(session, team, user, today))
