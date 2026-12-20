@@ -1,6 +1,6 @@
 """Team rankings. Pure functions: no database, no clock, no HTTP.
 
-Every board is ranked by one number: the day's points (daily) or the average points per day played (weekly), from
+Every board is ranked by one number: the period's total points (daily, weekly, month), from
 `app/domain/scoring.py`. Anyone who finished at least one game is ranked; equal scores share a rank and the next rank
 follows without a gap (1, 1, 2, 3). Inside a tie the list shows more days played first, then the name. Everyone else is
 listed after them, unranked.
@@ -12,7 +12,7 @@ from dataclasses import dataclass
 class ScoreEntry:
     user_id: str
     name: str
-    score: float  # daily: points; weekly: average points per day played
+    score: float  # total points in the range
     ranked: bool  # finished at least one game in the range
     days_played: int = 0  # only orders the display inside a tie
 

@@ -23,7 +23,7 @@ from app.services.errors import GameError
 from app.services.finished_days import finished_days
 
 RANGES = ("daily", "weekly", "yesterday", "month", "alltime")
-PERIODS = ("weekly", "month", "alltime")  # the ranges built from a span of days, ranked by average points per active day
+PERIODS = ("weekly", "month", "alltime")  # the ranges built from a span of days, ranked by total points
 
 
 def display_name(user: User) -> str:
@@ -69,7 +69,7 @@ class BoardEntry:
     crossword_points: int | None = None
     hints: int | None = None  # daily: letters the member bought in a finished word (a count, never which)
     days_active: int | None = None  # weekly: days with at least one finished game
-    average_points: float | None = None  # weekly: points divided by days_active, one decimal (the weekly ranking score)
+    average_points: float | None = None  # weekly: points divided by days_active, one decimal (informational; ranking uses total points)
     checkin_streak: int | None = None  # weekly, month, alltime: consecutive days with a finished daily word or crossword
 
 
@@ -299,7 +299,7 @@ def _period(
         has_word, has_cw = bool(mine), cw_played > 0
         both += 1 if has_word and has_cw else 0
         either += 1 if has_word or has_cw else 0
-        scores.append(ScoreEntry(id_, display_name(user), average, active > 0, active))
+        scores.append(ScoreEntry(id_, display_name(user), wp_total + cp_total, active > 0, active))
     info = {str(u.id): m for m, u, _ in members}
     out = []
     for r in rank_scores(scores):
