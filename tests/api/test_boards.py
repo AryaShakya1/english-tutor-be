@@ -489,7 +489,7 @@ def test_an_unknown_range_is_refused(client):  # TC-019
     assert res.status_code == 400 and res.json()["error"] == "bad-request"
 
 
-def test_boards_carry_the_check_in_streak_except_the_daily_ones(client):  # TC-020
+def test_boards_carry_the_check_in_streak_except_yesterdays(client):  # TC-020 (and TC-004 of rank-today: today's board has it)
     from tests.api.test_checkin import add_game, joined_on
     owner = sign_in_new_user(name="Owner")
     team_id, (ann,) = team_of(client, owner, "Ann")
@@ -501,5 +501,9 @@ def test_boards_carry_the_check_in_streak_except_the_daily_ones(client):  # TC-0
     def streak_of(range_name):
         return next(e for e in board(client, owner, team_id, range_name)["entries"] if e["name"] == "Ann")["checkinStreak"]
     assert [streak_of(r) for r in ("weekly", "month", "alltime")] == [4, 4, 4]
-    assert streak_of("daily") is None and streak_of("yesterday") is None
+    assert streak_of("daily") == 4 and streak_of("yesterday") is None
+    sign_in = sign_in_new_user(name="Never Played")
+    assert join(client, sign_in.headers, invite(client, owner.headers, team_id).json()["code"]).status_code == 200
+    never = next(e for e in board(client, owner, team_id, "daily")["entries"] if e["name"] == "Never Played")
+    assert never["checkinStreak"] == 0
 

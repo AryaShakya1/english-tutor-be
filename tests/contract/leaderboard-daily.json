@@ -51,7 +51,7 @@
       "hints": 1,
       "daysActive": null,
       "averagePoints": null,
-      "checkinStreak": null
+      "checkinStreak": 1
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
@@ -84,7 +84,7 @@
       "hints": null,
       "daysActive": null,
       "averagePoints": null,
-      "checkinStreak": null
+      "checkinStreak": 1
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
@@ -132,7 +132,7 @@
       "hints": 0,
       "daysActive": null,
       "averagePoints": null,
-      "checkinStreak": null
+      "checkinStreak": 1
     }
   ],
   "summary": {

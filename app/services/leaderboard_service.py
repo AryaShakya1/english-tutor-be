@@ -184,6 +184,10 @@ def _daily(
         )
     }
     viewer_player = next(p for _, u, p in members if u.id == viewer.id)
+    streaks = (  # today's board only: the yesterday card does not show a streak
+        {pid: checkin_streak(d, today) for pid, d in finished_days(session, [p.id for _, _, p in members], today).items()}
+        if with_marks else {}
+    )
     viewer_done = _word_finished(games.get(viewer_player.id))  # the grids of others are shown only after this
     by_user = {str(u.id): (u, games.get(p.id), cw[p.id].get(today), p.id) for _, u, p in members}
     scores: list[ScoreEntry] = []
@@ -212,6 +216,7 @@ def _daily(
                 crossword=_crossword_today(cw[player_id], today) if show_crossword else None,
                 points=wp + cp, word_points=wp, crossword_points=cp,
                 hints=len(g.bought) if finished and g else None,
+                checkin_streak=streaks.get(player_id),
             )
         )
     finished_games = [g for _, g, _, _ in by_user.values() if _word_finished(g)]
