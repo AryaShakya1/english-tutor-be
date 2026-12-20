@@ -23,8 +23,9 @@ def save(
     player: Player = Depends(current_player),
     session: Session = Depends(get_session),
     today: int = Depends(get_today),
+    now: datetime = Depends(get_now),
 ):
-    view = crossword_service.save(session, player, today, body.puzzle_id, body.letters)
+    view = crossword_service.save(session, player, today, body.puzzle_id, body.letters, now)
     session.commit()
     return CrosswordOut.model_validate(view)
 

@@ -1,6 +1,7 @@
 {
   "teamId": "3f1d6c0e-8a52-4d7b-9c1e-5a2b7d9e4f10",
   "events": [
+    {"id": 32, "kind": "started", "name": "Maya Karki", "picture": null, "isYou": false, "detail": {"game": "crossword"}, "ageSeconds": 20},
     {"id": 31, "kind": "streak", "name": "Asha Sharma", "picture": null, "isYou": true, "detail": {"days": 7}, "ageSeconds": 45},
     {"id": 30, "kind": "crossword", "name": "Aarav Sharma", "picture": "https://lh3.googleusercontent.com/a/ACg8ocK=s96-c", "isYou": false, "detail": {"result": "solved"}, "ageSeconds": 720},
     {"id": 29, "kind": "word", "name": "Maya Karki", "picture": null, "isYou": false, "detail": {"won": true, "guesses": 3}, "ageSeconds": 7300},

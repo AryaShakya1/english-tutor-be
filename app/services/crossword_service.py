@@ -73,7 +73,14 @@ def today_view(session: Session, player: Player, today: int) -> dict:
     return _view(puzzle, _run_of(session, player, today, lock=False))
 
 
-def save(session: Session, player: Player, today: int, puzzle_id: object, letters: object) -> dict:
+def _note_started(session: Session, player: Player, puzzle: cw.Puzzle, run: CrosswordRun, before: str, now: datetime) -> None:
+    """The first letter in an empty grid tells the team the person has started (one line per run; the finish replaces it)."""
+    blank = cw.blank(puzzle)
+    if before == blank and run.letters != blank:
+        team_event_service.record(session, player.user_id, "started", {"game": "crossword"}, str(run.id), now)
+
+
+def save(session: Session, player: Player, today: int, puzzle_id: object, letters: object, now: datetime | None = None) -> dict:
     puzzle = cw.puzzle_for(today)
     _same_day(puzzle, puzzle_id)
     try:
@@ -82,7 +89,9 @@ def save(session: Session, player: Player, today: int, puzzle_id: object, letter
         raise _bad(str(e)) from None
     run = _locked_run(session, player, today, puzzle)
     _open(run)
+    before = run.letters
     run.letters = clean
+    _note_started(session, player, puzzle, run, before, now or datetime.now(UTC))
     return _view(puzzle, run)
 
 
@@ -94,7 +103,7 @@ def check(session: Session, player: Player, today: int, puzzle_id: object, now: 
     if run.status == "in_progress" and cw.is_solved(puzzle, run.letters):
         run.status, run.solved_at = "solved", now
         session.flush()
-        team_event_service.record(session, player.user_id, "crossword", {"result": "solved"}, str(run.id), now)
+        team_event_service.record(session, player.user_id, "crossword", {"result": "solved"}, str(run.id), now, replaces="started")
         milestones.record_milestones(session, player.user_id, today, now)
     return _view(puzzle, run) | {"wrong": wrong}
 
@@ -123,13 +132,15 @@ def hint(
                 letters, changed = cw.reveal_word(puzzle, run.letters, direction, number)  # type: ignore[arg-type]
     except ValueError as e:
         raise _bad(str(e)) from None
+    before = run.letters
     run.letters = letters
     if mode == "all":
         run.status = "revealed"
         when = now or datetime.now(UTC)
         session.flush()
-        team_event_service.record(session, player.user_id, "crossword", {"result": "revealed"}, str(run.id), when)
+        team_event_service.record(session, player.user_id, "crossword", {"result": "revealed"}, str(run.id), when, replaces="started")
         milestones.record_milestones(session, player.user_id, today, when)
     elif changed:
         run.hints_used += 1  # a reveal that adds nothing is free
+        _note_started(session, player, puzzle, run, before, now or datetime.now(UTC))
     return _view(puzzle, run) | {"revealed": changed}

@@ -283,13 +283,13 @@ class TeamEvent(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     team_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("teams.id", ondelete="CASCADE"))
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
-    kind: Mapped[str] = mapped_column(String(16))  # word | crossword | joined | streak
+    kind: Mapped[str] = mapped_column(String(16))  # word | crossword | joined | streak | started
     detail: Mapped[dict] = mapped_column(JSONB, default=dict, server_default=text("'{}'::jsonb"))
     ref: Mapped[str] = mapped_column(String(64), default="", server_default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
     __table_args__ = (
-        CheckConstraint("kind IN ('word', 'crossword', 'joined', 'streak')", name="ck_team_events_kind"),
+        CheckConstraint("kind IN ('word', 'crossword', 'joined', 'streak', 'started')", name="ck_team_events_kind"),
         UniqueConstraint("team_id", "kind", "user_id", "ref", name="uq_team_events_once"),
         Index("ix_team_events_team_created", "team_id", text("created_at DESC")),
         # A team milestone is one line for the team, whoever finished first that day.

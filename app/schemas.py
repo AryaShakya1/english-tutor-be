@@ -272,7 +272,7 @@ class ActivityItemOut(Wire):
     """One line of the team feed: who, what, and how long ago. Counts and results only."""
 
     id: int
-    kind: str  # word | crossword | joined | streak
+    kind: str  # word | crossword | joined | streak | started
     name: str
     picture: str | None
     is_you: bool
