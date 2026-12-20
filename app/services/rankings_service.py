@@ -5,7 +5,7 @@ teams or players there are), with the same point rules as a team's own board (`a
 counts a member's days from the day they joined, like the team boards. Only what the page needs leaves this module: a team's
 name, size and totals, and a player's display name, photo, streak and totals. Never an email, a word or a guess.
 
-The ranked lists are kept for 60 seconds per range (per process), because All Time reads all history. The viewer's own
+The ranked lists are kept for 60 seconds per range (per process), because All Time reads all history (the page offers today, the week and the month; `alltime` stays accepted). The viewer's own
 flags (`is_yours`, `is_you`) and the pinned row are applied on top of the kept list, so they are never stale.
 """
 import uuid
@@ -23,7 +23,7 @@ from app.services.errors import GameError
 from app.services.finished_days import finished_days
 from app.services.leaderboard_service import display_name
 
-RANGES = ("week", "month", "alltime")
+RANGES = ("day", "week", "month", "alltime")
 TOP = 20
 CACHE_FOR = timedelta(seconds=60)
 
@@ -86,8 +86,8 @@ def clear_cache() -> None:
 
 def _bounds(range_name: str, today: int) -> int:
     if range_name not in RANGES:
-        raise GameError("bad-request", "Choose week, month or alltime.")
-    first, _ = range_bounds({"week": "week", "month": "month", "alltime": "all"}[range_name], today)
+        raise GameError("bad-request", "Choose day, week, month or alltime.")
+    first, _ = range_bounds({"day": "day", "week": "week", "month": "month", "alltime": "all"}[range_name], today)
     return 0 if first is None else first
 
 
@@ -161,7 +161,7 @@ def _built(session: Session, range_name: str, today: int, now: datetime) -> _Bui
 
 
 def _dates(range_name: str, today: int, first: int) -> tuple[date, date]:
-    last = range_bounds({"week": "week", "month": "month", "alltime": "all"}[range_name], today)[1]
+    last = range_bounds({"day": "day", "week": "week", "month": "month", "alltime": "all"}[range_name], today)[1]
     return date_of(first), date_of(today if range_name == "alltime" else last)
 
 

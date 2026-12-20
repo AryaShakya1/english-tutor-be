@@ -126,6 +126,30 @@ def test_ties_go_to_the_earlier_finish_solo_players_appear_and_each_range_has_it
     assert players_board(client, late, "month")["from"] == "2026-12-01"
 
 
+def test_the_day_range_counts_only_todays_games(client):  # TC-001, TC-002
+    from app.db.models import Game as G
+    today_p, yday_p = sign_in_new_user(name="Today P"), sign_in_new_user(name="Yday P")
+    with Session(get_engine()) as s:
+        for person, day in ((today_p, TODAY), (yday_p, TODAY - 1)):
+            s.add(G(player_id=person.player_id, mode="daily", day=day, word="crane", status="won", won=True,
+                    guesses=["slate", "pride", "crane"], started_day=day))
+        s.commit()
+    team = make_team(client, today_p.headers, "Day Team")  # before the first read: the lists are kept for a minute
+    joined_on(team, today_p, TODAY - 400)
+    idle = sign_in_new_user(name="Idle Creator")
+    joined_on(make_team(client, idle.headers, "Idle Team"), idle, TODAY - 400)
+    body = players_board(client, today_p, "day")
+    assert body["range"] == "day" and body["from"] == body["to"]
+    assert [(p["name"], p["points"]) for p in body["players"]] == [("Today P", GAME_POINTS)]
+    clock_free = teams_board(client, today_p, "day")["teams"]
+    assert [(t["name"], t["points"]) for t in clock_free] == [("Day Team", GAME_POINTS), ("Idle Team", 0)]
+
+
+def test_alltime_is_still_accepted(client):  # TC-003
+    who = sign_in_new_user(name="Asha")
+    assert players_board(client, who, "alltime")["range"] == "alltime"
+
+
 def test_an_unknown_range_is_refused_and_signed_out_is_401(client):  # TC-026
     who = sign_in_new_user(name="Asha")
     for url in ("teams", "players"):
