@@ -36,10 +36,10 @@ serves plain HTTP on port 8000 and has to sit behind HTTPS, because the session 
 | `REFRESH_TOKEN_TTL_DAYS` | no | Default `30`. |
 | `ELEVENLABS_API_KEY` | no | Only for the speech fallback when a clip is missing from the frontend's `public/audio`. Empty: those words just have no audio. |
 | `AUDIO_ENABLED` | no | The audio switch. `false` (also `0`, `no`, `off`, any case) makes `GET /api/speech` answer 503 and ElevenLabs is never called. Unset or blank means on. `.env.example` ships it as `false`, which is not the default: delete the line or set `true` to turn audio on. The frontend has its own switch. |
-| `RESEND_API_KEY` | for email invites | A Resend API key with Sending access. Empty (and no `SMTP_*`) turns email invites off: the invite endpoint answers 503 `email-unavailable` and the 3-minute join codes still work. Server environment only, never in git. See [Email invites with Resend](#email-invites-with-resend). |
-| `MAIL_FROM` | for email invites | The sender, e.g. `Cluelly <invites@mail.your-domain.com>`. Its domain must show Verified in Resend. Empty turns email invites off when Resend is the provider. |
-| `APP_BASE_URL` | for email invites | The public address of the website people open (the frontend), no trailing slash, e.g. `https://www.your-domain.com`. Invite links are `<APP_BASE_URL>/invite/<token>`. Not the backend address. Empty turns email invites off. |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | no | Send invite emails through any SMTP server instead of Resend. Ignored while `RESEND_API_KEY` is set. |
+| `RESEND_API_KEY` | for password sign-up and email invites | A Resend API key with Sending access. Empty (and no `SMTP_*`) turns email off: password sign-up cannot send its confirmation link and answers 503 `email-unavailable` (Google sign-in still works), the invite endpoint answers 503 too, and the 3-minute join codes still work. Server environment only, never in git. See [Email invites with Resend](#email-invites-with-resend). |
+| `MAIL_FROM` | for password sign-up and email invites | The sender, e.g. `Cluelly <invites@mail.your-domain.com>`. Its domain must show Verified in Resend. Empty turns email off when Resend is the provider. |
+| `APP_BASE_URL` | for password sign-up and email invites | The public address of the website people open (the frontend), no trailing slash, e.g. `https://www.your-domain.com`. Links are `<APP_BASE_URL>/invite/<token>` and `<APP_BASE_URL>/verify-email/<token>`. Not the backend address. Empty turns email off. |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | no | Send email (confirmation links and invites) through any SMTP server instead of Resend. Ignored while `RESEND_API_KEY` is set. |
 
 Rollout, in this order:
 

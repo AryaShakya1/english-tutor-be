@@ -29,6 +29,8 @@ JOINS_PER_IP = Rule("join-ip", 30, timedelta(minutes=15))
 # Invite emails: a team cannot be used to flood anyone, and one inbox cannot be flooded from many teams.
 EMAIL_INVITES_PER_TEAM = Rule("email-invite-team", 20, timedelta(days=1))
 EMAIL_INVITES_PER_ADDRESS = Rule("email-invite-addr", 5, timedelta(days=1))
+# Verification emails: one inbox cannot be flooded, whichever of signup, login or resend asks for the link.
+VERIFICATION_EMAILS_PER_ADDRESS = Rule("verify-email-addr", 5, timedelta(days=1))
 # Per sender too: deleting and re-creating teams must not reset the team allowance.
 EMAIL_INVITES_PER_USER = Rule("email-invite-user", 30, timedelta(days=1))
 

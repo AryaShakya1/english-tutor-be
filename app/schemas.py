@@ -144,6 +144,19 @@ class AuthOut(Wire):
     user: UserOut
 
 
+class VerifyEmailIn(Wire):
+    token: Any = None
+
+
+class ResendIn(Wire):
+    email: Any = None
+
+
+class VerificationPendingOut(Wire):
+    verification_required: bool
+    email: str
+
+
 class OkOut(Wire):
     ok: bool
 

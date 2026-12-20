@@ -15,8 +15,8 @@ from tests.api.conftest import (
     me,
     only_cookie,
     refresh,
+    register,
     set_cookies,
-    signup,
 )
 from tests.conftest import DEFAULT_NOW
 
@@ -43,20 +43,20 @@ def refresh_with(make_client, token: str):
 
 def test_the_access_cookie_is_http_only_lax_scoped_to_the_api_and_secure(client, settings_env):  # TC-A18
     settings_env(cookie_secure=True)
-    access = set_cookies(signup(client))["access_token"]
+    access = set_cookies(register(client))["access_token"]
     assert access["httponly"] and access["samesite"].lower() == "lax" and access["secure"]
     assert access["path"] == "/api" and access["max-age"] == "900"
 
 
 def test_the_refresh_cookie_is_http_only_lax_scoped_to_the_auth_routes_and_secure(client, settings_env):  # TC-A22
     settings_env(cookie_secure=True)
-    refresh_cookie = set_cookies(signup(client))["refresh_token"]
+    refresh_cookie = set_cookies(register(client))["refresh_token"]
     assert refresh_cookie["httponly"] and refresh_cookie["samesite"].lower() == "lax" and refresh_cookie["secure"]
     assert refresh_cookie["path"] == "/api/auth" and refresh_cookie["max-age"] == str(30 * 86400)
 
 
 def test_secure_can_be_switched_off_for_local_http(client):  # TC-A20
-    cookies = set_cookies(signup(client))  # the test environment has COOKIE_SECURE=false
+    cookies = set_cookies(register(client))  # the test environment has COOKIE_SECURE=false
     for name in ("access_token", "refresh_token"):
         assert not cookies[name]["secure"]
         assert cookies[name]["httponly"] and cookies[name]["samesite"].lower() == "lax"
@@ -64,7 +64,7 @@ def test_secure_can_be_switched_off_for_local_http(client):  # TC-A20
 
 def test_lifetimes_come_from_settings(client, engine, settings_env):  # TC-A21
     settings_env(access_token_ttl_seconds=60, refresh_token_ttl_days=1)
-    res = signup(client)
+    res = register(client)
     cookies = set_cookies(res)
     assert cookies["access_token"]["max-age"] == "60" and cookies["refresh_token"]["max-age"] == "86400"
     claims = jwt.decode(res.cookies.get("access_token"), options={"verify_signature": False})
@@ -73,7 +73,7 @@ def test_lifetimes_come_from_settings(client, engine, settings_env):  # TC-A21
 
 
 def test_only_a_hash_of_the_refresh_token_is_stored(client, engine):  # TC-A22
-    value = signup(client).cookies.get("refresh_token")
+    value = register(client).cookies.get("refresh_token")
     (row,) = tokens_in_db(engine)
     assert row.token_hash == hashlib.sha256(value.encode()).hexdigest() != value
     assert value not in str(rows(engine, "SELECT t::text FROM refresh_tokens t"))
@@ -83,7 +83,7 @@ def test_only_a_hash_of_the_refresh_token_is_stored(client, engine):  # TC-A22
 
 
 def test_refresh_swaps_the_token_inside_the_same_family(client, clock, engine):  # TC-A23
-    first = signup(client)
+    first = register(client)
     t1 = first.cookies.get("refresh_token")
     clock.set(NOW + timedelta(minutes=20))  # the access token has run out; the session has not
     assert me(client, {}).status_code == 401
@@ -99,7 +99,7 @@ def test_refresh_swaps_the_token_inside_the_same_family(client, clock, engine): 
 
 def test_a_replayed_token_after_the_grace_window_ends_the_whole_session(client, make_client, clock, engine, caplog):  # TC-A24
     caplog.set_level(logging.WARNING, logger="english_tutor")
-    t1 = signup(client).cookies.get("refresh_token")
+    t1 = register(client).cookies.get("refresh_token")
     second = refresh(client)  # T1 -> T2
     t2 = second.cookies.get("refresh_token")
     clock.set(NOW + timedelta(seconds=11))
@@ -112,7 +112,7 @@ def test_a_replayed_token_after_the_grace_window_ends_the_whole_session(client, 
 
 
 def test_a_replay_inside_the_grace_window_is_tolerated(client, make_client, clock, engine):  # TC-A25
-    t1 = signup(client).cookies.get("refresh_token")
+    t1 = register(client).cookies.get("refresh_token")
     refresh(client)  # T1 -> T2: the first tab's request, answered
     clock.set(NOW + timedelta(seconds=5))
     replay = refresh_with(make_client, t1)  # the second tab, which had sent T1 just before that answer arrived
@@ -123,7 +123,7 @@ def test_a_replay_inside_the_grace_window_is_tolerated(client, make_client, cloc
 
 
 def test_an_expired_refresh_token_is_refused_and_the_cookies_cleared(client, clock):  # TC-A26
-    signup(client)
+    register(client)
     clock.set(NOW + 30 * DAY + timedelta(seconds=1))
     res = refresh(client)
     assert res.status_code == 401 and res.json()["error"] == "unauthorized"
@@ -131,7 +131,7 @@ def test_an_expired_refresh_token_is_refused_and_the_cookies_cleared(client, clo
 
 
 def test_a_missing_or_made_up_refresh_cookie_changes_nothing(client, make_client, engine):  # TC-A27
-    signup(client)
+    register(client)
     before = tokens_in_db(engine)
     for headers in ({}, only_cookie("refresh_token", "abc"), only_cookie("refresh_token", secrets.token_urlsafe(32))):
         res = refresh(make_client(), headers=headers)
@@ -140,7 +140,7 @@ def test_a_missing_or_made_up_refresh_cookie_changes_nothing(client, make_client
 
 
 def test_each_refresh_starts_a_new_30_day_window(client, clock, engine):  # TC-A28
-    signup(client)
+    register(client)
     clock.set(NOW + 20 * DAY)
     res = refresh(client)
     assert set_cookies(res)["refresh_token"]["max-age"] == str(30 * 86400)
@@ -148,7 +148,7 @@ def test_each_refresh_starts_a_new_30_day_window(client, clock, engine):  # TC-A
 
 
 def test_a_revoked_token_cannot_refresh(client, engine):  # TC-A29
-    signup(client)
+    register(client)
     with engine.begin() as conn:
         conn.execute(text("UPDATE refresh_tokens SET revoked_at = now()"))
     res = refresh(client)
@@ -159,7 +159,7 @@ def test_a_revoked_token_cannot_refresh(client, engine):  # TC-A29
 
 
 def test_logout_ends_this_session_and_only_this_one(client, make_client, engine):  # TC-A30
-    signup(client)
+    register(client)
     other_device = make_client()
     login(other_device)
     t1 = client.cookies.get("refresh_token")
@@ -172,12 +172,12 @@ def test_logout_ends_this_session_and_only_this_one(client, make_client, engine)
 
 
 def test_logout_everywhere_ends_every_session_of_the_user(client, make_client):  # TC-A31
-    signup(client)
+    register(client)
     second, third = make_client(), make_client()
     login(second)
     t_first, t_second = client.cookies.get("refresh_token"), second.cookies.get("refresh_token")
     stranger = make_client()
-    signup(stranger, email="bina@example.com", name="Bina")
+    register(stranger, email="bina@example.com", name="Bina")
     res = logout_all(client)
     assert res.status_code == 200 and res.json() == {"ok": True} and cleared(res) == {"access_token", "refresh_token"}
     assert refresh_with(make_client, t_first).status_code == 401

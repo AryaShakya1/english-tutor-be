@@ -1,7 +1,7 @@
-"""Invite emails, sent through Resend or any SMTP server. Keys and passwords stay on the server.
+"""Invite and verification emails, sent through Resend or any SMTP server. Keys and passwords stay on the server.
 
-`Mailer` is the only thing the invite code knows about: tests swap it for a recording fake, and another provider is
-a new class with the same two members. Nothing here writes the invite link or the message body to a log: the link
+`Mailer` is the only thing the email code knows about: tests swap it for a recording fake, and another provider is
+a new class with the same two members. Nothing here writes a link or the message body to a log: the link
 holds the secret token.
 """
 import logging
@@ -23,6 +23,7 @@ log = logging.getLogger("english_tutor")
 API = "https://api.resend.com/emails"
 TIMEOUT_S = 10.0
 INVITE_DAYS = 3  # how long an emailed invite lasts; the email says so, team_service enforces it
+VERIFY_HOURS = 24  # how long a verification link lasts; the email says so, verification_service enforces it
 
 
 class MailError(Exception):
@@ -30,9 +31,9 @@ class MailError(Exception):
 
 
 def _safe(text: object, *secrets: str, limit: int = 200) -> str:
-    """A provider's words for the log: one line, short, with the invite link and any secret or address taken out."""
+    """A provider's words for the log: one line, short, with the invite or verification link and any secret or address taken out."""
     out = " ".join(str(text).split())
-    out = re.sub(r"\S*/invite/\S+", "<link>", out)
+    out = re.sub(r"\S*/(?:invite|verify-email)/\S+", "<link>", out)
     for secret in secrets:
         if secret:
             out = out.replace(secret, "<hidden>")
@@ -40,10 +41,13 @@ def _safe(text: object, *secrets: str, limit: int = 200) -> str:
 
 
 @dataclass(frozen=True)
-class InviteMessage:
+class MailMessage:
     subject: str
     text: str
     html: str
+
+
+InviteMessage = MailMessage  # the name the invite code and its tests already use
 
 
 def invite_link(base_url: str, token: str) -> str:
@@ -54,7 +58,7 @@ def _one_line(value: str) -> str:
     return " ".join(value.split())
 
 
-def build_invite_message(inviter_name: str | None, team_name: str, link: str) -> InviteMessage:
+def build_invite_message(inviter_name: str | None, team_name: str, link: str) -> MailMessage:
     """Subject, plain text and HTML. Names are the players' own words: the HTML escapes them, and the subject is one line."""
     who = _one_line(inviter_name or "") or "Someone"
     team = _one_line(team_name)
@@ -78,15 +82,50 @@ def build_invite_message(inviter_name: str | None, team_name: str, link: str) ->
         '<p style="font-size:14px;color:#556a7b">Didn&rsquo;t expect this? Ignore this email. Nothing happens unless you accept.</p>'
         "</div>"
     )
-    return InviteMessage(subject, text, html)
+    return MailMessage(subject, text, html)
+
+
+def verification_link(base_url: str, token: str) -> str:
+    return f"{base_url.rstrip('/')}/verify-email/{token}"
+
+
+def build_verification_message(name: str | None, link: str) -> MailMessage:
+    """Subject, plain text and HTML. The name is the player's own word: the HTML escapes it."""
+    who = _one_line(name or "")
+    hello = f"Hi {who}," if who else "Hi,"
+    subject = "Confirm your email for Cluelly"
+    lasts = f"The link works for {VERIFY_HOURS} hours and only once."
+    text = (
+        f"{hello}\n\n"
+        "Welcome to Cluelly, the clue-by-clue word game for a sharper mind. Confirm that this is your email address to start playing.\n\n"
+        f"Confirm your email: {link}\n\n"
+        f"{lasts}\n\n"
+        "Didn't sign up? Ignore this email. No account is usable until the address is confirmed.\n"
+    )
+    html = (
+        '<div style="font-family:system-ui,-apple-system,Segoe UI,sans-serif;font-size:16px;line-height:1.5;color:#1e3347">'
+        f"<p>{escape(hello)}</p>"
+        "<p>Welcome to Cluelly, the clue-by-clue word game for a sharper mind. Confirm that this is your email address to start playing.</p>"
+        f'<p><a href="{escape(link, quote=True)}" style="display:inline-block;padding:12px 18px;background:#1e3347;'
+        'color:#ffffff;border-radius:8px;text-decoration:none;font-weight:600">Confirm your email</a></p>'
+        f'<p style="font-size:14px;color:#556a7b">{escape(lasts)}</p>'
+        f'<p style="font-size:14px;color:#556a7b">Button not working? Paste this into your browser:<br>{escape(link)}</p>'
+        '<p style="font-size:14px;color:#556a7b">Didn&rsquo;t sign up? Ignore this email. No account is usable until the address is confirmed.</p>'
+        "</div>"
+    )
+    return MailMessage(subject, text, html)
 
 
 class Mailer(Protocol):
     name: str  # "resend", "smtp" or "off": only for the log
-    configured: bool  # false: nothing can be sent, so the invite endpoint answers 503 before it stores anything
+    configured: bool  # false: nothing can be sent, so the invite and sign-up endpoints answer 503 before they store anything
 
-    def send_invite(self, to: str, message: InviteMessage) -> None:
+    def send(self, to: str, message: MailMessage) -> None:
         """Sends the message to one address, or raises MailError."""
+        ...
+
+    def send_invite(self, to: str, message: MailMessage) -> None:
+        """Same as `send`; the name the invite code uses."""
         ...
 
 
@@ -99,7 +138,7 @@ class ResendMailer:
         # The link needs the site's address and the sender a verified domain: without all three the feature is off.
         self.configured = bool(self._key and self._from and settings.app_base_url)
 
-    def send_invite(self, to: str, message: InviteMessage) -> None:
+    def send(self, to: str, message: MailMessage) -> None:
         if not self.configured:
             raise MailError("Email is not configured.")
         try:
@@ -112,6 +151,8 @@ class ResendMailer:
             raise MailError(f"Resend could not be reached ({type(e).__name__}: {_safe(e, self._key)}).") from e
         if res.status_code >= 300:
             raise MailError(f"Resend refused the email: HTTP {res.status_code}{self._why(res, to)}")
+
+    send_invite = send
 
     def _why(self, res: httpx.Response, to: str) -> str:
         """Resend's own reason (its error `name` and `message`), cut short and scrubbed. Never the request."""
@@ -142,7 +183,7 @@ class SmtpMailer:
         server.starttls(context=context)
         return server
 
-    def send_invite(self, to: str, message: InviteMessage) -> None:
+    def send(self, to: str, message: MailMessage) -> None:
         if not self.configured:
             raise MailError("Email is not configured.")
         mail = EmailMessage()
@@ -155,6 +196,8 @@ class SmtpMailer:
                 server.send_message(mail)
         except (smtplib.SMTPException, OSError) as e:
             raise MailError(f"SMTP server {self._host}:{self._port} refused or could not be reached: {self._why(e, to)}") from e
+
+    send_invite = send
 
     def _why(self, e: Exception, to: str) -> str:
         """The kind of failure and the server's own words, scrubbed of the password, the login and the recipient."""
@@ -170,8 +213,10 @@ class NullMailer:
     configured = False
     name = "off"
 
-    def send_invite(self, to: str, message: InviteMessage) -> None:
+    def send(self, to: str, message: MailMessage) -> None:
         raise MailError("Email is not configured.")
+
+    send_invite = send
 
 
 def _missing(settings: Settings, names: dict[str, str]) -> str:
@@ -179,19 +224,19 @@ def _missing(settings: Settings, names: dict[str, str]) -> str:
 
 
 def describe_mail(settings: Settings) -> None:
-    """One log line at startup that says which provider sends invites, or exactly which settings are missing.
+    """One log line at startup that says which provider sends email, or exactly which settings are missing.
     Setting NAMES only, never a value."""
     resend = ResendMailer(settings)
     smtp = SmtpMailer(settings)
     if resend.configured and smtp.configured:
-        log.warning("Invite email: using RESEND. The SMTP_* settings are ignored while RESEND_API_KEY is set; empty it to use SMTP.")
+        log.warning("Email: using RESEND. The SMTP_* settings are ignored while RESEND_API_KEY is set; empty it to use SMTP.")
     elif resend.configured:
-        log.warning("Invite email: using RESEND (sender domain must be verified in Resend).")
+        log.warning("Email: using RESEND (sender domain must be verified in Resend).")
     elif smtp.configured:
-        log.warning("Invite email: using SMTP via %s:%s.", settings.smtp_host, settings.smtp_port)
+        log.warning("Email: using SMTP via %s:%s.", settings.smtp_host, settings.smtp_port)
     else:
         log.warning(
-            "Invite email is OFF. Resend is missing: %s. SMTP is missing: %s.",
+            "Email is OFF (invites and password sign-up are unavailable). Resend is missing: %s. SMTP is missing: %s.",
             _missing(settings, {"RESEND_API_KEY": "resend_api_key", "MAIL_FROM": "mail_from", "APP_BASE_URL": "app_base_url"}) or "nothing",
             _missing(settings, {"SMTP_HOST": "smtp_host", "SMTP_USER": "smtp_user", "SMTP_PASSWORD": "smtp_password", "APP_BASE_URL": "app_base_url"}) or "nothing",
         )

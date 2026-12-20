@@ -4,7 +4,7 @@ from datetime import timedelta
 import pytest
 
 from app.services.google_identity import GoogleClaims, get_id_token_verifier
-from tests.api.conftest import DAILY_WORD, TODAY, guess, login, me, post, signup, start
+from tests.api.conftest import DAILY_WORD, TODAY, guess, login, me, post, register, signup, start, verify
 from tests.api.test_boards import board, play, team_of
 from tests.api.test_teams import make_team
 from tests.conftest import sign_in_new_user
@@ -36,15 +36,19 @@ def test_a_listed_email_that_google_has_verified_becomes_super_admin(make_client
     assert device.get("/api/me").json()["user"]["role"] == "super_admin"
 
 
-def test_a_password_sign_up_with_a_listed_email_is_never_a_super_admin(client, admin_env):  # TC-A01
-    # The address is not verified by a password sign-up: anyone could register it before its owner does.
+def test_a_password_sign_up_with_a_listed_email_is_no_admin_until_its_link_is_opened(client, admin_env):  # TC-A01, TC-042
+    # Anyone could register the listed address before its owner does: until the emailed link proves it, nothing starts.
     assert signup(client, email=ADMIN_EMAIL, name="Squatter").status_code == 200
-    assert me(client, {}).json()["user"]["role"] == "user"
-    assert client.get("/api/admin/overview").status_code == 403
+    assert client.get("/api/admin/overview").status_code == 401  # no session at all
+    assert login(client, email=ADMIN_EMAIL).status_code == 403
+    assert client.get("/api/admin/overview").status_code == 401
+    # The inbox owner opens the link: now the address is proven, and only now does the listing apply.
+    assert verify(client, client.mailer.token(ADMIN_EMAIL)).status_code == 200
+    assert me(client, {}).json()["user"]["role"] == "super_admin"
 
 
 def test_google_proving_the_address_promotes_the_account_and_ends_the_squatter(client, make_client, admin_env):  # TC-A01
-    signup(client, email=ADMIN_EMAIL, name="Squatter")
+    signup(client, email=ADMIN_EMAIL, name="Squatter")  # never opens the link
     owner = google_client(make_client)
     assert owner.get("/api/admin/overview").status_code == 200
     assert login(make_client(), email=ADMIN_EMAIL).status_code == 401  # the squatter's password is gone
@@ -82,7 +86,7 @@ def test_overview_counts_users_logins_teams_and_play(client, make_client, clock,
     play(client, people[1])
     admin = google_client(make_client)
     old = make_client()
-    signup(old, email="old@example.com")
+    register(old, email="old@example.com")
     from sqlalchemy import text
     with engine.begin() as conn:
         conn.execute(text("UPDATE users SET last_login_at = :t WHERE email = 'old@example.com'"), {"t": clock.now() - timedelta(days=3)})

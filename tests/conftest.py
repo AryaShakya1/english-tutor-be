@@ -37,6 +37,7 @@ from app.config import get_settings  # noqa: E402
 from app.db.models import User  # noqa: E402
 from app.db.session import get_engine  # noqa: E402
 from app.main import create_app  # noqa: E402
+from app.services.mailer import MailError, get_mailer  # noqa: E402
 from app.services.player_service import create_player_for_user  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -128,9 +129,41 @@ def clock() -> Clock:
     return Clock()
 
 
+class RecordingMailer:
+    """Stands in for the real mailer: records every email instead of sending it. `fail` makes the next sends fail."""
+
+    configured = True
+    name = "test"
+
+    def __init__(self):
+        self.sent: list[tuple[str, object]] = []
+        self.fail = False
+
+    def send(self, to, message):
+        if self.fail:
+            raise MailError("The mail provider is down.")
+        self.sent.append((to, message))
+
+    send_invite = send
+
+    def token(self, to: str | None = None) -> str:
+        """The verification token in the last email (to `to`, if given): the API never returns it."""
+        import re
+
+        mail = [m for t, m in self.sent if to is None or t == to][-1]
+        return re.search(r"/verify-email/([\w-]+)", mail.text).group(1)
+
+
+def _with_mailer(app) -> RecordingMailer:
+    mailer = RecordingMailer()
+    app.dependency_overrides[get_mailer] = lambda: mailer
+    return mailer
+
+
 @pytest.fixture
 def client(engine, clock: Clock):
     with TestClient(create_app(now=clock.now), raise_server_exceptions=False) as c:
+        c.mailer = _with_mailer(c.app)
         yield c
 
 
@@ -141,6 +174,7 @@ def make_client(engine, clock):
 
     def _make() -> TestClient:
         c = TestClient(create_app(now=clock.now), raise_server_exceptions=False)
+        c.mailer = _with_mailer(c.app)
         made.append(c)
         return c
 

@@ -55,6 +55,21 @@ def signup(client, email="asha@example.com", password=PASSWORD, name="Asha", **k
     return post(client, "/api/auth/signup", body, **kw)
 
 
+def register(client, email="asha@example.com", password=PASSWORD, name="Asha", **kw):
+    """Sign up and open the emailed link, like a person would: the response is the signed-in one (cookies in the jar)."""
+    res = signup(client, email=email, password=password, name=name, **kw)
+    assert res.status_code == 200, res.text
+    return verify(client, client.mailer.token(email.strip().lower()), **kw)
+
+
+def verify(client, token, **kw):
+    return post(client, "/api/auth/verify-email", {"token": token}, **kw)
+
+
+def resend(client, email="asha@example.com", **kw):
+    return post(client, "/api/auth/resend-verification", {"email": email}, **kw)
+
+
 def login(client, email="asha@example.com", password=PASSWORD, **kw):
     return post(client, "/api/auth/login", {"email": email, "password": password}, **kw)
 

@@ -6,7 +6,7 @@ present, else Host. The test client's Host is `testserver`.
 import pytest
 from sqlalchemy import text
 
-from tests.api.conftest import PASSWORD, login, logout, me, refresh, signup, start
+from tests.api.conftest import PASSWORD, login, logout, me, refresh, register, signup, start
 
 EVIL = {"Origin": "https://evil.example"}
 
@@ -17,7 +17,7 @@ def games(engine) -> int:
 
 
 def test_a_cross_site_post_is_refused_and_changes_nothing(client, engine):  # TC-A47
-    signup(client)
+    register(client)
     assert start(client, EVIL).status_code == 403
     res = client.post("/api/games", json={"mode": "daily"}, headers=EVIL)
     assert res.status_code == 403 and res.json()["error"] == "forbidden" and res.json()["message"]
@@ -35,7 +35,7 @@ def test_only_this_site_is_an_acceptable_origin(client, origin):  # TC-A47
 
 @pytest.mark.parametrize("content_type", ["text/plain", "application/x-www-form-urlencoded", "multipart/form-data; boundary=x"])
 def test_a_body_that_is_not_json_is_refused(client, engine, content_type):  # TC-A48
-    signup(client)
+    register(client)
     for path in ("/api/auth/login", "/api/games"):
         res = client.post(path, content='{"mode": "daily"}', headers={"Content-Type": content_type})
         assert res.status_code == 400 and res.json()["error"] == "bad-request", path
@@ -48,7 +48,7 @@ def test_a_form_post_is_not_a_login(client):  # TC-A48
 
 
 def test_posts_without_a_body_are_not_refused_for_lacking_one(client):  # TC-A48
-    signup(client)
+    register(client)
     game = start(client, {}).json()["gameId"]
     assert client.post(f"/api/games/{game}/hints").status_code == 200  # no body, no Content-Type
     assert client.post("/api/auth/refresh").status_code == 200
@@ -56,7 +56,7 @@ def test_posts_without_a_body_are_not_refused_for_lacking_one(client):  # TC-A48
 
 
 def test_the_same_site_the_proxy_and_non_browsers_are_accepted(client):  # TC-A49
-    signup(client)
+    register(client)
     for headers in (
         {"Origin": "http://testserver"},  # straight to the backend
         {},  # curl, tests, server-to-server: no Origin at all
@@ -74,5 +74,5 @@ def test_the_forwarded_host_wins_over_the_host(client):  # TC-A49
 
 
 def test_reading_is_never_blocked_by_the_origin_check(client):
-    signup(client)
+    register(client)
     assert client.get("/api/me", headers=EVIL).status_code == 200

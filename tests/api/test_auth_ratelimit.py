@@ -8,7 +8,7 @@ from datetime import timedelta
 import pytest
 from sqlalchemy import text
 
-from tests.api.conftest import PASSWORD, login, post, signup
+from tests.api.conftest import PASSWORD, login, post, register, signup
 from tests.conftest import DEFAULT_NOW
 
 NOW = DEFAULT_NOW
@@ -32,12 +32,12 @@ def user_count(engine) -> int:
 
 
 def test_six_failed_logins_lock_the_email_even_for_the_right_password(client, behind_proxy):  # TC-A42
-    assert signup(client, ip="10.9.9.9").status_code == 200
+    assert register(client, ip="10.9.9.9").status_code == 200
     failures = [login(client, password="wrong password", ip=f"10.0.0.{i}") for i in range(1, 7)]
     assert statuses(failures) == [401, 401, 401, 401, 401, 429]
     assert failures[-1].json()["error"] == "rate-limited" and failures[-1].json()["message"]
     assert login(client, ip="10.0.0.7").status_code == 429  # the right password does not get in while locked
-    signup(client, email="bina@example.com", name="Bina", ip="10.9.9.8")
+    register(client, email="bina@example.com", name="Bina", ip="10.9.9.8")
     assert login(client, email="bina@example.com", ip="10.0.0.8").status_code == 200  # another email is unaffected
 
 
@@ -60,7 +60,7 @@ def test_the_11th_signup_from_one_address_in_an_hour_is_refused(client, engine, 
 
 
 def test_limits_reset_when_their_window_ends(client, clock, behind_proxy):  # TC-A45
-    signup(client, ip="10.9.9.9")
+    register(client, ip="10.9.9.9")
     for i in range(5):
         login(client, password="wrong password", ip=f"10.0.0.{i}")
     assert login(client, ip="10.0.0.50").status_code == 429
@@ -77,7 +77,7 @@ def test_the_signup_limit_resets_after_an_hour(client, clock, behind_proxy):  # 
 
 
 def test_the_limit_is_shared_by_every_app_instance(client, make_client, behind_proxy):  # TC-A46
-    signup(client, ip="10.9.9.9")
+    register(client, ip="10.9.9.9")
     second_instance = make_client()
     through_first = [login(client, password="wrong password", ip=f"10.0.0.{i}") for i in range(3)]
     through_second = [login(second_instance, password="wrong password", ip=f"10.0.1.{i}") for i in range(3)]
@@ -86,7 +86,7 @@ def test_the_limit_is_shared_by_every_app_instance(client, make_client, behind_p
 
 
 def test_successful_logins_do_not_use_up_the_failure_budget(client, make_client, behind_proxy):  # TC-A46
-    signup(client, ip="10.9.9.9")
+    register(client, ip="10.9.9.9")
     for i in range(6):
         assert login(make_client(), ip=f"10.0.0.{i}").status_code == 200
     assert login(client, password="wrong password", ip="10.0.0.99").status_code == 401  # not 429: nothing was spent
