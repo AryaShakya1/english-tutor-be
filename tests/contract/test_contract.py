@@ -327,6 +327,10 @@ def test_email_invite_error_bodies(client, headers):
     assert_same_shape(off.json(), fixture("error-email-unavailable.json"))
 
 
+def test_expressions_response_has_the_fixture_shape(client, headers):
+    assert_same_shape(client.get("/api/expressions/today", headers=headers).json(), fixture("expressions.json"))
+
+
 def test_crossword_responses_have_the_fixture_shapes(client, headers):  # TC-003
     from app.domain import crossword as cw
 

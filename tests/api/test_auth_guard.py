@@ -22,6 +22,7 @@ PROTECTED = [
     ("POST", f"/api/games/{SOME_GAME}/hints", None),
     ("GET", "/api/words/merit", None),
     ("GET", "/api/speech?word=vivid&clip=word", None),
+    ("GET", "/api/expressions/today", None),
 ]
 
 

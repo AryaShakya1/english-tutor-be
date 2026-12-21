@@ -1,0 +1,86 @@
+{
+  "idioms": [
+    {
+      "phrase": "Break a leg",
+      "moment": "Imagine your friend is nervous right before going on stage for a big presentation. You want to wish them good luck — without sounding boring.",
+      "plain": "Good luck on your presentation tonight!",
+      "upgraded": "Go out there and break a leg!",
+      "meaning": "A theatrical way to wish someone great luck before a performance or big moment.",
+      "origin": "Theater actors were superstitious about hearing “good luck,” so wishing the opposite was thought to keep bad fortune away."
+    },
+    {
+      "phrase": "Bite the bullet",
+      "moment": "You have been putting off a tough dentist appointment or an awkward conversation all week, and you finally decide to just get it over with.",
+      "plain": "I am finally going to do the hard thing I was avoiding.",
+      "upgraded": "It is time to bite the bullet and make that call.",
+      "meaning": "To face a difficult or unpleasant situation with courage instead of delaying it further.",
+      "origin": "Before modern anesthesia, wounded soldiers reportedly bit down on a lead bullet to endure surgery."
+    },
+    {
+      "phrase": "Spill the beans",
+      "moment": "Your teammates are planning a surprise party, and one of them is about to tell the birthday person by accident.",
+      "plain": "Please do not tell her about the surprise party.",
+      "upgraded": "Please do not spill the beans about the surprise party.",
+      "meaning": "To reveal a secret, usually by mistake.",
+      "origin": "One theory says ancient Greek voters used beans to vote, and knocking over the jar gave away the result early."
+    },
+    {
+      "phrase": "Under the weather",
+      "moment": "You wake up with a heavy head and a sore throat and have to tell your manager you cannot come in.",
+      "plain": "I am feeling a bit sick today.",
+      "upgraded": "I am feeling a little under the weather today.",
+      "meaning": "Feeling slightly ill or low in energy.",
+      "origin": "Sailors who felt seasick were sent below deck, away from the weather, to recover."
+    },
+    {
+      "phrase": "Hit the nail on the head",
+      "moment": "In a long meeting, a colleague finally says exactly what the problem is, and everyone nods.",
+      "plain": "What you just said is exactly right.",
+      "upgraded": "You hit the nail on the head with that point.",
+      "meaning": "To describe a situation or problem in exactly the right way.",
+      "origin": "It comes from carpentry, where a nail driven squarely on its head goes in straight and holds firm."
+    }
+  ],
+  "metaphors": [
+    {
+      "phrase": "Time is a thief",
+      "moment": "You look at the clock and realize your entire weekend disappeared in a flash. You want to express how quickly the moments slipped away.",
+      "plain": "The weekend went by way too fast.",
+      "upgraded": "Time is a thief — my weekend vanished in a blink.",
+      "meaning": "Time passes so quietly and quickly that it feels like it steals moments from us.",
+      "origin": "A poetic personification used in classic literature to capture how fleeting happy memories can be."
+    },
+    {
+      "phrase": "A breath of fresh air",
+      "moment": "A new teammate joins your project and brings calm energy, creative ideas, and zero drama.",
+      "plain": "She is really refreshing and fun to work with.",
+      "upgraded": "Working with her is a breath of fresh air.",
+      "meaning": "Someone or something pleasantly new, refreshing, and energizing.",
+      "origin": "Literally stepping outside into crisp air after being stuck in a stuffy room for hours."
+    },
+    {
+      "phrase": "Life is a journey",
+      "moment": "You are changing careers and feel unsure, but you realise the detours are part of the story.",
+      "plain": "My life has had many changes and surprises.",
+      "upgraded": "Life is a journey, and every detour teaches me something.",
+      "meaning": "Life is described as a trip with a path, stops and surprises, rather than a single destination.",
+      "origin": "Writers and travellers have compared a lifetime to a road for centuries, from epic poems to modern songs."
+    },
+    {
+      "phrase": "The world is a stage",
+      "moment": "You watch commuters hurry through a station and notice how everyone seems to play a part.",
+      "plain": "People behave differently depending on where they are.",
+      "upgraded": "The world is a stage, and everyone has a part to play.",
+      "meaning": "People act out roles in life, as actors do in a play.",
+      "origin": "Made famous by Shakespeare in the play As You Like It."
+    },
+    {
+      "phrase": "Her voice is music",
+      "moment": "Your friend finishes singing at a family gathering and the whole room goes quiet.",
+      "plain": "She has a very pleasant voice.",
+      "upgraded": "Her voice is music to my ears.",
+      "meaning": "Something is so pleasant to hear that it feels like music.",
+      "origin": "Poets have long compared lovely sounds to music; the phrase “music to my ears” is a common form of it."
+    }
+  ]
+}
