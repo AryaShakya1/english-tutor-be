@@ -9,7 +9,12 @@
       ],
       "gamesPlayed": 3,
       "lastPlayedAt": "2026-12-02T06:05:00Z",
-      "lastLoginAt": "2026-12-02T06:00:00Z"
+      "lastLoginAt": "2026-12-02T06:00:00Z",
+      "invitedBy": null,
+      "streak": 0,
+      "points": 0,
+      "todayWord": "solved",
+      "todayCrossword": "solved"
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b12",
@@ -18,7 +23,12 @@
       "teams": [],
       "gamesPlayed": 0,
       "lastPlayedAt": null,
-      "lastLoginAt": null
+      "lastLoginAt": null,
+      "invitedBy": null,
+      "streak": 1,
+      "points": 5,
+      "todayWord": "not_started",
+      "todayCrossword": "not_started"
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b13",
@@ -29,7 +39,12 @@
       ],
       "gamesPlayed": 0,
       "lastPlayedAt": null,
-      "lastLoginAt": null
+      "lastLoginAt": null,
+      "invitedBy": null,
+      "streak": 2,
+      "points": 10,
+      "todayWord": "in_progress",
+      "todayCrossword": "in_progress"
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b14",
@@ -40,7 +55,12 @@
       ],
       "gamesPlayed": 2,
       "lastPlayedAt": "2026-12-02T06:05:00Z",
-      "lastLoginAt": null
+      "lastLoginAt": null,
+      "invitedBy": null,
+      "streak": 3,
+      "points": 15,
+      "todayWord": "not_solved",
+      "todayCrossword": "revealed"
     },
     {
       "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b15",
@@ -49,7 +69,88 @@
       "teams": [],
       "gamesPlayed": 0,
       "lastPlayedAt": null,
-      "lastLoginAt": "2026-12-02T06:00:00Z"
+      "lastLoginAt": "2026-12-02T06:00:00Z",
+      "invitedBy": null,
+      "streak": 4,
+      "points": 20,
+      "todayWord": "solved",
+      "todayCrossword": "solved"
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b30",
+      "email": "pema@example.com",
+      "name": "Pema",
+      "teams": [
+        "Study Group"
+      ],
+      "gamesPlayed": 3,
+      "lastPlayedAt": "2026-12-02T06:05:00Z",
+      "lastLoginAt": "2026-12-02T06:00:00Z",
+      "invitedBy": "Owner",
+      "streak": 0,
+      "points": 0,
+      "todayWord": "solved",
+      "todayCrossword": "solved"
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b31",
+      "email": "solo@example.com",
+      "name": null,
+      "teams": [],
+      "gamesPlayed": 0,
+      "lastPlayedAt": null,
+      "lastLoginAt": null,
+      "invitedBy": "Owner",
+      "streak": 1,
+      "points": 5,
+      "todayWord": "not_started",
+      "todayCrossword": "not_started"
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b32",
+      "email": "never@example.com",
+      "name": "Asha",
+      "teams": [
+        "Study Group"
+      ],
+      "gamesPlayed": 0,
+      "lastPlayedAt": null,
+      "lastLoginAt": null,
+      "invitedBy": "Owner",
+      "streak": 2,
+      "points": 10,
+      "todayWord": "in_progress",
+      "todayCrossword": "in_progress"
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b33",
+      "email": "nologin@example.com",
+      "name": "Asha",
+      "teams": [
+        "Study Group"
+      ],
+      "gamesPlayed": 2,
+      "lastPlayedAt": "2026-12-02T06:05:00Z",
+      "lastLoginAt": null,
+      "invitedBy": "Owner",
+      "streak": 3,
+      "points": 15,
+      "todayWord": "not_solved",
+      "todayCrossword": "revealed"
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b34",
+      "email": "boss@example.com",
+      "name": "Asha",
+      "teams": [],
+      "gamesPlayed": 0,
+      "lastPlayedAt": null,
+      "lastLoginAt": "2026-12-02T06:00:00Z",
+      "invitedBy": "Owner",
+      "streak": 4,
+      "points": 20,
+      "todayWord": "solved",
+      "todayCrossword": "solved"
     }
   ],
   "nextCursor": "2026-12-02T06:05:00+00:00|7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11"

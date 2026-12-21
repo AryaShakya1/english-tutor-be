@@ -3,5 +3,9 @@
   "loggedInToday": 1,
   "loggedIn7Days": 2,
   "totalTeams": 1,
-  "playedToday": 1
+  "playedToday": 1,
+  "newThisWeek": 6,
+  "avgTeamSize": 3.0,
+  "playedWordToday": 1,
+  "playedCrosswordToday": 0
 }

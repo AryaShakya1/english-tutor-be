@@ -71,7 +71,7 @@ def test_nobody_can_make_themselves_super_admin(client, headers, admin_env):  # 
     assert me(client, headers).json()["user"]["role"] == "user"
 
 
-ADMIN_ROUTES = ("/api/admin/overview", "/api/admin/teams", "/api/admin/teams/x", "/api/admin/teams/x/members/y/history")
+ADMIN_ROUTES = ("/api/admin/overview", "/api/admin/activity", "/api/admin/invites", "/api/admin/teams", "/api/admin/teams/x", "/api/admin/teams/x/members/y/history")
 
 
 @pytest.mark.parametrize("path", ADMIN_ROUTES)
@@ -91,7 +91,10 @@ def test_overview_counts_users_logins_teams_and_play(client, make_client, clock,
     with engine.begin() as conn:
         conn.execute(text("UPDATE users SET last_login_at = :t WHERE email = 'old@example.com'"), {"t": clock.now() - timedelta(days=3)})
     body = admin.get("/api/admin/overview").json()
-    assert body == {"totalUsers": 6, "loggedInToday": 1, "loggedIn7Days": 2, "totalTeams": 1, "playedToday": 1}
+    assert body == {
+        "totalUsers": 6, "loggedInToday": 1, "loggedIn7Days": 2, "totalTeams": 1, "playedToday": 1,
+        "newThisWeek": 6, "avgTeamSize": 2.0, "playedWordToday": 1, "playedCrosswordToday": 0,
+    }
 
 
 def test_team_list_search_and_detail_with_stats_and_history(client, make_client, admin_env):  # TC-A02

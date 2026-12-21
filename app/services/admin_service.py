@@ -10,9 +10,12 @@ from datetime import datetime, timedelta
 from sqlalchemy import and_, distinct, exists, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.db.models import Game, GameEvent, Player, Team, TeamMember, User
+from app.db.models import CrosswordRun, Game, GameEvent, Player, Team, TeamInvite, TeamMember, User
 from app.domain.clock import next_daily_at, npt_day_number
+from app.domain.crossword_streak import streak as crossword_streak
+from app.domain.progression import Stats, live_streak
 from app.domain.rules import score_guess
+from app.domain.scoring import crossword_points, word_points
 from app.services.errors import GameError
 
 FINISHED = ("won", "lost")
@@ -25,20 +28,37 @@ class Overview:
     logged_in_today: int
     logged_in_7_days: int
     total_teams: int
-    played_today: int
+    played_today: int  # people who finished the word or solved the crossword today
+    new_this_week: int
+    avg_team_size: float | None
+    played_word_today: int
+    played_crossword_today: int
+
+
+def _word_players_today(session: Session, today: int) -> set[uuid.UUID]:
+    return set(session.scalars(select(Game.player_id).where(Game.mode == "daily", Game.day == today, Game.status.in_(FINISHED))))
+
+
+def _crossword_players_today(session: Session, today: int) -> set[uuid.UUID]:
+    return set(session.scalars(select(CrosswordRun.player_id).where(CrosswordRun.day == today, CrosswordRun.status == "solved")))
 
 
 def overview(session: Session, now: datetime, today: int) -> Overview:
     day_start = next_daily_at(today - 1)  # the Nepal midnight that began today
+    teams = session.scalar(select(func.count()).select_from(Team)) or 0
+    memberships = session.scalar(select(func.count()).select_from(TeamMember)) or 0
+    word, crossword = _word_players_today(session, today), _crossword_players_today(session, today)
     count = lambda *where: session.scalar(select(func.count()).select_from(User).where(*where)) or 0  # noqa: E731
     return Overview(
         total_users=count(),
         logged_in_today=count(User.last_login_at >= day_start),
         logged_in_7_days=count(User.last_login_at >= now - timedelta(days=7)),
-        total_teams=session.scalar(select(func.count()).select_from(Team)) or 0,
-        played_today=session.scalar(
-            select(func.count(distinct(Game.player_id))).where(Game.mode == "daily", Game.day == today, Game.status.in_(FINISHED))
-        ) or 0,
+        total_teams=teams,
+        played_today=len(word | crossword),
+        new_this_week=count(User.created_at >= now - timedelta(days=7)),
+        avg_team_size=round(memberships / teams, 1) if teams else None,
+        played_word_today=len(word),
+        played_crossword_today=len(crossword),
     )
 
 
@@ -50,6 +70,18 @@ class TeamRow:
     created_at: datetime
     played_today: int
     last_activity: datetime | None
+    captain: str | None  # the creator's name, else their email
+    streak: int  # the longest live word streak among the members
+
+
+def _live_streaks(session: Session, today: int, user_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    """Each user's live word streak (0 once a day has been missed)."""
+    out: dict[uuid.UUID, int] = {}
+    if not user_ids:
+        return out
+    for uid, p in session.execute(select(Player.user_id, Player).where(Player.user_id.in_(user_ids))).all():
+        out[uid] = live_streak(Stats(streak=p.streak, best=p.best, last_played_day=p.last_played_day), today)
+    return out
 
 
 def list_teams(session: Session, today: int, query: str | None) -> list[TeamRow]:
@@ -78,7 +110,16 @@ def list_teams(session: Session, today: int, query: str | None) -> list[TeamRow]
             .group_by(TeamMember.team_id)
         ).all()
     )
-    return [TeamRow(t.id, t.name, members.get(t.id, 0), t.created_at, played.get(t.id, 0), last.get(t.id)) for t in teams]
+    creators = {u.id: u.name or u.email for u in session.scalars(select(User).where(User.id.in_({t.created_by for t in teams})))}
+    pairs = session.execute(select(TeamMember.team_id, TeamMember.user_id).where(TeamMember.team_id.in_(ids))).all()
+    live = _live_streaks(session, today, list({uid for _, uid in pairs}))
+    best: dict[uuid.UUID, int] = {}
+    for tid, uid in pairs:
+        best[tid] = max(best.get(tid, 0), live.get(uid, 0))
+    return [
+        TeamRow(t.id, t.name, members.get(t.id, 0), t.created_at, played.get(t.id, 0), last.get(t.id), creators.get(t.created_by), best.get(t.id, 0))
+        for t in teams
+    ]
 
 
 @dataclass(frozen=True)
@@ -182,6 +223,11 @@ class PlayerRow:
     games_played: int
     last_played_at: datetime | None
     last_login_at: datetime | None
+    invited_by: str | None = None  # who made the invite they joined a team with
+    streak: int = 0
+    points: int = 0
+    today_word: str = "not_started"  # not_started | in_progress | solved | not_solved
+    today_crossword: str = "not_started"  # not_started | in_progress | solved | revealed
 
 
 @dataclass(frozen=True)
@@ -205,7 +251,7 @@ def _read_cursor(cursor: str | None) -> tuple[datetime | None, uuid.UUID] | None
         raise GameError("bad-request", "That page does not exist.") from None
 
 
-def players_page(session: Session, query: str | None, solo: bool, cursor: str | None) -> PlayersPage:
+def players_page(session: Session, query: str | None, solo: bool, cursor: str | None, today: int = 0) -> PlayersPage:
     """Newest activity first; people who never played last. Keyset paging on (last played, user id)."""
     mine = (
         select(User.id.label("uid"), func.count(Game.id).label("n"), func.max(Game.created_at).label("last"))
@@ -236,10 +282,58 @@ def players_page(session: Session, query: str | None, solo: bool, cursor: str | 
             .where(TeamMember.user_id.in_([u.id for u, _, _ in rows])).order_by(Team.name)
         ).all():
             names.setdefault(uid, []).append(team_name)
-    players = [PlayerRow(u.id, u.email, u.name, names.get(u.id, []), n, last, u.last_login_at) for u, n, last in rows]
+    uids = [u.id for u, _, _ in rows]
+    extra = _player_extras(session, uids, today)
+    players = [PlayerRow(u.id, u.email, u.name, names.get(u.id, []), n, last, u.last_login_at, **extra[u.id]) for u, n, last in rows]
     tail = rows[-1] if more else None
     next_cursor = f"{tail[2].isoformat() if tail[2] else '-'}|{tail[0].id}" if tail else None
     return PlayersPage(players, next_cursor)
+
+
+def _player_extras(session: Session, user_ids: list[uuid.UUID], today: int) -> dict[uuid.UUID, dict]:
+    """Streak, points, today's two games and who invited each person, for one page of players."""
+    out: dict[uuid.UUID, dict] = {uid: {} for uid in user_ids}
+    if not user_ids:
+        return out
+    players = {p.user_id: p for p in session.scalars(select(Player).where(Player.user_id.in_(user_ids)))}
+    pids = {p.id: uid for uid, p in players.items()}
+    word = {
+        pids[pid]: ("in_progress" if status == "in_progress" else "solved" if won else "not_solved")
+        for pid, status, won in session.execute(
+            select(Game.player_id, Game.status, Game.won).where(Game.player_id.in_(list(pids)), Game.mode == "daily", Game.day == today)
+        )
+    }
+    cross = {
+        pids[pid]: status
+        for pid, status in session.execute(
+            select(CrosswordRun.player_id, CrosswordRun.status).where(CrosswordRun.player_id.in_(list(pids)), CrosswordRun.day == today)
+        )
+    }
+    inviters = {
+        used_by: (name or email)
+        for used_by, name, email in session.execute(
+            select(TeamInvite.used_by, User.name, User.email).join(User, User.id == TeamInvite.created_by)
+            .where(TeamInvite.used_by.in_(user_ids)).order_by(TeamInvite.used_at)
+        )
+    }
+    points: dict[uuid.UUID, int] = {uid: 0 for uid in user_ids}  # everything they have earned: finished daily words + finished crosswords
+    for pid, won, guesses, bought in session.execute(
+        select(Game.player_id, Game.won, Game.guesses, Game.bought).where(Game.player_id.in_(list(pids)), Game.mode == "daily", Game.status.in_(FINISHED))
+    ):
+        points[pids[pid]] += word_points(bool(won), len(guesses), len(bought))
+    for pid, status, hints in session.execute(
+        select(CrosswordRun.player_id, CrosswordRun.status, CrosswordRun.hints_used)
+        .where(CrosswordRun.player_id.in_(list(pids)), CrosswordRun.status.in_(("solved", "revealed")))
+    ):
+        points[pids[pid]] += crossword_points(status, hints)
+    for uid in user_ids:
+        p = players.get(uid)
+        stats = Stats(streak=p.streak, best=p.best, last_played_day=p.last_played_day) if p else None
+        out[uid] = {
+            "invited_by": inviters.get(uid), "streak": live_streak(stats, today) if stats else 0, "points": points[uid],
+            "today_word": word.get(uid, "not_started"), "today_crossword": cross.get(uid, "not_started"),
+        }
+    return out
 
 
 @dataclass(frozen=True)
@@ -302,3 +396,99 @@ def player_games(session: Session, user_id: uuid.UUID) -> PlayerGames:
         complete = len(mine) >= len(g.guesses) + len(g.bought)
         out.append(PlayerGame(g, bool(mine) and complete, total if complete else None, steps if complete else []))
     return PlayerGames(user.id, user.email, user.name, out)
+
+
+
+# ---------------------------------------------------------------- today's play and the recent feed
+
+FEED_LIMIT = 25
+
+
+@dataclass(frozen=True)
+class ModeSummary:
+    finished: int  # people who finished today
+    active: int  # people who started today
+    average: float | None  # word: guesses of solved games; crossword: seconds to solve
+    win_rate: float | None  # word only, 0..1
+    hints: int  # crossword only
+
+
+@dataclass(frozen=True)
+class FeedItem:
+    user_id: uuid.UUID
+    player: str
+    mode: str  # word | crossword
+    status: str  # solved | not_solved | in_progress | revealed
+    guesses: int | None
+    seconds: int | None
+    hints: int | None
+    at: datetime
+
+
+@dataclass(frozen=True)
+class Activity:
+    word: ModeSummary
+    crossword: ModeSummary
+    recent: list[FeedItem]
+
+
+def activity(session: Session, today: int) -> Activity:
+    who = {p.id: (u.id, u.name or u.email) for p, u in session.execute(select(Player, User).join(User, User.id == Player.user_id))}
+    games = session.scalars(select(Game).where(Game.mode == "daily", Game.day == today)).all()
+    runs = session.scalars(select(CrosswordRun).where(CrosswordRun.day == today)).all()
+    done = [g for g in games if g.status in FINISHED]
+    won = [g for g in done if g.won]
+    solved = [r for r in runs if r.status == "solved" and r.solved_at is not None]
+    secs = [max(0, round((r.solved_at - r.created_at).total_seconds())) for r in solved]
+    word = ModeSummary(
+        len(done), len(games), round(sum(len(g.guesses) for g in won) / len(won), 1) if won else None,
+        round(len(won) / len(done), 3) if done else None, 0,
+    )
+    cross = ModeSummary(len(solved), len(runs), round(sum(secs) / len(secs)) if secs else None, None, sum(r.hints_used for r in runs))
+    items: list[FeedItem] = []
+    for g in games:
+        uid, name = who.get(g.player_id, (None, None))
+        if uid is None:
+            continue
+        status = "in_progress" if g.status == "in_progress" else "solved" if g.won else "not_solved"
+        secs_g = _seconds(g.finished_at, g.created_at) if g.finished_at else None
+        items.append(FeedItem(uid, name, "word", status, len(g.guesses), secs_g, None, g.finished_at or g.created_at))
+    for r in runs:
+        uid, name = who.get(r.player_id, (None, None))
+        if uid is None:
+            continue
+        s_r = _seconds(r.solved_at, r.created_at) if r.solved_at else None
+        items.append(FeedItem(uid, name, "crossword", r.status, None, s_r, r.hints_used, r.solved_at or r.created_at))
+    items.sort(key=lambda i: i.at, reverse=True)
+    return Activity(word, cross, items[:FEED_LIMIT])
+
+
+# ---------------------------------------------------------------- who invited whom
+
+INVITES_LIMIT = 100
+
+
+@dataclass(frozen=True)
+class InviteRow:
+    id: uuid.UUID
+    inviter: str
+    invited: str | None  # who joined with it, else the address it was emailed to
+    team: str
+    kind: str  # code | email (never the code or link itself: only a hash is stored)
+    status: str  # accepted | pending | expired | revoked
+    created_at: datetime
+
+
+def invites(session: Session, now: datetime) -> list[InviteRow]:
+    used = User.__table__.alias("joined")
+    rows = session.execute(
+        select(TeamInvite, User, Team, used.c.name, used.c.email)
+        .join(User, User.id == TeamInvite.created_by).join(Team, Team.id == TeamInvite.team_id)
+        .outerjoin(used, used.c.id == TeamInvite.used_by)
+        .order_by(TeamInvite.created_at.desc()).limit(INVITES_LIMIT)
+    ).all()
+    out: list[InviteRow] = []
+    for inv, inviter, team, uname, uemail in rows:
+        status = "accepted" if inv.used_at else "revoked" if inv.revoked_at else "expired" if inv.expires_at <= now else "pending"
+        out.append(InviteRow(inv.id, inviter.name or inviter.email, (uname or uemail) if inv.used_at else inv.email, team.name, inv.kind, status, inv.created_at))
+    return out
