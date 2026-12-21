@@ -548,3 +548,23 @@ class CrosswordCheckOut(CrosswordOut):
 class CrosswordHintOut(CrosswordOut):
     revealed: list[int]  # the cells this hint filled
 
+
+
+class ExpressionOut(Wire):
+    day: int  # the Nepal day number
+    date: str  # YYYY-MM-DD
+    number: int  # 1 on the first day
+    kind: str  # "idiom" or "metaphor"
+    phrase: str
+    moment: str
+    plain: str
+    upgraded: str
+    meaning: str
+    origin: str
+
+
+class ExpressionsTodayOut(Wire):
+    """Today's expression (one idiom or one metaphor, the same for everyone on a Nepal day) and the days before it."""
+
+    today: ExpressionOut
+    recent: list[ExpressionOut]
