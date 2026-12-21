@@ -48,7 +48,7 @@ def signup(
     mailer: Mailer = Depends(get_mailer),
 ):
     """No cookies: the account starts a session only when its emailed link is opened (`/verify-email`)."""
-    email, password, name = auth_service.check_signup_input(body.email, body.password, body.name)
+    email, password, name = auth_service.check_signup_input(body.email, body.password, body.name, body.accepted_terms)
     result = auth_service.signup(session, now, mailer=mailer, email=email, password=password, name=name, ip=client_ip(request))
     session.commit()
     return VerificationPendingOut(verification_required=True, email=result.email)

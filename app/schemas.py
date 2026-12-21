@@ -25,6 +25,7 @@ class SignupIn(Wire):
     email: Any = None
     password: Any = None
     name: Any = None
+    accepted_terms: Any = None
 
 
 class LoginIn(Wire):

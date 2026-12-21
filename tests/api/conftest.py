@@ -48,8 +48,10 @@ def post(client, path: str, body=None, *, ip: str | None = None, headers: dict |
     return client.post(path, json=body, headers=h, **kwargs)
 
 
-def signup(client, email="asha@example.com", password=PASSWORD, name="Asha", **kw):
+def signup(client, email="asha@example.com", password=PASSWORD, name="Asha", accepted_terms=True, **kw):
     body = {"email": email, "password": password}
+    if accepted_terms is not None:
+        body["acceptedTerms"] = accepted_terms
     if name is not None:
         body["name"] = name
     return post(client, "/api/auth/signup", body, **kw)
