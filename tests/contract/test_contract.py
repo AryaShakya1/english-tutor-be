@@ -260,6 +260,16 @@ def test_admin_shapes(client, make_client, settings_env):
     admin = google_client(make_client, email="boss@example.com")
     assert_same_shape(admin.get("/api/admin/overview").json(), fixture("admin-overview.json"))
     assert_same_shape(admin.get("/api/admin/teams").json(), fixture("admin-teams.json"))
+    from sqlalchemy import text as sql
+    from app.db.session import get_engine
+
+    with get_engine().begin() as conn:
+        conn.execute(sql(
+            "INSERT INTO crossword_runs (id, player_id, day, letters, hints_used, status, solved_at, created_at) "
+            "SELECT gen_random_uuid(), id, :d, :l, 1, 'solved', now(), now() - interval '4 minutes' FROM players WHERE user_id = :u"
+        ), {"d": TODAY, "l": "#" * 25, "u": ann.user_id})
+    assert_same_shape(admin.get("/api/admin/activity").json(), fixture("admin-activity.json"))
+    assert_same_shape(admin.get("/api/admin/invites").json(), fixture("admin-invites.json"))
     assert_same_shape(admin.get(f"/api/admin/teams/{team_id}").json(), fixture("admin-team.json"))
     assert_same_shape(admin.get(f"/api/admin/teams/{team_id}/members/{ann.user_id}/history").json(), fixture("admin-history.json"))
 

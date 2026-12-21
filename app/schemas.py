@@ -384,6 +384,10 @@ class AdminOverviewOut(Wire):
     logged_in_7_days: int
     total_teams: int
     played_today: int
+    new_this_week: int
+    avg_team_size: float | None
+    played_word_today: int
+    played_crossword_today: int
 
 
 class AdminTeamRowOut(Wire):
@@ -393,6 +397,8 @@ class AdminTeamRowOut(Wire):
     created_at: datetime
     played_today: int
     last_activity: datetime | None
+    captain: str | None
+    streak: int
 
 
 class AdminTeamsOut(Wire):
@@ -447,6 +453,11 @@ class AdminPlayerOut(Wire):
     games_played: int
     last_played_at: datetime | None
     last_login_at: datetime | None
+    invited_by: str | None
+    streak: int
+    points: int
+    today_word: str
+    today_crossword: str
 
 
 class AdminPlayersOut(Wire):
@@ -481,6 +492,45 @@ class AdminPlayerGamesOut(Wire):
     email: str
     name: str | None
     games: list[AdminPlayerGameOut]
+
+
+class AdminModeSummaryOut(Wire):
+    finished: int
+    active: int
+    average: float | None
+    win_rate: float | None
+    hints: int
+
+
+class AdminFeedItemOut(Wire):
+    user_id: uuid.UUID
+    player: str
+    mode: str
+    status: str
+    guesses: int | None
+    seconds: int | None
+    hints: int | None
+    at: datetime
+
+
+class AdminActivityOut(Wire):
+    word: AdminModeSummaryOut
+    crossword: AdminModeSummaryOut
+    recent: list[AdminFeedItemOut]
+
+
+class AdminInviteOut(Wire):
+    id: uuid.UUID
+    inviter: str
+    invited: str | None
+    team: str
+    kind: str
+    status: str
+    created_at: datetime
+
+
+class AdminInvitesOut(Wire):
+    invites: list[AdminInviteOut]
 
 
 class MeOut(Wire):

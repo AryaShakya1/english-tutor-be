@@ -1,0 +1,48 @@
+{
+  "word": {
+    "finished": 3,
+    "active": 5,
+    "average": 3.4,
+    "winRate": 1.0,
+    "hints": 0
+  },
+  "crossword": {
+    "finished": 2,
+    "active": 5,
+    "average": 258.0,
+    "winRate": null,
+    "hints": 1
+  },
+  "recent": [
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "player": "Ann",
+      "mode": "word",
+      "status": "solved",
+      "guesses": 3,
+      "seconds": 95,
+      "hints": null,
+      "at": "2026-12-02T06:05:00Z"
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "player": "Ann",
+      "mode": "crossword",
+      "status": "in_progress",
+      "guesses": null,
+      "seconds": null,
+      "hints": 0,
+      "at": "2026-12-02T06:00:00Z"
+    },
+    {
+      "userId": "7c1d7a3e-5b1f-4c3a-9a53-0d0c8f3c2b11",
+      "player": "Ann",
+      "mode": "crossword",
+      "status": "solved",
+      "guesses": null,
+      "seconds": 240,
+      "hints": 1,
+      "at": "2026-12-02T06:01:00Z"
+    }
+  ]
+}

@@ -94,7 +94,7 @@ def test_the_list_has_every_user_solo_ones_included(client, admin):  # TC-006
     assert rows["pema@example.com"]["teams"] == [] and rows["pema@example.com"]["gamesPlayed"] == 1
     assert rows["owner@example.com"]["teams"] == ["Study Group"]
     assert rows["pema@example.com"]["lastPlayedAt"] and rows["owner@example.com"]["lastPlayedAt"] is None
-    assert set(rows["pema@example.com"]) == {"userId", "email", "name", "teams", "gamesPlayed", "lastPlayedAt", "lastLoginAt"}
+    assert set(rows["pema@example.com"]) == {"userId", "email", "name", "teams", "gamesPlayed", "lastPlayedAt", "lastLoginAt", "invitedBy", "streak", "points", "todayWord", "todayCrossword"}
 
 
 def test_solo_filter_and_search(client, admin):  # TC-007

@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_now, get_today, require_same_origin, require_super_admin
 from app.db.session import get_session
 from app.schemas import (
-    AdminGameOut, AdminHistoryOut, AdminMemberOut, AdminOverviewOut, AdminPlayerGameOut, AdminPlayerGamesOut, AdminPlayerOut,
+    AdminActivityOut, AdminFeedItemOut, AdminInviteOut, AdminInvitesOut, AdminModeSummaryOut, AdminGameOut, AdminHistoryOut, AdminMemberOut, AdminOverviewOut, AdminPlayerGameOut, AdminPlayerGamesOut, AdminPlayerOut,
     AdminPlayersOut, AdminStepOut, AdminTeamOut, AdminTeamRowOut, AdminTeamsOut,
 )
 from app.services import admin_service
@@ -56,8 +56,9 @@ def players(
     solo: bool = False,
     cursor: str | None = Query(None, max_length=100),
     session: Session = Depends(get_session),
+    today: int = Depends(get_today),
 ):
-    page = admin_service.players_page(session, q, solo, cursor)
+    page = admin_service.players_page(session, q, solo, cursor, today)
     return AdminPlayersOut(players=[AdminPlayerOut.model_validate(p) for p in page.players], next_cursor=page.next_cursor)
 
 
@@ -77,3 +78,17 @@ def player_games(user_id: str, session: Session = Depends(get_session)):
         for pg in d.games
     ]
     return AdminPlayerGamesOut(user_id=d.user_id, email=d.email, name=d.name, games=games)
+
+
+@router.get("/activity", response_model=AdminActivityOut)
+def activity(session: Session = Depends(get_session), today: int = Depends(get_today)):
+    a = admin_service.activity(session, today)
+    return AdminActivityOut(
+        word=AdminModeSummaryOut.model_validate(a.word), crossword=AdminModeSummaryOut.model_validate(a.crossword),
+        recent=[AdminFeedItemOut.model_validate(i) for i in a.recent],
+    )
+
+
+@router.get("/invites", response_model=AdminInvitesOut)
+def invites(session: Session = Depends(get_session), now: datetime = Depends(get_now)):
+    return AdminInvitesOut(invites=[AdminInviteOut.model_validate(i) for i in admin_service.invites(session, now)])
