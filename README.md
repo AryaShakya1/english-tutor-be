@@ -244,7 +244,7 @@ truncates every table and refuses to run otherwise.
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/auth/signup`, `/login`, `/google`, `/refresh`, `/logout`, `/logout-all` | Accounts and sessions (cookies). Rate-limited per address and per email. |
+| `POST /api/auth/signup`, `/login`, `/google`, `/refresh`, `/logout`, `/logout-all` | Accounts and sessions (cookies). Rate-limited per address and per email. `signup` needs `acceptedTerms: true` (the Terms checkbox); it is recorded on the user. |
 | `GET /api/me` | The signed-in user (with `picture`), stats, level, live streak, next daily time, which game to resume. 401 when signed out. |
 | `POST /api/games {mode, remember?}` | Start or resume a daily or practice game. |
 | `POST /api/games/{id}/guesses {guess}` | Score a guess; the guess that ends the game also returns `result`. |

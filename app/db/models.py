@@ -39,6 +39,8 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(16), default="user", server_default="user")
     email_verified: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # last session start or renewal
+    terms_accepted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)  # null for accounts made before the Terms existed
+    terms_version: Mapped[str | None] = mapped_column(String(16), nullable=True)  # which Terms text they accepted (auth_service.TERMS_VERSION)
     solo_chosen: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"))  # picked "play solo" on the chooser
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

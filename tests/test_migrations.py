@@ -618,3 +618,11 @@ def test_0011_adds_email_verifications_with_a_unique_hash_that_goes_with_the_use
     finally:
         command.upgrade(cfg, "head")
     assert "email_verifications" in tables(engine)
+
+
+def test_0013_adds_the_two_nullable_terms_columns_and_downgrade_drops_them(engine):  # TC-B5
+    assert {"terms_accepted_at", "terms_version"} <= columns(engine, "users")
+    cfg = alembic_config()
+    command.downgrade(cfg, "0012")
+    assert not {"terms_accepted_at", "terms_version"} & columns(engine, "users")
+    command.upgrade(cfg, "head")

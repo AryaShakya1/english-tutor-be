@@ -220,3 +220,22 @@ def test_a_password_user_has_no_picture_in_the_database_or_in_any_answer(client,
     assert scalar(engine, "SELECT picture FROM users") is None
     assert login(make_client()).json()["user"]["picture"] is None
     assert me(client, {}).json()["user"]["picture"] is None
+
+
+# ---------------------------------------------------------------- terms and conditions (terms-page)
+
+
+@pytest.mark.parametrize("accepted", [None, False, "true", 1, "yes"])
+def test_signup_without_a_real_true_acceptedterms_is_400_and_stores_nothing(client, engine, accepted):  # TC-B1, TC-B2
+    res = signup(client, accepted_terms=accepted)
+    assert res.status_code == 400
+    assert res.json()["error"] == "bad-request"
+    assert res.json()["message"] == auth_service.TERMS_REQUIRED
+    assert users(engine) == 0
+
+
+def test_signup_records_when_and_which_terms_were_accepted(client, engine):  # TC-B3
+    assert signup(client).status_code == 200
+    row = scalar(engine, "SELECT terms_version FROM users WHERE email = 'asha@example.com'")
+    assert row == auth_service.TERMS_VERSION
+    assert scalar(engine, "SELECT terms_accepted_at FROM users WHERE email = 'asha@example.com'") is not None

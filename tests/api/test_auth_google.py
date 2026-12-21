@@ -157,3 +157,14 @@ def test_a_google_user_without_a_picture_answers_null(client, engine):  # TC-S12
     use_verifier(client, GoogleClaims(sub="g-2", email="nopic@example.com", name="No Pic", picture=None))
     assert google(client).json()["user"]["picture"] is None
     assert scalar(engine, "SELECT picture FROM users") is None
+
+
+def test_a_new_google_account_records_terms_but_an_existing_one_keeps_its_stamp(client, engine):  # TC-B4
+    use_verifier(client, GITA)
+    assert google(client).status_code == 200
+    q = "SELECT terms_version FROM users WHERE email = 'gita@example.com'"
+    assert scalar(engine, q) == auth_service.TERMS_VERSION
+    with engine.begin() as conn:
+        conn.execute(text("UPDATE users SET terms_version = 'older' WHERE email = 'gita@example.com'"))
+    assert google(client).status_code == 200  # signing in again is not a new acceptance
+    assert scalar(engine, q) == "older"

@@ -32,6 +32,8 @@ log = logging.getLogger("english_tutor")
 
 MIN_PASSWORD, MAX_PASSWORD = 8, 128
 MAX_NAME, MAX_EMAIL = 100, 320
+TERMS_VERSION = "2026-12-21"  # bump with the text on the frontend's /terms page
+TERMS_REQUIRED = "Agree to the Terms and Conditions to create an account."
 EMAIL_SHAPE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")  # a sanity check, not a deliverability check
 
 # A refresh token used again within this long of its first use is a second tab racing the first, not a thief.
@@ -57,7 +59,7 @@ class AuthResult:
     refresh_token: str | None
 
 
-def check_signup_input(email: Any, password: Any, name: Any) -> tuple[str, str, str | None]:
+def check_signup_input(email: Any, password: Any, name: Any, accepted_terms: Any) -> tuple[str, str, str | None]:
     """The sign-up fields if they are usable, else a `bad-request` whose message says what to fix."""
     if not isinstance(email, str) or len(email.strip()) > MAX_EMAIL or not EMAIL_SHAPE.match(email.strip()):
         raise GameError("bad-request", "Enter a valid email address.")
@@ -65,6 +67,8 @@ def check_signup_input(email: Any, password: Any, name: Any) -> tuple[str, str, 
         raise GameError("bad-request", f"Use {MIN_PASSWORD} to {MAX_PASSWORD} characters.")
     if name is not None and (not isinstance(name, str) or len(name.strip()) > MAX_NAME):
         raise GameError("bad-request", f"Use {MAX_NAME} characters or fewer for the name.")
+    if accepted_terms is not True:  # only a real `true`: not "true", 1 or a missing field
+        raise GameError("bad-request", TERMS_REQUIRED)
     return email, password, name
 
 
@@ -163,7 +167,13 @@ def signup(
         raise GameError("email-unavailable", MAIL_OFF)
     _count_attempt(session, rate_limit.ATTEMPTS_PER_IP, ip, now)
     _count_attempt(session, rate_limit.SIGNUPS_PER_IP, ip, now)
-    user = User(email=normalize_email(email), password_hash=hash_password(password), name=_clean_name(name))
+    user = User(
+        email=normalize_email(email),
+        password_hash=hash_password(password),
+        name=_clean_name(name),
+        terms_accepted_at=now,
+        terms_version=TERMS_VERSION,
+    )
     try:
         with session.begin_nested():  # a savepoint, so a duplicate leaves the session usable
             session.add(user)
@@ -263,7 +273,14 @@ def _user_for_google(session: Session, now: datetime, claims: GoogleClaims) -> U
     try:
         with session.begin_nested():
             if user is None:
-                user = User(email=email, name=_clean_name(claims.name), email_verified=True, picture=claims.picture)
+                user = User(
+                    email=email,
+                    name=_clean_name(claims.name),
+                    email_verified=True,
+                    picture=claims.picture,
+                    terms_accepted_at=now,  # the screen says continuing means agreeing
+                    terms_version=TERMS_VERSION,
+                )
                 session.add(user)
                 session.flush()
                 create_player_for_user(session, user)
