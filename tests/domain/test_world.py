@@ -57,3 +57,16 @@ def test_a_disputed_capital_is_never_asked_or_offered():
     for seed in range(60):
         for i in w.new_round("capitals", "Asia", set(), Random(seed)):
             assert not w.NO_CAPITAL_QUESTION & {i["code"], *i["options"]}
+
+
+def test_capitals_are_asked_among_cities_of_the_same_country():
+    asked = {c.code for c in w.COUNTRIES if "capital" in c.asks}
+    assert set(w.CITIES) == asked
+    for code in asked:
+        country = w.BY_CODE[code]
+        assert len({*w.CITIES[code], country.capital}) == 7
+        for seed in range(5):
+            cities = w.city_choices(country, Random(seed))
+            assert len(set(cities)) == 4 and {country.capital, w.CITIES[code][0]} <= set(cities) <= {country.capital, *w.CITIES[code]}
+    items = w.new_round("tour", w.WORLD, set(), Random(1))
+    assert all(len(i["cities"]) == (4 if i["kind"] == "capital" else 0) for i in items)

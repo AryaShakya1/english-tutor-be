@@ -27,6 +27,12 @@ def _kinds(known: set[tuple[str, str]], country: w.Country) -> list[str]:
     return [k for k in country.asks if (country.code, k) in known]
 
 
+def _question(item: dict) -> dict:
+    """A round started before the cities were added has none: its choices are the capitals of its countries."""
+    old = [w.BY_CODE[code].capital for code in item["options"]] if item["kind"] == "capital" else []
+    return {**item, "cities": item.get("cities") or old}
+
+
 def _round_view(run: WorldRound) -> dict:
     step = len(run.results)
     return {
@@ -36,7 +42,7 @@ def _round_view(run: WorldRound) -> dict:
         "step": step,
         "total": len(run.items),
         "results": [{"code": i["code"], "kind": i["kind"], "correct": ok} for i, ok in zip(run.items, run.results)],
-        "question": run.items[step] if step < len(run.items) else None,
+        "question": _question(run.items[step]) if step < len(run.items) else None,
     }
 
 
@@ -66,7 +72,7 @@ def start(session: Session, player: Player, mode: object, region: object) -> dic
 
 
 def answer(session: Session, player: Player, round_id: object, step: object, given: object) -> dict:
-    """Judges one answer: a country code, or null for "I don't know". The last answered step may be sent again (a retry)."""
+    """Judges one answer: a country code (a city for a capital), or null for "I don't know". The last answered step may be sent again (a retry)."""
     run = session.execute(
         select(WorldRound).where(WorldRound.player_id == player.id).with_for_update().execution_options(populate_existing=True)
     ).scalar_one_or_none()
@@ -75,11 +81,11 @@ def answer(session: Session, player: Player, round_id: object, step: object, giv
     at = len(run.results)
     if type(step) is not int or step not in (at, at - 1) or not 0 <= step < len(run.items):
         raise _bad("That question is not open.")
-    if given is not None and (not isinstance(given, str) or given not in w.BY_CODE):
-        raise _bad("Choose a country.")
     item = run.items[step]
+    if given is not None and (not isinstance(given, str) or given not in (*w.BY_CODE, *_question(item)["cities"])):
+        raise _bad("Choose one of the answers.")
     if step == at:
-        correct = given == item["code"]
+        correct = w.is_right(item, given)
         run.results = [*run.results, correct]
         row = {"player_id": player.id, "code": item["code"], "kind": item["kind"]}
         if correct:

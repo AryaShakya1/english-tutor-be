@@ -88,3 +88,36 @@ def test_it_is_private_and_needs_a_session(client, signed_in):
     assert known(client, other) == {} and send(client, other, rnd, "NP").status_code == 409
     assert client.get(URL).status_code == 401
     assert client.post(f"{URL}/round", json={"mode": "flags", "region": "World"}).status_code == 401
+
+
+def test_a_capital_is_answered_with_a_city(client, signed_in):
+    from app.domain.world import BY_CODE
+
+    rnd = begin(client, signed_in, "capitals").json()
+    q = rnd["question"]
+    capital = BY_CODE[q["code"]].capital
+    assert len(q["cities"]) == 4 and capital in q["cities"]
+    assert send(client, signed_in, rnd, "Atlantis").status_code == 400
+    body = send(client, signed_in, rnd, capital).json()
+    assert body["feedback"]["correct"] is True and body["feedback"]["known"] == ["capital"]
+    rnd = body["round"]
+    q = rnd["question"]
+    wrong = next(c for c in q["cities"] if c != BY_CODE[q["code"]].capital)
+    assert send(client, signed_in, rnd, wrong).json()["feedback"]["correct"] is False
+
+
+def test_a_round_from_before_the_cities_can_be_finished(client, signed_in):
+    from sqlalchemy.orm import Session
+
+    from app.db.models import WorldRound
+    from app.db.session import get_engine
+    from app.domain.world import BY_CODE
+
+    rnd = begin(client, signed_in, "capitals").json()
+    with Session(get_engine()) as s:
+        run = s.get(WorldRound, signed_in.player_id)
+        run.items = [{k: v for k, v in i.items() if k != "cities"} for i in run.items]
+        s.commit()
+    q = get(client, signed_in)["round"]["question"]
+    assert q["cities"] == [BY_CODE[c].capital for c in q["options"]]
+    assert send(client, signed_in, rnd, BY_CODE[q["code"]].capital).json()["feedback"]["correct"] is True

@@ -635,7 +635,7 @@ class WorldStartIn(Wire):
 class WorldAnswerIn(Wire):
     id: Any = None
     step: Any = None  # which question this answers, from 0
-    answer: Any = None  # a country code, or null for "I don't know"
+    answer: Any = None  # a country code, for a capital one of the cities, or null for "I don't know"
 
 
 class CountryOut(Wire):
@@ -659,6 +659,7 @@ class WorldQuestionOut(Wire):
     kind: str  # flag, capital or place
     code: str
     options: list[str]  # four country codes; empty for place
+    cities: list[str]  # capital only: four cities of the country, the choices to show
 
 
 class WorldResultOut(Wire):
