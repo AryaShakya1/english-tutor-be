@@ -255,6 +255,22 @@ class WorldRound(Base):
     results: Mapped[list] = mapped_column(JSONB)
 
 
+class WhereRun(Base):
+    """One player's go at one day's "Where am I?". `points` has one number for each country already answered; `shown` (clues
+    on screen) and `misses` (wrong guesses) are about the open one."""
+
+    __tablename__ = "where_runs"
+
+    player_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    day: Mapped[int] = mapped_column(Integer, primary_key=True)  # Nepal day number
+    codes: Mapped[list] = mapped_column(JSONB)
+    points: Mapped[list] = mapped_column(JSONB)
+    misses: Mapped[list] = mapped_column(JSONB)
+    shown: Mapped[int] = mapped_column(Integer, default=1, server_default="1")
+    score: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class Team(Base):
     """A group of up to 12 players. `name_key` is the trimmed, case-folded name: the app-wide uniqueness check."""
 

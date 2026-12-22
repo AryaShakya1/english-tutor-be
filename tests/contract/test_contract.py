@@ -11,6 +11,7 @@ from pathlib import Path
 from app.services.google_identity import GoogleClaims, get_id_token_verifier
 from app.services.mailer import NullMailer, get_mailer
 from app.domain.words import WORDS, cluster_for_day
+from app.domain import where
 from tests.api.conftest import DAILY_WORD, PASSWORD, TODAY, guess, login, me, post, register, signup, start, verify, wrong_words
 from tests.conftest import sign_in_new_user
 
@@ -376,3 +377,12 @@ def test_world(client):
     body = {"id": rnd["id"], "step": 0, "answer": rnd["question"]["code"]}
     assert_same_shape(client.post("/api/world/round/answer", json=body, headers=who.headers).json(), fixture("world-answer.json"))
     assert_same_shape(client.get("/api/world", headers=who.headers).json(), fixture("world.json"))
+
+
+def test_where(client):
+    who = sign_in_new_user()
+    view = client.get("/api/where/today", headers=who.headers).json()
+    for guess in (where.countries_of(view["day"])[0], "FR" if where.countries_of(view["day"])[1] != "FR" else "JP"):
+        body = {"day": view["day"], "at": view["at"], "shown": view["shown"], "guess": guess}
+        view = client.post("/api/where/today/guess", json=body, headers=who.headers).json()
+    assert_same_shape(view, fixture("where.json"))
