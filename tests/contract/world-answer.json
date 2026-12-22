@@ -1,0 +1,33 @@
+{
+  "round": {
+    "id": "0b9c1f0e-6a53-4a83-9a0e-1f6a2d1f7c11",
+    "mode": "flags",
+    "region": "World",
+    "step": 1,
+    "total": 10,
+    "results": [
+      {
+        "code": "NP",
+        "kind": "flag",
+        "correct": true
+      }
+    ],
+    "question": {
+      "kind": "flag",
+      "code": "JP",
+      "options": [
+        "CN",
+        "JP",
+        "KR",
+        "IN"
+      ]
+    }
+  },
+  "feedback": {
+    "correct": true,
+    "code": "NP",
+    "known": [
+      "flag"
+    ]
+  }
+}

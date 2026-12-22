@@ -368,3 +368,11 @@ def test_profile_saved_and_username_taken_bodies(client, headers):
     assert_same_shape({"user": {**res.json()["user"], "picture": expected["user"]["picture"], "provider": expected["user"]["provider"]}}, expected)
     other = client.patch("/api/me/profile", json={"name": "B", "username": "asha_k"}, headers=sign_in_new_user().headers)
     assert other.status_code == 409 and set(other.json()) == {"error", "message"} and other.json()["error"] == "username-taken"
+
+
+def test_world(client):
+    who = sign_in_new_user()
+    rnd = client.post("/api/world/round", json={"mode": "flags", "region": "World"}, headers=who.headers).json()
+    body = {"id": rnd["id"], "step": 0, "answer": rnd["question"]["code"]}
+    assert_same_shape(client.post("/api/world/round/answer", json=body, headers=who.headers).json(), fixture("world-answer.json"))
+    assert_same_shape(client.get("/api/world", headers=who.headers).json(), fixture("world.json"))

@@ -232,6 +232,29 @@ class CrosswordRun(Base):
     )
 
 
+class WorldKnown(Base):
+    """One thing a player knows about a country: its flag, its capital or its place. A wrong answer takes the row away."""
+
+    __tablename__ = "world_known"
+
+    player_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    code: Mapped[str] = mapped_column(String(2), primary_key=True)
+    kind: Mapped[str] = mapped_column(String(8), primary_key=True)
+
+
+class WorldRound(Base):
+    """A player's current round of the world explorer. `items` are the questions, `results` a true or false for each answered one."""
+
+    __tablename__ = "world_rounds"
+
+    player_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    id: Mapped[uuid.UUID] = mapped_column(Uuid)  # a new one for every round
+    mode: Mapped[str] = mapped_column(String(8))
+    region: Mapped[str] = mapped_column(String(16))
+    items: Mapped[list] = mapped_column(JSONB)
+    results: Mapped[list] = mapped_column(JSONB)
+
+
 class Team(Base):
     """A group of up to 12 players. `name_key` is the trimmed, case-folded name: the app-wide uniqueness check."""
 
