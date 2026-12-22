@@ -238,9 +238,10 @@ class BoardEntryOut(Wire):
     marks: list[list[str]] | None = None  # daily: colours of each guess row; null until you have finished today's word yourself
     day_results: list[str | None] | None = None  # weekly: "won" / "lost" / null for Monday to Sunday
     crossword: CrosswordEntryOut | None = None  # null for the yesterday range
-    points: int | None = None  # word + crossword points: today (daily) or the week's total (weekly)
+    points: int | None = None  # word + crossword + world points: today (daily) or the week's total (weekly)
     word_points: int | None = None
     crossword_points: int | None = None
+    world_points: int | None = None  # "Where am I?", up to 10 a day
     hints: int | None = None  # daily: letters bought in a finished word
     days_active: int | None = None  # weekly: days with at least one finished game
     average_points: float | None = None  # weekly: points / days_active, informational; ranking uses total points
@@ -256,6 +257,7 @@ class TeamRankOut(Wire):
     members: int
     crossword_points: int
     word_points: int
+    world_points: int
     points: int
     is_yours: bool
 
@@ -278,6 +280,7 @@ class PlayerRankOut(Wire):
     streak: int
     crossword_points: int
     word_points: int
+    world_points: int
     points: int
 
 
@@ -689,3 +692,42 @@ class WorldFeedbackOut(Wire):
 class WorldAnswerOut(Wire):
     round: WorldRoundOut
     feedback: WorldFeedbackOut
+
+
+# ---------------------------------------------------------------- the daily "Where am I?"
+
+
+class WhereGuessIn(Wire):
+    day: Any = None
+    at: Any = None  # which country this is about, from 0
+    shown: Any = None  # how many clues were on screen
+    guess: Any = None  # a country code, or null for the next clue
+
+
+class WhereMissOut(Wire):
+    code: str
+    km: int  # from there to the right country, to the nearest 100
+    direction: str  # north, north-east, ...
+
+
+class WhereAnswerOut(Wire):
+    code: str
+    points: int
+
+
+class WhereOut(Wire):
+    day: int
+    total: int  # countries in a day
+    worth: list[int]  # points for an answer after one clue, two, three and four
+    at: int  # countries answered
+    shown: int  # clues on screen for the open one, 1 to 4; 0 when finished
+    clues: list[str]
+    misses: list[WhereMissOut]  # wrong guesses at the open one
+    answers: list[WhereAnswerOut]
+    finished: bool
+    score: int  # today
+    streak: int  # days finished in a row
+    best_streak: int
+    best_score: int
+    total_score: int  # all days together
+    next_at: datetime

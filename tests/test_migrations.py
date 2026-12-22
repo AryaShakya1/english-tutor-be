@@ -22,7 +22,8 @@ VERIFY_TABLES = {"email_verifications"}
 CROSSWORD_TABLES = {"crossword_runs"}
 WORKOUT_TABLES = {"workout_runs", "word_reviews"}  # 0014 only: 0015 drops them again
 WORLD_TABLES = {"world_known", "world_rounds"}
-TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES | CROSSWORD_TABLES | TEAM_EVENT_TABLES | VERIFY_TABLES | WORLD_TABLES
+WHERE_TABLES = {"where_runs"}
+TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES | CROSSWORD_TABLES | TEAM_EVENT_TABLES | VERIFY_TABLES | WORLD_TABLES | WHERE_TABLES
 
 
 def tables(engine) -> set[str]:
@@ -61,7 +62,7 @@ def test_0005_adds_teams_and_keeps_every_existing_user_and_game(engine):  # TC-A
     user_id, player_id = uuid.uuid4(), uuid.uuid4()
     command.downgrade(cfg, "0004")
     try:
-        assert tables(engine) == TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES
         assert not {"last_login_at", "solo_chosen"} & columns(engine, "users") and "finished_at" not in columns(engine, "games")
         with engine.begin() as conn:
             conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'old@example.com')"), {"id": user_id})
@@ -108,7 +109,7 @@ def test_downgrading_0003_drops_the_picture_and_nothing_else(engine):  # TC-S05
     command.downgrade(cfg, "0002")
     try:
         assert picture_column(engine) is None
-        assert tables(engine) == TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES  # every table from before teams is still there
+        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES  # every table from before teams is still there
     finally:
         command.upgrade(cfg, "head")
     assert picture_column(engine) is not None
@@ -470,7 +471,7 @@ def test_0006_adds_game_events_and_downgrade_removes_only_them(engine):  # TC-00
     assert any(i["column_names"] == ["game_id", "created_at"] for i in inspect(engine).get_indexes("game_events"))
     command.downgrade(cfg, "0005")
     try:
-        assert tables(engine) == TABLES - WORLD_TABLES - VERIFY_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
     finally:
         command.upgrade(cfg, "head")
     assert "game_events" in tables(engine)
@@ -578,7 +579,7 @@ def test_0008_adds_crossword_runs_with_one_run_per_player_per_day(engine):  # TC
         assert conn.execute(text("SELECT count(*) FROM crossword_runs")).scalar() == 0
     command.downgrade(cfg, "0007")
     try:
-        assert tables(engine) == TABLES - WORLD_TABLES - VERIFY_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
     finally:
         command.upgrade(cfg, "head")
     assert tables(engine) == TABLES
@@ -588,7 +589,7 @@ def test_0009_adds_team_events_and_downgrades_cleanly(engine):  # TC-001
     cfg = alembic_config()
     command.downgrade(cfg, "0008")
     try:
-        assert tables(engine) == TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_EVENT_TABLES
         command.upgrade(cfg, "head")
         assert tables(engine) == TABLES
         assert columns(engine, "team_events") == {"id", "team_id", "user_id", "kind", "detail", "ref", "created_at"}
@@ -635,7 +636,7 @@ def test_0015_swaps_the_brain_workout_for_the_world_explorer_and_keeps_learned_w
     player = uuid.uuid4()
     command.downgrade(cfg, "0014")
     try:
-        assert tables(engine) == TABLES - WORLD_TABLES | WORKOUT_TABLES
+        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES | WORKOUT_TABLES
         with engine.begin() as conn:
             conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'map@example.com')"), {"id": player})
             conn.execute(text("INSERT INTO players (id, user_id) VALUES (:id, :id)"), {"id": player})

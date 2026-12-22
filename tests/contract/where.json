@@ -1,0 +1,17 @@
+{
+  "day": 20789,
+  "total": 5,
+  "worth": [100, 75, 50, 25],
+  "at": 1,
+  "shown": 2,
+  "clues": ["The Phoenicians sailed from my cities long ago.", "My flag is red, white and red, with a green cedar tree."],
+  "misses": [{ "code": "FR", "km": 3200, "direction": "south-east" }],
+  "answers": [{ "code": "EG", "points": 100 }],
+  "finished": false,
+  "score": 100,
+  "streak": 0,
+  "bestStreak": 0,
+  "bestScore": 100,
+  "totalScore": 100,
+  "nextAt": "2026-12-02T18:15:00Z"
+}
