@@ -1,0 +1,54 @@
+{
+  "countries": [
+    {
+      "code": "NP",
+      "name": "Nepal",
+      "capital": "Kathmandu",
+      "continent": "Asia",
+      "lat": 27.72,
+      "lng": 85.31,
+      "note": "",
+      "asks": [
+        "flag",
+        "capital",
+        "place"
+      ],
+      "known": [
+        "flag"
+      ],
+      "population": 30000000,
+      "area": 147181.0,
+      "money": "Nepalese rupee",
+      "languages": "Nepali",
+      "fact": "Everest stands on its border."
+    }
+  ],
+  "regions": [
+    "World",
+    "Asia"
+  ],
+  "round": {
+    "id": "0b9c1f0e-6a53-4a83-9a0e-1f6a2d1f7c11",
+    "mode": "flags",
+    "region": "World",
+    "step": 1,
+    "total": 10,
+    "results": [
+      {
+        "code": "NP",
+        "kind": "flag",
+        "correct": true
+      }
+    ],
+    "question": {
+      "kind": "flag",
+      "code": "JP",
+      "options": [
+        "CN",
+        "JP",
+        "KR",
+        "IN"
+      ]
+    }
+  }
+}

@@ -619,3 +619,73 @@ class ExpressionsTodayOut(Wire):
 
     today: ExpressionOut
     recent: list[ExpressionOut]
+
+
+# ---------------------------------------------------------------- the world explorer
+
+
+class WorldStartIn(Wire):
+    mode: Any = None
+    region: Any = None
+
+
+class WorldAnswerIn(Wire):
+    id: Any = None
+    step: Any = None  # which question this answers, from 0
+    answer: Any = None  # a country code, or null for "I don't know"
+
+
+class CountryOut(Wire):
+    code: str
+    name: str
+    capital: str
+    continent: str
+    lat: float  # of the capital
+    lng: float
+    note: str  # about the capital; often empty
+    population: int  # rounded
+    area: float  # square kilometres
+    money: str
+    languages: str
+    fact: str
+    asks: list[str]  # the ways it can be asked: flag, capital, place
+    known: list[str]  # the ones this player last answered correctly
+
+
+class WorldQuestionOut(Wire):
+    kind: str  # flag, capital or place
+    code: str
+    options: list[str]  # four country codes; empty for place
+
+
+class WorldResultOut(Wire):
+    code: str
+    kind: str
+    correct: bool
+
+
+class WorldRoundOut(Wire):
+    id: str
+    mode: str  # tour, flags, capitals or find
+    region: str
+    step: int  # questions answered
+    total: int
+    results: list[WorldResultOut]
+    question: WorldQuestionOut | None  # null: the round is over
+
+
+class WorldOut(Wire):
+    countries: list[CountryOut]
+    regions: list[str]
+    round: WorldRoundOut | None  # an unfinished round
+
+
+class WorldFeedbackOut(Wire):
+    correct: bool
+    code: str  # the right answer
+    known: list[str]  # what the player knows about it now
+
+
+class WorldAnswerOut(Wire):
+    round: WorldRoundOut
+    feedback: WorldFeedbackOut
