@@ -47,6 +47,9 @@ COUNTRIES: tuple[Country, ...] = tuple(
     Country(**c) for c in json.loads((Path(__file__).parent.parent / "data" / "countries.json").read_text(encoding="utf-8"))
 )
 BY_CODE = {c.code: c for c in COUNTRIES}
+# code -> six other cities of that country (towns, islands or districts in the smallest), the one most often taken for the
+# capital first. Cities that are a capital in some way too (La Paz, Cape Town, Colombo...) are left out: they would be unfair.
+CITIES: dict[str, list[str]] = json.loads((Path(__file__).parent.parent / "data" / "cities.json").read_text(encoding="utf-8"))
 
 
 def _alike(a: Country, b: Country) -> bool:
@@ -67,6 +70,19 @@ def choices(country: Country, kind: str, rng: Random) -> list[str]:
     return codes
 
 
+def city_choices(country: Country, rng: Random) -> list[str]:
+    """Four cities of one country, its capital among them. The most tempting wrong one is always there."""
+    first, *rest = CITIES[country.code]
+    cities = [country.capital, first, *rng.sample(rest, CHOICES - 2)]
+    rng.shuffle(cities)
+    return cities
+
+
+def is_right(item: dict, given: str | None) -> bool:
+    """A capital may be answered by its name, or by the country's code (pages from before the cities)."""
+    return given == item["code"] or (item["kind"] == "capital" and given == BY_CODE[item["code"]].capital)
+
+
 def new_round(mode: str, region: str, known: Collection[tuple[str, str]], rng: Random) -> list[dict]:
     """Ten different countries: mostly new ones, the well-known first, and a couple already known to keep them fresh."""
     kinds = [MODES[mode][i % len(MODES[mode])] for i in range(ROUND)]
@@ -81,5 +97,5 @@ def new_round(mode: str, region: str, known: Collection[tuple[str, str]], rng: R
         old = [c for c in free if (c.code, kind) in known]
         country = rng.choice(old) if old and (i in review_at or not new) else new[0]
         used.add(country.code)
-        items.append({"kind": kind, "code": country.code, "options": [] if kind == "place" else choices(country, kind, rng)})
+        items.append({"kind": kind, "code": country.code, "options": [] if kind == "place" else choices(country, kind, rng), "cities": city_choices(country, rng) if kind == "capital" else []})
     return items
