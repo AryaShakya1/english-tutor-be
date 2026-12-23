@@ -1,0 +1,176 @@
+{
+  "day": 20789,
+  "title": "The Basket That Carried Everything",
+  "intro": "One basket has carried rice, apples, a radio and two babies. This morning it carried itself away.",
+  "treasure": {
+    "id": "basket",
+    "name": "grandmother's basket"
+  },
+  "scene": 1,
+  "halls": [
+    "Phewa Lake",
+    "Ghandruk",
+    "Patan Durbar Square",
+    "Boudhanath"
+  ],
+  "places": [
+    {
+      "id": "boat",
+      "name": "wooden boat",
+      "hall": 0
+    },
+    {
+      "id": "campfire",
+      "name": "campfire",
+      "hall": 0
+    },
+    {
+      "id": "baskets",
+      "name": "fishing baskets",
+      "hall": 0
+    },
+    {
+      "id": "bucket",
+      "name": "wooden bucket",
+      "hall": 0
+    },
+    {
+      "id": "rock",
+      "name": "big rock",
+      "hall": 0
+    },
+    {
+      "id": "tree",
+      "name": "shady tree",
+      "hall": 0
+    },
+    {
+      "id": "mani",
+      "name": "wall of carved stones",
+      "hall": 1
+    },
+    {
+      "id": "table",
+      "name": "tea table",
+      "hall": 1
+    },
+    {
+      "id": "firewood",
+      "name": "pile of firewood",
+      "hall": 1
+    },
+    {
+      "id": "ladder",
+      "name": "wooden ladder",
+      "hall": 1
+    },
+    {
+      "id": "trunk",
+      "name": "travel chest",
+      "hall": 1
+    },
+    {
+      "id": "cairn",
+      "name": "tower of loose stones",
+      "hall": 1
+    },
+    {
+      "id": "bell",
+      "name": "great bell",
+      "hall": 2
+    },
+    {
+      "id": "pillar",
+      "name": "tall stone pillar",
+      "hall": 2
+    },
+    {
+      "id": "elephants",
+      "name": "elephants by the steps",
+      "hall": 2
+    },
+    {
+      "id": "pots",
+      "name": "brass pots",
+      "hall": 2
+    },
+    {
+      "id": "bench",
+      "name": "red wooden bench",
+      "hall": 2
+    },
+    {
+      "id": "wheels",
+      "name": "prayer wheels",
+      "hall": 3
+    },
+    {
+      "id": "lamps",
+      "name": "table of butter lamps",
+      "hall": 3
+    },
+    {
+      "id": "claypot",
+      "name": "big clay pot",
+      "hall": 3
+    },
+    {
+      "id": "planter",
+      "name": "potted plant",
+      "hall": 3
+    },
+    {
+      "id": "box",
+      "name": "wooden box",
+      "hall": 3
+    }
+  ],
+  "clues": [
+    {
+      "id": 0,
+      "place": 13,
+      "text": "On the real pillar in Patan sits a golden king, with a golden bird above his head."
+    },
+    {
+      "id": 1,
+      "place": 8,
+      "text": "Many Gurkha soldiers come from Gurung villages like Ghandruk."
+    },
+    {
+      "id": 2,
+      "place": 17,
+      "text": "Inside each wheel is a prayer, written many times. Every turn is said to send it out into the world."
+    },
+    {
+      "id": 3,
+      "place": 4,
+      "text": "Phewa is the second largest lake in Nepal. Only Rara is bigger."
+    }
+  ],
+  "total": 4,
+  "riddle": null,
+  "stage": "solved",
+  "pointed": null,
+  "wrongSearches": 0,
+  "hints": 0,
+  "score": 500,
+  "costs": {
+    "search": 10,
+    "hint": 25
+  },
+  "startedAt": "2026-12-02T06:00:00Z",
+  "ending": {
+    "who": {
+      "id": "teacher",
+      "name": "Teacher"
+    },
+    "story": "The Teacher used it to carry forty books up to the village school. There were forty children waiting.",
+    "seconds": 0
+  },
+  "streak": 1,
+  "bestStreak": 1,
+  "bestScore": 500,
+  "bestSeconds": 0,
+  "totalScore": 500,
+  "nextAt": "2026-12-02T18:15:00Z"
+}

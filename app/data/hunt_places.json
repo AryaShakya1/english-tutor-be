@@ -1,0 +1,279 @@
+{
+ "halls": {
+  "lake": [
+   "Look where the mountains can see themselves.",
+   "Look where the boats sleep.",
+   "You will find me beside the water."
+  ],
+  "trail": [
+   "Look where the roofs are made of stone.",
+   "Look where walkers stop for tea.",
+   "You will find me in the village, high on the hill."
+  ],
+  "patan": [
+   "Look where the roofs stand on top of each other.",
+   "Look where the kings used to live.",
+   "You will find me in the square of red brick."
+  ],
+  "stupa": [
+   "Look where two painted eyes watch you.",
+   "Look under the great white dome.",
+   "You will find me where the flags meet the sky."
+  ]
+ },
+ "places": [
+  {
+   "id": "boat",
+   "hall": "lake",
+   "name": "wooden boat",
+   "riddles": [
+    "I carry you over the water, but I cannot swim if you fill me with it.",
+    "I have a bow but no arrows, and I sleep on the shore with my belly in the grass.",
+    "Push me and I float. Pull me and I rest. My best friend is a paddle."
+   ],
+   "fact": "The long wooden boats of Phewa Lake are called doonga."
+  },
+  {
+   "id": "campfire",
+   "hall": "lake",
+   "name": "campfire",
+   "riddles": [
+    "I eat wood and I drink nothing. When I am hungry, I go out.",
+    "People sit around me at night and tell stories. In the morning I am only ash.",
+    "I am a ring that nobody can wear. Something hot lives inside me."
+   ],
+   "fact": "Pokhara is only about 800 metres up, but mountains of 8,000 metres stand close behind it."
+  },
+  {
+   "id": "baskets",
+   "hall": "lake",
+   "name": "fishing baskets",
+   "not_when": "basket",
+   "riddles": [
+    "We are made of a hundred holes, but we still hold the fish.",
+    "Somebody wove us by hand, and we carry the dinner home from the water.",
+    "We are twins with lids. We smell of fish, but we never swim."
+   ],
+   "fact": "In the hills, heavy loads still travel in a basket called a doko, with a strap over the head."
+  },
+  {
+   "id": "bucket",
+   "hall": "lake",
+   "name": "wooden bucket",
+   "riddles": [
+    "The more I drink, the harder I am to carry.",
+    "I have a handle but no door, and I bring the lake to your kitchen.",
+    "I go down light and I come up heavy."
+   ],
+   "fact": "The name Pokhara is thought to come from pokhari, which means pond."
+  },
+  {
+   "id": "rock",
+   "hall": "lake",
+   "name": "big rock",
+   "riddles": [
+    "I was here before the lake had a name. I have never moved since.",
+    "I am hard and I have no heart. Moss is the only coat I wear.",
+    "I have no legs, so I sit. I have sat for a million years."
+   ],
+   "fact": "Phewa is the second largest lake in Nepal. Only Rara is bigger."
+  },
+  {
+   "id": "tree",
+   "hall": "lake",
+   "name": "shady tree",
+   "riddles": [
+    "I wear more clothes in summer and fewer in winter.",
+    "I have a trunk, but I never pack it. Birds rent my rooms for free.",
+    "I drink with my feet and I make shade with my arms."
+   ],
+   "fact": "Shady trees like this often stand on a chautari, a stone resting place for walkers."
+  },
+  {
+   "id": "mani",
+   "hall": "trail",
+   "name": "wall of carved stones",
+   "not_when": "mani",
+   "riddles": [
+    "We are grey and flat, with words on us. Walkers pass with us on their right-hand side.",
+    "Somebody cut the same prayer into us again and again. Rain cannot wash it off.",
+    "We are like a book that is too heavy to lift, and every page is grey."
+   ],
+   "fact": "The words on these stones are Om Mani Padme Hum, a very old Buddhist prayer."
+  },
+  {
+   "id": "table",
+   "hall": "trail",
+   "name": "tea table",
+   "not_when": "teapot",
+   "riddles": [
+    "I have four legs and I cannot walk. Tired walkers put hot cups on my back.",
+    "Sit down with me when your feet hurt. Something is steaming on top of me.",
+    "I am laid every morning, and I never sleep."
+   ],
+   "fact": "Milk tea is called chiya in Nepali. Few visits begin without it."
+  },
+  {
+   "id": "firewood",
+   "hall": "trail",
+   "name": "pile of firewood",
+   "riddles": [
+    "We were trees last year. This winter we will be smoke.",
+    "We are stacked like books, but you read us by burning us.",
+    "We lie on top of each other and wait for a cold night."
+   ],
+   "fact": "Many Gurkha soldiers come from Gurung villages like Ghandruk."
+  },
+  {
+   "id": "ladder",
+   "hall": "trail",
+   "name": "wooden ladder",
+   "riddles": [
+    "I go up and I go down, and I never move.",
+    "I have many steps but no feet, and I lean because I am tired.",
+    "Take me to the roof. I will wait for you at the bottom and at the top."
+   ],
+   "fact": "Old houses in the hills often had a ladder cut from a single tree trunk."
+  },
+  {
+   "id": "trunk",
+   "hall": "trail",
+   "name": "travel chest",
+   "not_when": "chest",
+   "riddles": [
+    "An elephant has one on its face. A tree has one too. I am neither, and I have a lock.",
+    "I have a lid but no eyes. I hold the warm clothes for the mountain.",
+    "Porters are glad when I am empty. I have straps, and a lid like a round roof."
+   ],
+   "fact": "Sherpa is the name of a people, not of a job. Many of them live near Everest."
+  },
+  {
+   "id": "cairn",
+   "hall": "trail",
+   "name": "tower of loose stones",
+   "riddles": [
+    "Every walker adds one to me. I grow, but I am not alive.",
+    "I have no door and no cement. I show you the way in the fog.",
+    "I stand in the middle, and strings of coloured flags are tied to my head."
+   ],
+   "fact": "The five colours of prayer flags stand for sky, air, fire, water and earth."
+  },
+  {
+   "id": "bell",
+   "hall": "patan",
+   "name": "great bell",
+   "not_when": "bell",
+   "riddles": [
+    "I have a tongue, but I only speak when I am hit.",
+    "I hang all day under my own little roof. When I sing, the whole square hears it.",
+    "I am made of metal, I am hollow, and I have a very loud voice."
+   ],
+   "fact": "The great bell of Patan was put up in the 1730s. People could ring it to ask the king for help."
+  },
+  {
+   "id": "pillar",
+   "hall": "patan",
+   "name": "tall stone pillar",
+   "riddles": [
+    "I hold up nothing but gold, and I stand alone in the square.",
+    "I am taller than any king, and there is something golden on my head.",
+    "I stand on one leg all my life, and I never fall over."
+   ],
+   "fact": "On the real pillar in Patan sits a golden king, with a golden bird above his head."
+  },
+  {
+   "id": "elephants",
+   "hall": "patan",
+   "name": "elephants by the steps",
+   "not_when": "elephant",
+   "riddles": [
+    "We have trunks, but we never pack. We guard the temple day and night.",
+    "We are the biggest animals on land, but here we are small enough to pat.",
+    "We never forget, and we never move. We are two, one on each side."
+   ],
+   "fact": "The builder Araniko left Nepal for China in the 1200s. His white stupa still stands in Beijing."
+  },
+  {
+   "id": "pots",
+   "hall": "patan",
+   "name": "brass pots",
+   "not_when": "jug",
+   "riddles": [
+    "We shine like the sun, and we carry water from the tap to the kitchen.",
+    "We have round bellies and thin necks, and we sit together by the wall.",
+    "Fill us and we are quiet. Knock on us when we are empty and we ring."
+   ],
+   "fact": "A round water pot like this is called a gagri. Metal workers still make them by hand."
+  },
+  {
+   "id": "bench",
+   "hall": "patan",
+   "name": "red wooden bench",
+   "riddles": [
+    "I have a back and legs, but I never stand up. I have a seat for you and for your friend.",
+    "I am long and wooden and painted red. Old men watch the square from me.",
+    "Rest on me. I have been waiting here all day, and I am not tired."
+   ],
+   "fact": "Patan has a second name, Lalitpur. It means the city of beauty."
+  },
+  {
+   "id": "wheels",
+   "hall": "stupa",
+   "name": "prayer wheels",
+   "not_when": "wheel",
+   "riddles": [
+    "We stand in a row and turn, but we never go anywhere.",
+    "Walk past and give each of us a push. Our words go round and round.",
+    "We are round and golden, and hands have made us smooth."
+   ],
+   "fact": "Inside each wheel is a prayer, written many times. Every turn is said to send it out into the world."
+  },
+  {
+   "id": "lamps",
+   "hall": "stupa",
+   "name": "table of butter lamps",
+   "not_when": "lamp",
+   "riddles": [
+    "We are small and we are many, and each of us wears a tiny flame.",
+    "We drink something yellow and we give back light.",
+    "Blow and we are gone. But nobody here would blow."
+   ],
+   "fact": "People light butter lamps to chase away the dark, and to remember somebody."
+  },
+  {
+   "id": "claypot",
+   "hall": "stupa",
+   "name": "big clay pot",
+   "not_when": "pot",
+   "riddles": [
+    "I was mud, then I was turned, then I was burned. Now I hold things.",
+    "Drop me once and I become a hundred pieces.",
+    "I am made of earth, I have two ears, and I hear nothing."
+   ],
+   "fact": "In Bhaktapur, the potters still dry hundreds of pots in the sun in one square."
+  },
+  {
+   "id": "planter",
+   "hall": "stupa",
+   "name": "potted plant",
+   "not_when": "plant",
+   "riddles": [
+    "My house has no roof, and I eat sunlight.",
+    "I am green, I stand in earth all day, and I never get dirty.",
+    "Give me water and I will say thank you with a leaf."
+   ],
+   "fact": "The national flower of Nepal is the rhododendron. In spring it turns whole hills red."
+  },
+  {
+   "id": "box",
+   "hall": "stupa",
+   "name": "wooden box",
+   "riddles": [
+    "I have six sides and a lid. I know a secret, but I am shut.",
+    "I am square and wooden, with a latch for a mouth.",
+    "I am full or I am empty, but you cannot tell until you open me."
+   ],
+   "fact": "Boudhanath is one of the largest stupas in the world. Its eyes look in all four directions."
+  }
+ ]
+}

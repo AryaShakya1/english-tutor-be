@@ -1,0 +1,170 @@
+[
+ {
+  "treasure": "bell",
+  "name": "little bronze bell",
+  "title": "The Morning Without a Sound",
+  "intro": "A little bronze bell wakes the whole square at six. Today everybody slept late.",
+  "why": {
+   "photographer": "The Photographer wanted one picture of the sunrise with nobody in it. It worked. The picture is beautiful, and nobody is angry any more.",
+   "teacher": "The Teacher had marked homework until four in the morning and could not face six o'clock.",
+   "gardener": "A bird had built a nest inside the bell. The Gardener moved it to a quiet place until the eggs opened.",
+   "guide": "The Guide lent it to a lost goat, so that everybody could hear where the goat was."
+  }
+ },
+ {
+  "treasure": "elephant",
+  "name": "carved elephant",
+  "title": "The Elephant That Forgot to Stay",
+  "intro": "The carved elephant is three hundred years old and has never moved. This morning there were only four clean marks in the dust.",
+  "why": {
+   "photographer": "The Photographer took it to the lake for a family photo with the other elephants. It is a very good photo.",
+   "teacher": "The Teacher needed something that never forgets. There was an exam on Monday.",
+   "gardener": "The Gardener was sure it looked thirsty. It is made of wood. It got a bath anyway.",
+   "guide": "The Guide had promised a small girl that she would see an elephant today, and a promise is a promise."
+  }
+ },
+ {
+  "treasure": "chest",
+  "name": "traveller's chest",
+  "title": "Packed and Gone",
+  "intro": "The traveller's chest has crossed eleven high passes. Last night it left for number twelve.",
+  "why": {
+   "photographer": "The Photographer had hidden old photos in it, and had forgotten which pass they were from.",
+   "teacher": "The Teacher found a hundred unread letters inside and could not sleep until each one was in the post.",
+   "gardener": "The Gardener filled it with earth. There are tomatoes in it now, and they are doing well.",
+   "guide": "The Guide carried it up the hill for an old friend, and forgot to tell anybody. It took nine hours."
+  }
+ },
+ {
+  "treasure": "jug",
+  "name": "king's water jug",
+  "title": "The King Was Thirsty",
+  "intro": "The old kings drank from only one brass jug. The shelf is dry, and the jug is gone.",
+  "why": {
+   "photographer": "The Photographer saw a whole mountain in the shine of the jug, and spent all night trying to photograph it.",
+   "teacher": "The Teacher used it to show the class how much water a person needs in a day. Everybody remembers the answer now.",
+   "gardener": "There had been no rain for three weeks. The Gardener used the nearest thing that holds water.",
+   "guide": "A walker was ill on the trail and needed water. The Guide did not stop to ask."
+  }
+ },
+ {
+  "treasure": "lantern",
+  "name": "ferryman's lantern",
+  "title": "The Light on the Water",
+  "intro": "For fifty years the ferryman's lantern has shown the boats the way home. Last night the lake was black.",
+  "why": {
+   "photographer": "The Photographer wanted to see the stars in the lake. For ten minutes, everybody on the shore saw them too.",
+   "teacher": "The Teacher was on the last page of a very good book when the power went out.",
+   "gardener": "Fireflies had come back to the garden for the first time in years. The Gardener took away the bright light, so that they would stay.",
+   "guide": "Two children were late on the hill path. The Guide went up with the lantern and came down with both of them."
+  }
+ },
+ {
+  "treasure": "boat",
+  "name": "blue model boat",
+  "title": "The Smallest Boat",
+  "intro": "A boy built the little blue boat in 1950 and gave it to the lake house. Its stand is empty, and there is a wet line on the floor.",
+  "why": {
+   "photographer": "The Photographer made it look like a real ship with one clever photo. The newspaper believed it.",
+   "teacher": "The Teacher was asked why heavy boats float, and there was only one way to answer.",
+   "gardener": "The Gardener put it in the pond for the frogs. The frogs were not grateful.",
+   "guide": "The boy who built it is eighty now. The Guide took it to him, and they sailed it together."
+  }
+ },
+ {
+  "treasure": "mani",
+  "name": "carved stone",
+  "title": "The Missing Stone",
+  "intro": "Every stone in the wall has a place. This morning there was a hole, just big enough to see through.",
+  "why": {
+   "photographer": "The Photographer took it to a window to read the letters in good light. They were clearer than anybody knew.",
+   "teacher": "The Teacher was teaching the old letters and wanted the class to touch a real one.",
+   "gardener": "A root was breaking the wall. The Gardener took out the stone to save it, and moved the root very gently.",
+   "guide": "The stone had cracked in the cold. The Guide carried it to the only person in the valley who can mend it."
+  }
+ },
+ {
+  "treasure": "wheel",
+  "name": "small golden wheel",
+  "title": "It Stopped Turning",
+  "intro": "The small golden wheel has been turned every day for four hundred years. Yesterday it was gone.",
+  "why": {
+   "photographer": "The Photographer found it in a picture from 1920 and saw that it was hanging upside down. Now it is not.",
+   "teacher": "The Teacher counted its turns for a maths lesson, got to ten thousand, and fell asleep with it.",
+   "gardener": "It squeaked. The Gardener has oil for everything that squeaks.",
+   "guide": "The Guide's grandmother can no longer walk to the stupa. For one evening, the wheel went to her."
+  }
+ },
+ {
+  "treasure": "lamp",
+  "name": "old butter lamp",
+  "title": "One Lamp Too Few",
+  "intro": "There are always one hundred and eight lamps. Last night somebody counted one hundred and seven.",
+  "why": {
+   "photographer": "The Photographer needed one small flame for one small portrait. The portrait is of the woman who fills the lamps.",
+   "teacher": "The Teacher counted them again and again with the class. One lamp went home in a school bag by mistake.",
+   "gardener": "The wind was strong and the flame was weak. The Gardener kept it alive in the greenhouse until morning.",
+   "guide": "The Guide lights one lamp for each friend on the mountain. There was one friend more this year."
+  }
+ },
+ {
+  "treasure": "pot",
+  "name": "festival pot",
+  "title": "Something in the Pot",
+  "intro": "Do not lift the lid before the festival, says the sign. The sign is still here. The pot is not.",
+  "why": {
+   "photographer": "The Photographer lifted the lid. It was only for a photo. The bees did not agree.",
+   "teacher": "The Teacher found a spelling mistake painted on the side, and could not leave it there.",
+   "gardener": "The Gardener had borrowed it for one seed. The seed is now taller than the Gardener.",
+   "guide": "It was full of sweets for the children of the high village. The Guide wanted them to arrive on time, for once."
+  }
+ },
+ {
+  "treasure": "teapot",
+  "name": "tea house teapot",
+  "title": "No Tea Today",
+  "intro": "The tea house has one famous teapot. Twenty cold walkers are waiting, and there is no tea.",
+  "why": {
+   "photographer": "The steam made such lovely shapes that the Photographer forgot it was tea, and forgot the walkers too.",
+   "teacher": "The Teacher says that you cannot mark forty essays without it, and nobody has dared to argue.",
+   "gardener": "The Gardener was sure the leaves were too old and went to pick better ones. They were better.",
+   "guide": "Rain had caught a school group on the pass. The Guide ran up with hot tea, and did not spill any."
+  }
+ },
+ {
+  "treasure": "compass",
+  "name": "explorer's compass",
+  "title": "Which Way Did It Go?",
+  "intro": "The explorer's compass always points to the north. Now nobody can point to the compass.",
+  "why": {
+   "photographer": "The Photographer wanted to know exactly where the sun would come up. It came up behind a cloud.",
+   "teacher": "The Teacher took the class outside to find north. They found north, a river and lunch.",
+   "gardener": "The Gardener wanted to plant the sunflowers in a perfectly straight line. They all turned round anyway.",
+   "guide": "The Guide has never needed a compass, and only wanted to check who was right. The Guide was right."
+  }
+ },
+ {
+  "treasure": "plant",
+  "name": "blue poppy",
+  "title": "The Flower From the Snow",
+  "intro": "The blue poppy grows only in the high mountains. Somebody has taken the only one that ever lived down here.",
+  "why": {
+   "photographer": "The Photographer waited nine nights for it to open. On the tenth night it opened in the Photographer's kitchen.",
+   "teacher": "The Teacher wanted to draw it before it closed. The drawing is on the classroom wall, and it is very blue.",
+   "gardener": "It was too warm for it here. The Gardener moved it to the coldest, shadiest corner, and it is happy.",
+   "guide": "It was homesick. The Guide carried it back up to the snow and has a photo to prove it."
+  }
+ },
+ {
+  "treasure": "basket",
+  "name": "grandmother's basket",
+  "title": "The Basket That Carried Everything",
+  "intro": "One basket has carried rice, apples, a radio and two babies. This morning it carried itself away.",
+  "why": {
+   "photographer": "The Photographer was looking for an old roll of film. It was at the bottom, under an apple.",
+   "teacher": "The Teacher used it to carry forty books up to the village school. There were forty children waiting.",
+   "gardener": "The apples were ripe, and the Gardener has only two hands.",
+   "guide": "A tired dog could not walk any further. The Guide carried it down in the basket, and the dog has not left since."
+  }
+ }
+]

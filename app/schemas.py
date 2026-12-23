@@ -238,10 +238,11 @@ class BoardEntryOut(Wire):
     marks: list[list[str]] | None = None  # daily: colours of each guess row; null until you have finished today's word yourself
     day_results: list[str | None] | None = None  # weekly: "won" / "lost" / null for Monday to Sunday
     crossword: CrosswordEntryOut | None = None  # null for the yesterday range
-    points: int | None = None  # word + crossword + world points: today (daily) or the week's total (weekly)
+    points: int | None = None  # word + crossword + world + hunt points: today (daily) or the week's total (weekly)
     word_points: int | None = None
     crossword_points: int | None = None
     world_points: int | None = None  # "Where am I?", up to 10 a day
+    hunt_points: int | None = None  # the Clue Hunt, up to 10 a day
     hints: int | None = None  # daily: letters bought in a finished word
     days_active: int | None = None  # weekly: days with at least one finished game
     average_points: float | None = None  # weekly: points / days_active, informational; ranking uses total points
@@ -258,6 +259,7 @@ class TeamRankOut(Wire):
     crossword_points: int
     word_points: int
     world_points: int
+    hunt_points: int
     points: int
     is_yours: bool
 
@@ -281,6 +283,7 @@ class PlayerRankOut(Wire):
     crossword_points: int
     word_points: int
     world_points: int
+    hunt_points: int
     points: int
 
 
@@ -731,4 +734,75 @@ class WhereOut(Wire):
     best_streak: int
     best_score: int
     total_score: int  # all days together
+    next_at: datetime
+
+
+# ---------------------------------------------------------------- the daily Clue Hunt
+
+
+class HuntDayIn(Wire):
+    day: Any = None
+
+
+class HuntSearchIn(HuntDayIn):
+    place: Any = None  # an index in `places`
+    had: Any = None  # wrong searches seen so far
+
+
+class HuntHintIn(HuntDayIn):
+    had: Any = None  # hints seen so far
+
+
+class HuntNameOut(Wire):
+    id: str
+    name: str
+
+
+class HuntPlaceOut(Wire):
+    id: str
+    name: str
+    hall: int
+
+
+class HuntClueOut(Wire):
+    id: int
+    place: int  # where it was, an index in `places`
+    text: str
+
+
+class HuntCostsOut(Wire):
+    search: int
+    hint: int
+
+
+class HuntEndingOut(Wire):
+    who: HuntNameOut  # had the treasure all along
+    story: str
+    seconds: int
+
+
+class HuntOut(Wire):
+    day: int
+    title: str
+    intro: str
+    treasure: HuntNameOut
+    scene: int  # the hall the treasure belongs in
+    halls: list[str]
+    places: list[HuntPlaceOut]  # everywhere a clue could be
+    clues: list[HuntClueOut]  # the ones found, in order; the rest are not told
+    total: int  # how many there are; the last is the treasure
+    riddle: str | None  # the way to the next clue; null for the first, which lies in the open, and once all are found
+    stage: str  # new, explore, solved
+    pointed: int | None  # the place with the light on it: the first clue, or one a hint has shown
+    wrong_searches: int
+    hints: int
+    score: int  # what it is worth now; the final score once solved
+    costs: HuntCostsOut
+    started_at: datetime | None
+    ending: HuntEndingOut | None  # null until solved
+    streak: int  # days solved in a row
+    best_streak: int
+    best_score: int
+    best_seconds: int | None
+    total_score: int
     next_at: datetime

@@ -271,6 +271,24 @@ class WhereRun(Base):
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
+class HuntRun(Base):
+    """One player's go at one day's Clue Hunt. The hunt is kept as it was when they began, so a later change to how
+    hunts are made never changes a game under someone's hands."""
+
+    __tablename__ = "hunt_runs"
+
+    player_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("players.id", ondelete="CASCADE"), primary_key=True)
+    day: Mapped[int] = mapped_column(Integer, primary_key=True)  # Nepal day number
+    mystery: Mapped[dict] = mapped_column(JSONB)
+    found: Mapped[list] = mapped_column(JSONB)  # clue ids; they are found in order
+    hints: Mapped[list] = mapped_column(JSONB)  # the clue each hint was bought for
+    pointed: Mapped[int | None] = mapped_column(Integer, nullable=True)  # the hidden clue a hint is showing the way to
+    wrong_searches: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    score: Mapped[int] = mapped_column(Integer, default=0, server_default="0")  # 0 until solved
+    started_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
 class Team(Base):
     """A group of up to 12 players. `name_key` is the trimmed, case-folded name: the app-wide uniqueness check."""
 

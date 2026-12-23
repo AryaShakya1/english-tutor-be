@@ -70,7 +70,7 @@ def test_a_team_item_holds_a_name_a_size_and_totals_only(client):  # TC-022
     team = client.get("/api/teams", headers=creators[0].headers).json()["teams"][0]["id"]
     assert join(client, other.headers, invite(client, creators[0].headers, team).json()["code"]).status_code == 200
     res = client.get("/api/leaderboard/teams?range=alltime", headers=creators[1].headers)
-    assert set(res.json()["teams"][0]) == {"rank", "teamId", "name", "members", "crosswordPoints", "wordPoints", "worldPoints", "points", "isYours"}
+    assert set(res.json()["teams"][0]) == {"rank", "teamId", "name", "members", "crosswordPoints", "wordPoints", "worldPoints", "huntPoints", "points", "isYours"}
     assert "Zed" not in res.text and "example.com" not in res.text and "Creator 00" not in res.text
 
 
@@ -105,7 +105,7 @@ def test_someone_who_finished_nothing_is_not_listed_and_no_email_leaks(client): 
     res = client.get("/api/leaderboard/players?range=alltime", headers=quiet.headers)
     body = res.json()
     assert [p["name"] for p in body["players"]] == [f"Player {str(nameless.user_id)[:4]}"]
-    assert set(body["players"][0]) == {"rank", "userId", "name", "picture", "isYou", "streak", "crosswordPoints", "wordPoints", "worldPoints", "points"}
+    assert set(body["players"][0]) == {"rank", "userId", "name", "picture", "isYou", "streak", "crosswordPoints", "wordPoints", "worldPoints", "huntPoints", "points"}
     assert "kiran" not in res.text and "quiet.one" not in res.text and "example.com" not in res.text
 
 
