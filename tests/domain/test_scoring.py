@@ -1,7 +1,7 @@
 """Points for a finished daily game (TC-001, TC-002)."""
 import pytest
 
-from app.domain.scoring import crossword_points, word_points, world_points
+from app.domain.scoring import crossword_points, hunt_points, word_points, world_points
 
 
 @pytest.mark.parametrize(
@@ -23,3 +23,8 @@ def test_crossword_points(status, hints, points):  # TC-002
 @pytest.mark.parametrize(("score", "points"), [(500, 10), (475, 9), (50, 1), (25, 0), (0, 0)])
 def test_world_points(score, points):
     assert world_points(score) == points
+
+
+@pytest.mark.parametrize(("score", "points"), [(500, 10), (475, 9), (50, 1), (0, 0)])
+def test_hunt_points(score, points):
+    assert hunt_points(score) == points

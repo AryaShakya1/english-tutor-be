@@ -11,7 +11,7 @@ from pathlib import Path
 from app.services.google_identity import GoogleClaims, get_id_token_verifier
 from app.services.mailer import NullMailer, get_mailer
 from app.domain.words import WORDS, cluster_for_day
-from app.domain import where
+from app.domain import hunt, where
 from tests.api.conftest import DAILY_WORD, PASSWORD, TODAY, guess, login, me, post, register, signup, start, verify, wrong_words
 from tests.conftest import sign_in_new_user
 
@@ -386,3 +386,28 @@ def test_where(client):
         body = {"day": view["day"], "at": view["at"], "shown": view["shown"], "guess": guess}
         view = client.post("/api/where/today/guess", json=body, headers=who.headers).json()
     assert_same_shape(view, fixture("where.json"))
+
+
+def solve_hunt(client, who, *, stop="solved"):
+    """Today's Clue Hunt, played as far as `stop`: a hint after one wrong place, or the treasure."""
+    url, day = "/api/hunt/today", client.get("/api/hunt/today", headers=who.headers).json()["day"]
+    clues = hunt.mystery_of(day)["clues"]
+
+    def send(path, **body):
+        return client.post(f"{url}/{path}", json={"day": day} | body, headers=who.headers).json()
+
+    send("begin")
+    for i, c in enumerate(clues):
+        view = send("search", place=c["place"], had=0)
+        if stop == "explore" and i == 1:
+            send("search", place=clues[-1]["place"], had=0)
+            return send("hint", had=0)
+    return view
+
+
+def test_hunt_trail(client):
+    assert_same_shape(solve_hunt(client, sign_in_new_user(), stop="explore"), fixture("hunt-trail.json"))
+
+
+def test_hunt_solved(client):
+    assert_same_shape(solve_hunt(client, sign_in_new_user()), fixture("hunt.json"))

@@ -23,7 +23,8 @@ CROSSWORD_TABLES = {"crossword_runs"}
 WORKOUT_TABLES = {"workout_runs", "word_reviews"}  # 0014 only: 0015 drops them again
 WORLD_TABLES = {"world_known", "world_rounds"}
 WHERE_TABLES = {"where_runs"}
-TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES | CROSSWORD_TABLES | TEAM_EVENT_TABLES | VERIFY_TABLES | WORLD_TABLES | WHERE_TABLES
+HUNT_TABLES = {"hunt_runs"}
+TABLES = GAME_TABLES | AUTH_TABLES | TEAM_TABLES | EVENT_TABLES | CROSSWORD_TABLES | TEAM_EVENT_TABLES | VERIFY_TABLES | WORLD_TABLES | WHERE_TABLES | HUNT_TABLES
 
 
 def tables(engine) -> set[str]:
@@ -62,7 +63,7 @@ def test_0005_adds_teams_and_keeps_every_existing_user_and_game(engine):  # TC-A
     user_id, player_id = uuid.uuid4(), uuid.uuid4()
     command.downgrade(cfg, "0004")
     try:
-        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - HUNT_TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES
         assert not {"last_login_at", "solo_chosen"} & columns(engine, "users") and "finished_at" not in columns(engine, "games")
         with engine.begin() as conn:
             conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'old@example.com')"), {"id": user_id})
@@ -109,7 +110,7 @@ def test_downgrading_0003_drops_the_picture_and_nothing_else(engine):  # TC-S05
     command.downgrade(cfg, "0002")
     try:
         assert picture_column(engine) is None
-        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES  # every table from before teams is still there
+        assert tables(engine) == TABLES - HUNT_TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES - TEAM_EVENT_TABLES  # every table from before teams is still there
     finally:
         command.upgrade(cfg, "head")
     assert picture_column(engine) is not None
@@ -471,7 +472,7 @@ def test_0006_adds_game_events_and_downgrade_removes_only_them(engine):  # TC-00
     assert any(i["column_names"] == ["game_id", "created_at"] for i in inspect(engine).get_indexes("game_events"))
     command.downgrade(cfg, "0005")
     try:
-        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - HUNT_TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - EVENT_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
     finally:
         command.upgrade(cfg, "head")
     assert "game_events" in tables(engine)
@@ -579,7 +580,7 @@ def test_0008_adds_crossword_runs_with_one_run_per_player_per_day(engine):  # TC
         assert conn.execute(text("SELECT count(*) FROM crossword_runs")).scalar() == 0
     command.downgrade(cfg, "0007")
     try:
-        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - HUNT_TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - CROSSWORD_TABLES - TEAM_EVENT_TABLES
     finally:
         command.upgrade(cfg, "head")
     assert tables(engine) == TABLES
@@ -589,7 +590,7 @@ def test_0009_adds_team_events_and_downgrades_cleanly(engine):  # TC-001
     cfg = alembic_config()
     command.downgrade(cfg, "0008")
     try:
-        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_EVENT_TABLES
+        assert tables(engine) == TABLES - HUNT_TABLES - WHERE_TABLES - WORLD_TABLES - VERIFY_TABLES - TEAM_EVENT_TABLES
         command.upgrade(cfg, "head")
         assert tables(engine) == TABLES
         assert columns(engine, "team_events") == {"id", "team_id", "user_id", "kind", "detail", "ref", "created_at"}
@@ -636,7 +637,7 @@ def test_0015_swaps_the_brain_workout_for_the_world_explorer_and_keeps_learned_w
     player = uuid.uuid4()
     command.downgrade(cfg, "0014")
     try:
-        assert tables(engine) == TABLES - WHERE_TABLES - WORLD_TABLES | WORKOUT_TABLES
+        assert tables(engine) == TABLES - HUNT_TABLES - WHERE_TABLES - WORLD_TABLES | WORKOUT_TABLES
         with engine.begin() as conn:
             conn.execute(text("INSERT INTO users (id, email) VALUES (:id, 'map@example.com')"), {"id": player})
             conn.execute(text("INSERT INTO players (id, user_id) VALUES (:id, :id)"), {"id": player})
@@ -647,3 +648,63 @@ def test_0015_swaps_the_brain_workout_for_the_world_explorer_and_keeps_learned_w
     assert tables(engine) == TABLES
     with engine.connect() as conn:
         assert conn.execute(text("SELECT word FROM learned_words WHERE player_id = :id"), {"id": player}).scalars().all() == ["adapt"]
+
+
+def test_0018_adds_wrong_searches_and_removes_only_unfinished_hunts_without_a_trail(engine):
+    cfg = alembic_config()
+    command.downgrade(cfg, "0017")
+    ids = [uuid.uuid4() for _ in range(2)]
+    try:
+        assert "wrong_searches" not in columns(engine, "hunt_runs")
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO users (id, email) VALUES (:u, 'hunter@example.com')"), {"u": ids[0]})
+            conn.execute(text("INSERT INTO players (id, user_id) VALUES (:p, :u)"), {"p": ids[1], "u": ids[0]})
+            for day, mystery, done in [(1, '{"clues": [{"id": 0}]}', None), (2, '{"clues": [{"id": 0}]}', "now()"), (3, '{"clues": [{"id": 0, "riddle": "?"}], "who": "guide"}', None)]:
+                conn.execute(text(f"INSERT INTO hunt_runs (player_id, day, mystery, found, links, locked, hints, started_at, finished_at) VALUES (:p, :d, CAST(:m AS jsonb), '[]', '[]', '[]', '[]', now(), {done or 'NULL'})"), {"p": ids[1], "d": day, "m": mystery})
+        command.upgrade(cfg, "head")
+        with engine.begin() as conn:
+            assert conn.execute(text("SELECT day, wrong_searches FROM hunt_runs ORDER BY day")).all() == [(2, 0), (3, 0)]
+    finally:
+        command.upgrade(cfg, "head")
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM users WHERE id = :u"), {"u": ids[0]})
+
+
+def test_0019_removes_only_unfinished_hunts_of_the_old_kind(engine):
+    cfg = alembic_config()
+    command.downgrade(cfg, "0018")
+    ids = [uuid.uuid4() for _ in range(2)]
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO users (id, email) VALUES (:u, 'hunter@example.com')"), {"u": ids[0]})
+            conn.execute(text("INSERT INTO players (id, user_id) VALUES (:p, :u)"), {"p": ids[1], "u": ids[0]})
+            for day, mystery, done in [(1, '{"figures": []}', None), (2, '{"figures": []}', "now()"), (3, '{"who": "guide"}', None)]:
+                conn.execute(text(f"INSERT INTO hunt_runs (player_id, day, mystery, found, links, locked, hints, started_at, finished_at) VALUES (:p, :d, CAST(:m AS jsonb), '[]', '[]', '[]', '[]', now(), {done or 'NULL'})"), {"p": ids[1], "d": day, "m": mystery})
+        command.upgrade(cfg, "head")
+        with engine.begin() as conn:
+            assert conn.execute(text("SELECT day FROM hunt_runs ORDER BY day")).scalars().all() == [2, 3]
+        assert not {"links", "locked", "wrong_links", "wrong_checks"} & set(columns(engine, "hunt_runs"))
+    finally:
+        command.upgrade(cfg, "head")
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM users WHERE id = :u"), {"u": ids[0]})
+
+
+def test_0020_removes_only_unfinished_hunts_with_the_long_trail(engine):
+    cfg = alembic_config()
+    command.downgrade(cfg, "0019")
+    ids = [uuid.uuid4() for _ in range(2)]
+    try:
+        with engine.begin() as conn:
+            conn.execute(text("INSERT INTO users (id, email) VALUES (:u, 'hunter@example.com')"), {"u": ids[0]})
+            conn.execute(text("INSERT INTO players (id, user_id) VALUES (:p, :u)"), {"p": ids[1], "u": ids[0]})
+            for day, clues, done in [(1, 9, "NULL"), (2, 9, "now()"), (3, 4, "NULL")]:
+                m = '{"who": "guide", "clues": [' + ", ".join(["{}"] * clues) + "]}"
+                conn.execute(text(f"INSERT INTO hunt_runs (player_id, day, mystery, found, hints, started_at, finished_at) VALUES (:p, :d, CAST(:m AS jsonb), '[]', '[]', now(), {done})"), {"p": ids[1], "d": day, "m": m})
+        command.upgrade(cfg, "head")
+        with engine.begin() as conn:
+            assert conn.execute(text("SELECT day FROM hunt_runs ORDER BY day")).scalars().all() == [2, 3]
+    finally:
+        command.upgrade(cfg, "head")
+        with engine.begin() as conn:
+            conn.execute(text("DELETE FROM users WHERE id = :u"), {"u": ids[0]})

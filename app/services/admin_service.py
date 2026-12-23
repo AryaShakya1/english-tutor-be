@@ -10,12 +10,12 @@ from datetime import datetime, timedelta
 from sqlalchemy import and_, distinct, exists, func, or_, select
 from sqlalchemy.orm import Session
 
-from app.db.models import CrosswordRun, Game, GameEvent, Player, Team, TeamInvite, TeamMember, User, WhereRun
+from app.db.models import CrosswordRun, Game, GameEvent, HuntRun, Player, Team, TeamInvite, TeamMember, User, WhereRun
 from app.domain.clock import next_daily_at, npt_day_number
 from app.domain.crossword_streak import streak as crossword_streak
 from app.domain.progression import Stats, live_streak
 from app.domain.rules import score_guess
-from app.domain.scoring import crossword_points, word_points, world_points
+from app.domain.scoring import crossword_points, hunt_points, word_points, world_points
 from app.services.errors import GameError
 
 FINISHED = ("won", "lost")
@@ -316,7 +316,7 @@ def _player_extras(session: Session, user_ids: list[uuid.UUID], today: int) -> d
             .where(TeamInvite.used_by.in_(user_ids)).order_by(TeamInvite.used_at)
         )
     }
-    points: dict[uuid.UUID, int] = {uid: 0 for uid in user_ids}  # everything they have earned: finished daily words, crosswords and "Where am I?" days
+    points: dict[uuid.UUID, int] = {uid: 0 for uid in user_ids}  # everything they have earned: finished daily words, crosswords, "Where am I?" days and Clue Hunts
     for pid, won, guesses, bought in session.execute(
         select(Game.player_id, Game.won, Game.guesses, Game.bought).where(Game.player_id.in_(list(pids)), Game.mode == "daily", Game.status.in_(FINISHED))
     ):
@@ -330,6 +330,10 @@ def _player_extras(session: Session, user_ids: list[uuid.UUID], today: int) -> d
         select(WhereRun.player_id, WhereRun.score).where(WhereRun.player_id.in_(list(pids)), WhereRun.finished_at.is_not(None))
     ):
         points[pids[pid]] += world_points(score)
+    for pid, score in session.execute(
+        select(HuntRun.player_id, HuntRun.score).where(HuntRun.player_id.in_(list(pids)), HuntRun.finished_at.is_not(None))
+    ):
+        points[pids[pid]] += hunt_points(score)
     for uid in user_ids:
         p = players.get(uid)
         stats = Stats(streak=p.streak, best=p.best, last_played_day=p.last_played_day) if p else None

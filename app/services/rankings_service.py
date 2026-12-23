@@ -1,6 +1,6 @@
 """Rankings across teams and across players, for the Leaderboard page.
 
-Both come from one pass over every finished daily word, crossword and "Where am I?" in the range (a fixed number of queries, however many
+Both come from one pass over every finished daily word, crossword, "Where am I?" and Clue Hunt in the range (a fixed number of queries, however many
 teams or players there are), with the same point rules as a team's own board (`app/domain/scoring.py`). A team's total only
 counts a member's days from the day they joined, like the team boards. Only what the page needs leaves this module: a team's
 name, size and totals, and a player's display name, photo, streak and totals. Never an email, a word or a guess.
@@ -15,10 +15,10 @@ from datetime import date, datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.db.models import CrosswordRun, Game, Player, Team, TeamMember, User, WhereRun
+from app.db.models import CrosswordRun, Game, HuntRun, Player, Team, TeamMember, User, WhereRun
 from app.domain.checkin import checkin_streak
 from app.domain.clock import date_of, npt_day_number, range_bounds
-from app.domain.scoring import crossword_points, word_points, world_points
+from app.domain.scoring import crossword_points, hunt_points, word_points, world_points
 from app.services.errors import GameError
 from app.services.finished_days import finished_days
 from app.services.leaderboard_service import display_name
@@ -37,6 +37,7 @@ class TeamRank:
     crossword_points: int
     word_points: int
     world_points: int
+    hunt_points: int
     points: int
     is_yours: bool = False
 
@@ -51,6 +52,7 @@ class PlayerRank:
     crossword_points: int
     word_points: int
     world_points: int
+    hunt_points: int
     points: int
     is_you: bool = False
 
@@ -105,21 +107,28 @@ def _build(session: Session, first: int, today: int, now: datetime) -> _Built:
         Game.mode == "daily", Game.status.in_(("won", "lost")), Game.day >= first, Game.day <= today
     )
     for pid, day, won, guesses, bought, finished_at in session.execute(games):
-        per_day.setdefault(pid, {}).setdefault(day, [0, 0, 0])[0] += word_points(bool(won), len(guesses), len(bought))
+        per_day.setdefault(pid, {}).setdefault(day, [0, 0, 0, 0])[0] += word_points(bool(won), len(guesses), len(bought))
         if finished_at is not None and (pid not in last or finished_at > last[pid]):
             last[pid] = finished_at
     runs = select(CrosswordRun.player_id, CrosswordRun.day, CrosswordRun.status, CrosswordRun.hints_used, CrosswordRun.solved_at).where(
         CrosswordRun.status.in_(("solved", "revealed")), CrosswordRun.day >= first, CrosswordRun.day <= today
     )
     for pid, day, status, hints, solved_at in session.execute(runs):
-        per_day.setdefault(pid, {}).setdefault(day, [0, 0, 0])[1] += crossword_points(status, hints)
+        per_day.setdefault(pid, {}).setdefault(day, [0, 0, 0, 0])[1] += crossword_points(status, hints)
         if solved_at is not None and (pid not in last or solved_at > last[pid]):
             last[pid] = solved_at
     where = select(WhereRun.player_id, WhereRun.day, WhereRun.score, WhereRun.finished_at).where(
         WhereRun.finished_at.is_not(None), WhereRun.day >= first, WhereRun.day <= today
     )
     for pid, day, score, finished_at in session.execute(where):
-        per_day.setdefault(pid, {}).setdefault(day, [0, 0, 0])[2] += world_points(score)
+        per_day.setdefault(pid, {}).setdefault(day, [0, 0, 0, 0])[2] += world_points(score)
+        if pid not in last or finished_at > last[pid]:
+            last[pid] = finished_at
+    hunts = select(HuntRun.player_id, HuntRun.day, HuntRun.score, HuntRun.finished_at).where(
+        HuntRun.finished_at.is_not(None), HuntRun.day >= first, HuntRun.day <= today
+    )
+    for pid, day, score, finished_at in session.execute(hunts):
+        per_day.setdefault(pid, {}).setdefault(day, [0, 0, 0, 0])[3] += hunt_points(score)
         if pid not in last or finished_at > last[pid]:
             last[pid] = finished_at
 
@@ -131,29 +140,30 @@ def _build(session: Session, first: int, today: int, now: datetime) -> _Built:
 
     rows = []
     for pid in active:
-        rows.append((pid, *(sum(v[game] for v in per_day[pid].values()) for game in range(3))))
+        rows.append((pid, *(sum(v[game] for v in per_day[pid].values()) for game in range(4))))
     rows.sort(key=lambda r: (-sum(r[1:]), stamp(r[0]), people[r[0]][1].lower()))
     players = [
-        PlayerRank(i + 1, people[pid][0], people[pid][1], people[pid][2], checkin_streak(days[pid], today), cp, wp, world, wp + cp + world)
-        for i, (pid, wp, cp, world) in enumerate(rows)
+        PlayerRank(i + 1, people[pid][0], people[pid][1], people[pid][2], checkin_streak(days[pid], today), cp, wp, world, hunt, wp + cp + world + hunt)
+        for i, (pid, wp, cp, world, hunt) in enumerate(rows)
     ]
 
     # Teams: members' points from their own join day on.
     names = dict(session.execute(select(Team.id, Team.name)).all())
-    totals: dict[uuid.UUID, list[int]] = {tid: [0, 0, 0, 0] for tid in names}  # members, word, crossword, world
+    totals: dict[uuid.UUID, list[int]] = {tid: [0, 0, 0, 0, 0] for tid in names}  # members, word, crossword, world, hunt
     for tid, uid, joined_at, pid in session.execute(
         select(TeamMember.team_id, TeamMember.user_id, TeamMember.joined_at, Player.id).join(Player, Player.user_id == TeamMember.user_id)
     ):
         joined = npt_day_number(joined_at)
         t = totals[tid]
         t[0] += 1
-        for day, (wp, cp, world) in per_day.get(pid, {}).items():
+        for day, (wp, cp, world, hunt) in per_day.get(pid, {}).items():
             if day >= joined:
                 t[1] += wp
                 t[2] += cp
                 t[3] += world
+                t[4] += hunt
     ordered = sorted(totals.items(), key=lambda kv: (-sum(kv[1][1:]), -kv[1][0], names[kv[0]].lower()))
-    teams = [TeamRank(i + 1, tid, names[tid], m, cp, wp, world, wp + cp + world) for i, (tid, (m, wp, cp, world)) in enumerate(ordered)]
+    teams = [TeamRank(i + 1, tid, names[tid], m, cp, wp, world, hunt, wp + cp + world + hunt) for i, (tid, (m, wp, cp, world, hunt)) in enumerate(ordered)]
     return _Built(now, first, teams, players)
 
 
